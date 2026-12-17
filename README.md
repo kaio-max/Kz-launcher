@@ -1,3 +1,9 @@
+> [!NOTE]
+> **Redmi Performance Launcher: versão modificada não oficial (Unofficial Modified Version) do Zalith Launcher 2.**
+> Modificada por kaio-max em dezembro de 2026: nome, ícone, tela inicial e perfis de desempenho.
+> Código original: Copyright (C) 2025-2026 MovTery e colaboradores, licença GPL-3.0 (ver LICENSE).
+> Não tem vínculo com o projeto original; não reporte problemas desta versão a ele.
+
 # Zalith Launcher 2
 ![Downloads](https://img.shields.io/github/downloads/ZalithLauncher/ZalithLauncher2/total)
 [![Sponsor](https://img.shields.io/badge/sponsor-30363D?logo=GitHub-Sponsors)](https://afdian.com/a/MovTery)

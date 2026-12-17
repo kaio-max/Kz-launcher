@@ -40,6 +40,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.movtery.guide.GuideHost
 import com.movtery.petlib.PetGazeRouter
+import com.movtery.zalithlauncher.BuildKeys
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.context.COPY_LABEL_LINK
 import com.movtery.zalithlauncher.coroutine.Task
@@ -227,13 +228,6 @@ class MainActivity : BaseAppCompatActivity() {
 
         //初始化通知管理（创建渠道）
         NotificationManager.initManager(this)
-
-        //检查更新
-        if (!isImporting && launcherUpgradeViewModel.operation == LauncherUpgradeOperation.None) {
-            lifecycleScope.launch {
-                launcherUpgradeViewModel.checkOnAppStart()
-            }
-        }
 
         //拉取当月赞助者数据
         lifecycleScope.launch {
@@ -602,33 +596,8 @@ class MainActivity : BaseAppCompatActivity() {
      * 检查启动器更新
      */
     private fun checkUpdate() {
-        lifecycleScope.launch(Dispatchers.IO) {
-            try {
-                val success = launcherUpgradeViewModel.checkManually(
-                    onInProgress = {
-                        withContext(Dispatchers.Main) {
-                            Toast.makeText(this@MainActivity, getString(R.string.generic_in_progress), Toast.LENGTH_SHORT).show()
-                        }
-                    },
-                    onIsLatest = {
-                        withContext(Dispatchers.Main) {
-                            Toast.makeText(this@MainActivity, getString(R.string.upgrade_is_latest), Toast.LENGTH_SHORT).show()
-                        }
-                    }
-                )
-                if (!success) throw RuntimeException()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: TooFrequentOperationException) {
-                //太频繁了
-                return@launch
-            } catch (_: Exception) {
-                withContext(Dispatchers.Main) {
-                    Toast.makeText(this@MainActivity, getString(R.string.upgrade_get_remote_failed), Toast.LENGTH_SHORT).show()
-                }
-                return@launch
-            }
-        }
+        //This fork is not published on the official release feed: show its own builds instead
+        eventViewModel.sendEvent(EventViewModel.Event.OpenLink("${BuildKeys.URL_HOME}/actions"))
     }
 
     /**

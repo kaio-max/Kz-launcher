@@ -34,6 +34,8 @@ import com.movtery.zalithlauncher.game.input.EfficientAndroidLWJGLKeycode
 import com.movtery.zalithlauncher.game.input.LWJGLCharSender
 import com.movtery.zalithlauncher.game.launch.GameLauncher
 import com.movtery.zalithlauncher.game.launch.LaunchConfig
+import com.movtery.zalithlauncher.game.launch.applyRplProfile
+import com.movtery.zalithlauncher.setting.LauncherSettings
 import com.movtery.zalithlauncher.game.launch.MCOptions
 import com.movtery.zalithlauncher.game.launch.loadLanguage
 import com.movtery.zalithlauncher.game.sdl.SdlBridge
@@ -128,6 +130,7 @@ class GameHandler(
             }
 
             loadLanguage(version.getVersionInfo()!!.minecraftVersion)
+            applyRplProfile(LauncherSettings.rplProfile.getValue())
             save()
         }
 

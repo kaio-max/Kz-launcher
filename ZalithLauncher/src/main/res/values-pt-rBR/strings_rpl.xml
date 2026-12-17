@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rpl_home">Início</string>
+    <string name="rpl_versions">Versões</string>
+    <string name="rpl_downloads">Downloads</string>
+    <string name="rpl_mods">Mods</string>
+    <string name="rpl_shaders">Shaders</string>
+    <string name="rpl_textures">Texturas</string>
+    <string name="rpl_modpacks">Modpacks</string>
+    <string name="rpl_accounts">Contas</string>
+    <string name="rpl_settings">Configurações</string>
+    <string name="rpl_web">Página Web</string>
+    <string name="rpl_donate">Doar ao autor original</string>
+    <string name="rpl_unofficial">Versão modificada não oficial do Zalith Launcher 2</string>
+    <string name="rpl_add_account">Adicionar conta</string>
+    <string name="rpl_tile_mods">Mods + Modpacks</string>
+    <string name="rpl_tile_visuals">Shaders + Texturas</string>
+    <string name="rpl_tile_add">Instalar</string>
+    <string name="rpl_tile_mods_desc">Modrinth e CurseForge, com filtro de loader (Fabric, Forge e outros)</string>
+    <string name="rpl_tile_visuals_desc">Pacotes visuais para o seu jogo</string>
+    <string name="rpl_tile_add_desc">Adicione uma versão nova; ela ganha a própria casa</string>
+    <string name="rpl_play">Jogar</string>
+    <string name="rpl_options">Opções</string>
+    <string name="rpl_install">Instalar versão</string>
+    <string name="rpl_manage">Gerenciar</string>
+    <string name="rpl_invalid">Versão inválida</string>
+    <string name="rpl_profile_manual">Manual</string>
+    <string name="rpl_profile_performance">Desempenho</string>
+    <string name="rpl_profile_quality">Qualidade</string>
+    <string name="rpl_profile_manual_desc">As opções do jogo ficam como você deixou</string>
+    <string name="rpl_profile_performance_desc">Ao abrir o jogo: VSync desligado, FPS sem limite, distância 6, gráficos rápidos</string>
+    <string name="rpl_profile_quality_desc">Ao abrir o jogo: VSync desligado, até 90 FPS, distância 8, gráficos bonitos</string>
+</resources>

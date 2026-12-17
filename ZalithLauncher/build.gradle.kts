@@ -233,8 +233,8 @@ android {
     }
 
     defaultConfig {
-        applicationId = zalithPackageName
-        applicationIdSuffix = ".v2"
+        // Modified version: separate application id so it installs beside the official app
+        applicationId = "com.kaiomax.redmilauncher"
         minSdk = 26
         targetSdk = 34
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -247,7 +247,10 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            signingConfig = signingConfigs.getByName("releaseBuild")
+            // Without the private release keystore password, sign with the repository debug key
+            signingConfig = signingConfigs.getByName(
+                if (System.getenv("STORE_PASSWORD").isNullOrBlank()) "debugBuild" else "releaseBuild"
+            )
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

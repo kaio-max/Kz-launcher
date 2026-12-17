@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rpl_home">Home</string>
+    <string name="rpl_versions">Versions</string>
+    <string name="rpl_downloads">Downloads</string>
+    <string name="rpl_mods">Mods</string>
+    <string name="rpl_shaders">Shaders</string>
+    <string name="rpl_textures">Textures</string>
+    <string name="rpl_modpacks">Modpacks</string>
+    <string name="rpl_accounts">Accounts</string>
+    <string name="rpl_settings">Settings</string>
+    <string name="rpl_web">Web page</string>
+    <string name="rpl_donate">Donate (original author)</string>
+    <string name="rpl_unofficial">Unofficial Modified Version of Zalith Launcher 2</string>
+    <string name="rpl_add_account">Add account</string>
+    <string name="rpl_tile_mods">Mods + Modpacks</string>
+    <string name="rpl_tile_visuals">Shaders + Textures</string>
+    <string name="rpl_tile_add">Install</string>
+    <string name="rpl_tile_mods_desc">Modrinth and CurseForge, filtered by loader (Fabric, Forge and others)</string>
+    <string name="rpl_tile_visuals_desc">Visual packs for your game</string>
+    <string name="rpl_tile_add_desc">Add a new version; it gets its own tile</string>
+    <string name="rpl_play">Play</string>
+    <string name="rpl_options">Options</string>
+    <string name="rpl_install">Install version</string>
+    <string name="rpl_manage">Manage</string>
+    <string name="rpl_invalid">Invalid version</string>
+    <string name="rpl_profile_manual">Manual</string>
+    <string name="rpl_profile_performance">Performance</string>
+    <string name="rpl_profile_quality">Quality</string>
+    <string name="rpl_profile_manual_desc">Your game options are left as they are</string>
+    <string name="rpl_profile_performance_desc">On every launch: VSync off, unlimited FPS, render distance 6, simple graphics</string>
+    <string name="rpl_profile_quality_desc">On every launch: VSync off, up to 90 FPS, render distance 8, fancy graphics</string>
+</resources>

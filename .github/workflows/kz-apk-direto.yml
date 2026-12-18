@@ -1,10 +1,10 @@
-# Takes the APK already built by run 50242217169, checks it and attaches it,
+# Takes the APK already built by run 50403905333, checks it and attaches it,
 # unzipped, to a draft release (visible only to people with write access).
-name: Kz APK direto
+name: Kz APK direto 2
 
 on:
   push:
-    branches: [kz-apk-direto]
+    branches: [kz-apk-direto-2]
 
 permissions:
   actions: read
@@ -17,7 +17,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: release apk (arm64)
-          run-id: 50242217169
+          run-id: 50403905333
           github-token: ${{ github.token }}
           path: apk
 
@@ -38,7 +38,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create kz-launcher-1 KzLauncher-arm64.apk \
+          gh release create kz-launcher-2 KzLauncher-arm64.apk \
             --repo "$GITHUB_REPOSITORY" --draft \
-            --title "Kz Launcher (teste)" \
-            --notes "Versão modificada não oficial do Zalith Launcher 2. Baixe o arquivo .apk abaixo e instale por cima da versão anterior. Código: ramificação rpl-ui."
+            --title "Kz Launcher (teste 2)" \
+            --notes "Versão modificada não oficial do Zalith Launcher 2. Baixe o arquivo .apk abaixo e instale por cima da versão anterior (mesmo pacote e mesma assinatura). Código: ramificação rpl-ui."

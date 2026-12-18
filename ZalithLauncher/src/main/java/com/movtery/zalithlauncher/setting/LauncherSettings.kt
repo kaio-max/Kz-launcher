@@ -61,6 +61,33 @@ object LauncherSettings : SettingsRegistry() {
     val rplBackgroundPreset = stringSetting("rplBackgroundPreset", "")
 
     /**
+     * Kz Launcher: wallpaper slot (0..2) shown only behind the home screen, -1 for none
+     */
+    val rplHomeWallpaperSlot = intSetting("rplHomeWallpaperSlot", -1, -1..2)
+
+    /**
+     * Kz Launcher: play the chosen background music while the launcher is on screen
+     */
+    val rplMusicEnabled = boolSetting("rplMusicEnabled", true)
+
+    /**
+     * Kz Launcher: volume of the background music
+     */
+    val rplMusicVolume = intSetting("rplMusicVolume", 60, 0..100)
+
+    /**
+     * Kz Launcher: Pix donation data typed by the owner inside the app (nothing is stored in the source code)
+     */
+    val rplPixKey = stringSetting("rplPixKey", "")
+    val rplPixName = stringSetting("rplPixName", "")
+    val rplPixCity = stringSetting("rplPixCity", "")
+
+    /**
+     * Kz Launcher: display name of the chosen background music file
+     */
+    val rplMusicName = stringSetting("rplMusicName", "")
+
+    /**
      * 启动器UI深色主题
      */
     val launcherDarkMode = enumSetting("launcherDarkMode", DarkMode.Enable)

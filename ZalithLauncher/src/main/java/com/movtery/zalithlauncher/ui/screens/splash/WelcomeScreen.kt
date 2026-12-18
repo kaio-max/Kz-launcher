@@ -51,6 +51,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -66,6 +67,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -89,6 +91,7 @@ import com.movtery.zalithlauncher.ui.components.fadeEdge
 import com.movtery.zalithlauncher.ui.components.swapAnimateAlphaProgressAsState
 import com.movtery.zalithlauncher.ui.components.swapAnimateProgressAsState
 import com.movtery.zalithlauncher.ui.components.verticalScrollWithBar
+import com.movtery.zalithlauncher.ui.screens.content.rpl.KzIntroBackdrop
 import com.movtery.zalithlauncher.utils.animation.SwapTimeline
 import com.movtery.zalithlauncher.viewmodel.SplashBackStackViewModel
 import kotlinx.coroutines.Dispatchers
@@ -120,8 +123,9 @@ fun WelcomeScreen(
             }
         }
 
+        Box(modifier = modifier.background(MaterialTheme.colorScheme.background)) {
         ScreenTypeLayout(
-            modifier = modifier.background(MaterialTheme.colorScheme.background),
+            modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center
         ) { screenType ->
             when (screenType) {
@@ -154,43 +158,39 @@ fun WelcomeScreen(
                     )
                 }
                 ScreenType.Phone -> {
-                    // 手机横板布局
-                    val availableWidth = minOf(maxWidth, 1280.dp) - 60.dp
-                    val terminalWidth = availableWidth * (1.35f / 2.35f) - 20.dp
+                    // Kz Launcher: animated backdrop, information at the bottom-left
+                    KzIntroBackdrop(modifier = Modifier.fillMaxSize())
 
-                    Row(
-                        modifier = Modifier
-                            .widthIn(max = 1280.dp)
-                            .fillMaxSize()
-                            .padding(all = 20.dp),
-                        horizontalArrangement = Arrangement.spacedBy(20.dp)
-                    ) {
-                        // 终端卡片布局
-                        WelcomeTerminal(
-                            isVisible = isVisible,
+                    CompositionLocalProvider(LocalContentColor provides Color.White) {
+                        Box(
                             modifier = Modifier
-                                .width(terminalWidth)
-                                .fillMaxHeight()
-                                .welcomeEntrance(isVisible = isVisible)
-                        )
-
-                        WelcomeInformation(
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxHeight()
-                                .welcomeEntrance(isVisible = isVisible, delayMillis = 300)
-                                .padding(vertical = 4.dp),
-                            started = started,
-                            onStart = onStart,
-                            availableAgreement = availableAgreement,
-                            agreementRequired = agreementRequired,
-                            agreementChecked = agreementChecked,
-                            onAgreementCheckedChange = { agreementChecked = it },
-                            onAgreementRequiredChange = { agreementRequired = it },
-                        )
+                                .widthIn(max = 1280.dp)
+                                .fillMaxSize()
+                                .padding(all = 20.dp)
+                        ) {
+                            WelcomeInformation(
+                                modifier = Modifier
+                                    .align(Alignment.BottomStart)
+                                    .fillMaxWidth(0.5f)
+                                    .fillMaxHeight()
+                                    .welcomeEntrance(
+                                        isVisible = isVisible,
+                                        delayMillis = 300,
+                                        offsetX = (-60).dp
+                                    ),
+                                started = started,
+                                onStart = onStart,
+                                availableAgreement = availableAgreement,
+                                agreementRequired = agreementRequired,
+                                agreementChecked = agreementChecked,
+                                onAgreementCheckedChange = { agreementChecked = it },
+                                onAgreementRequiredChange = { agreementRequired = it },
+                            )
+                        }
                     }
                 }
             }
+        }
         }
     }
 }
@@ -565,15 +565,17 @@ private fun WelcomeInformation(
     onAgreementRequiredChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Box(modifier = modifier) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.Bottom
+    ) {
         val listState = rememberScrollState()
         Column(
             modifier = Modifier
-                .fillMaxSize()
+                .weight(1f, fill = false)
                 .fadeEdge(listState)
-                .verticalScrollWithBar(listState)
-                .padding(bottom = 84.dp),
-            verticalArrangement = Arrangement.spacedBy(24.dp)
+                .verticalScrollWithBar(listState),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             ProductBanner(
                 modifier = Modifier.fillMaxWidth()
@@ -588,11 +590,13 @@ private fun WelcomeInformation(
             )
         }
 
+        Spacer(modifier = Modifier.height(14.dp))
+
         StartButton(
             started = started,
             onStart = onStart,
             canStart = !agreementRequired || agreementChecked,
-            modifier = Modifier.align(Alignment.BottomEnd)
+            modifier = Modifier.fillMaxWidth()
         )
     }
 }
@@ -687,11 +691,11 @@ private fun WelcomeIntroduction(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
-                    text = stringResource(R.string.welcome_screen_intro_primary, BuildKeys.LAUNCHER_NAME),
+                    text = stringResource(R.string.rpl_welcome_intro, BuildKeys.LAUNCHER_NAME),
                     lineHeight = if (compact) 20.sp else 26.sp
                 )
                 Text(
-                    text = stringResource(R.string.welcome_screen_intro_core),
+                    text = stringResource(R.string.rpl_welcome_by),
                     lineHeight = if (compact) 20.sp else 26.sp
                 )
             }

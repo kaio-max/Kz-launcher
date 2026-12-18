@@ -19,7 +19,9 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.rpl
 
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -43,6 +45,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -89,6 +92,23 @@ fun RplBackgroundDialog(
     val hasBackground = backgroundViewModel.isValid
 
     val importErrorText = stringResource(R.string.error_import_image)
+
+    //music (for still and animated images) and the sound of video backgrounds
+    val musicRevision = RplMusic.revision.intValue
+    val musicName = LauncherSettings.rplMusicName.state
+    val musicEnabled = LauncherSettings.rplMusicEnabled.state
+    val musicVolume = LauncherSettings.rplMusicVolume.state
+    val videoVolume = LauncherSettings.videoBackgroundVolume.state
+    val hasMusic = musicRevision >= 0 && RplMusic.hasFile()
+    val musicFailedText = stringResource(R.string.rpl_music_failed)
+    val musicPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            scope.launch {
+                runCatching { RplMusic.import(context, uri) }
+                    .onFailure { Toast.makeText(context, musicFailedText, Toast.LENGTH_LONG).show() }
+            }
+        }
+    }
     val filePicker = rememberLauncherForActivityResult(
         contract = MediaPickerContract(
             allowImages = true,
@@ -181,6 +201,79 @@ fun RplBackgroundDialog(
                         onValueChange = { LauncherSettings.launcherBackgroundOpacity.save(it.roundToInt()) },
                         valueRange = 20f..100f,
                         enabled = hasBackground
+                    )
+                }
+
+                //Music
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        text = stringResource(R.string.rpl_music_title),
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                    Text(
+                        modifier = Modifier.alpha(0.7f),
+                        text = if (hasMusic) musicName.ifBlank { stringResource(R.string.rpl_music_chosen) }
+                        else stringResource(R.string.rpl_music_none),
+                        style = MaterialTheme.typography.bodySmall,
+                        maxLines = 1
+                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        FilledTonalButton(onClick = { musicPicker.launch(arrayOf("audio/*")) }) {
+                            Text(text = stringResource(R.string.rpl_music_pick))
+                        }
+                        OutlinedButton(
+                            enabled = hasMusic,
+                            onClick = { RplMusic.remove() }
+                        ) {
+                            Text(text = stringResource(R.string.rpl_music_remove))
+                        }
+                        Spacer(modifier = Modifier.weight(1f))
+                        Text(
+                            text = stringResource(R.string.rpl_music_play),
+                            style = MaterialTheme.typography.labelLarge
+                        )
+                        Switch(
+                            checked = musicEnabled,
+                            enabled = hasMusic,
+                            onCheckedChange = {
+                                LauncherSettings.rplMusicEnabled.save(it)
+                                RplMusic.apply()
+                            }
+                        )
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            modifier = Modifier.weight(1f),
+                            text = stringResource(R.string.rpl_music_volume),
+                            style = MaterialTheme.typography.labelMedium
+                        )
+                        Text(text = "$musicVolume%", style = MaterialTheme.typography.labelMedium)
+                    }
+                    Slider(
+                        value = musicVolume.toFloat(),
+                        onValueChange = {
+                            LauncherSettings.rplMusicVolume.save(it.roundToInt())
+                            RplMusic.apply()
+                        },
+                        valueRange = 0f..100f,
+                        enabled = hasMusic
+                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            modifier = Modifier.weight(1f),
+                            text = stringResource(R.string.rpl_video_volume),
+                            style = MaterialTheme.typography.labelMedium
+                        )
+                        Text(text = "$videoVolume%", style = MaterialTheme.typography.labelMedium)
+                    }
+                    Slider(
+                        value = videoVolume.toFloat(),
+                        onValueChange = { LauncherSettings.videoBackgroundVolume.save(it.roundToInt()) },
+                        valueRange = 0f..100f,
+                        enabled = backgroundViewModel.isVideo
                     )
                 }
 

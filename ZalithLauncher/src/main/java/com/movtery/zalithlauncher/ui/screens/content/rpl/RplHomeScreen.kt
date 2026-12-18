@@ -24,6 +24,10 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -105,6 +109,11 @@ private sealed interface HomeTile {
         override val key: String = "version:" + version.getVersionName()
     }
 
+    /** Minecraft Bedrock Edition: a separate app, so this opens the installed app (or its store page) */
+    data object Bedrock : HomeTile {
+        override val key: String = "bedrock"
+    }
+
     data object Add : HomeTile {
         override val key: String = "add"
     }
@@ -121,7 +130,8 @@ fun RplHomeScreen(
     backStackViewModel: ScreenBackStackViewModel,
     navigateToVersions: (Version) -> Unit,
     onLaunchGame: (Version?) -> Unit,
-    onOpenLink: (String) -> Unit
+    onOpenLink: (String) -> Unit,
+    onOpenWallpaper: () -> Unit = {}
 ) {
     BaseScreen(
         screenKey = NormalNavKey.LauncherMain,
@@ -134,6 +144,7 @@ fun RplHomeScreen(
             add(HomeTile.Mods)
             add(HomeTile.Visuals)
             versions.forEach { add(HomeTile.Game(it)) }
+            add(HomeTile.Bedrock)
             add(HomeTile.Add)
         }
 
@@ -145,6 +156,8 @@ fun RplHomeScreen(
 
         val listState = rememberLazyListState()
         val scope = rememberCoroutineScope()
+        val context = LocalContext.current
+        var showPix by remember { mutableStateOf(false) }
 
         fun indexOfCurrent(): Int = tiles.indexOfFirst { it.key == currentKey }
 
@@ -212,9 +225,19 @@ fun RplHomeScreen(
             } else {
                 listOf(TileAction(R.string.rpl_manage, true, openVersions))
             }
+            HomeTile.Bedrock -> listOf(
+                TileAction(R.string.rpl_bedrock_open, true) { RplBedrock.open(context) }
+            )
             HomeTile.Add -> listOf(
                 TileAction(R.string.rpl_install, true, openInstall),
                 TileAction(R.string.rpl_manage, false, openVersions)
+            )
+        }
+
+        if (showPix) {
+            RplPixDialog(
+                onDismiss = { showPix = false },
+                onOpenProfile = { onOpenLink(URL_SUPPORT) }
             )
         }
 
@@ -242,7 +265,8 @@ fun RplHomeScreen(
                     onAccounts = openAccounts,
                     onSettings = openSettings,
                     onWeb = { onOpenLink(BuildKeys.URL_HOME) },
-                    onDonate = { onOpenLink(URL_SUPPORT) }
+                    onDonate = { showPix = true },
+                    onWallpaper = onOpenWallpaper
                 )
 
                 BoxWithConstraints(
@@ -264,14 +288,8 @@ fun RplHomeScreen(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .padding(end = 8.dp),
-                                text = stringResource(R.string.rpl_unofficial),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = Color.White.copy(alpha = 0.7f)
-                            )
+                            //Kz Launcher: squares to put a photo as the home wallpaper
+                            HomeWallpaperShelf(modifier = Modifier.weight(1f))
                             AccountChip(onClick = openAccounts)
                         }
 
@@ -328,7 +346,8 @@ private fun Sidebar(
     onAccounts: () -> Unit,
     onSettings: () -> Unit,
     onWeb: () -> Unit,
-    onDonate: () -> Unit
+    onDonate: () -> Unit,
+    onWallpaper: () -> Unit
 ) {
     Column(
         modifier = modifier
@@ -346,8 +365,46 @@ private fun Sidebar(
         SidebarItem(R.drawable.ic_package_2_outlined, R.string.rpl_modpacks, onModPacks)
         SidebarItem(R.drawable.ic_person_filled, R.string.rpl_accounts, onAccounts)
         SidebarItem(R.drawable.ic_settings_filled, R.string.rpl_settings, onSettings)
+        WallpaperSquareItem(onClick = onWallpaper)
         SidebarItem(R.drawable.ic_public, R.string.rpl_web, onWeb)
         SidebarItem(R.drawable.ic_favorite_filled, R.string.rpl_donate, onDonate)
+    }
+}
+
+/** Square button right under Settings: opens the wallpaper dialog (still, animated, video, music) */
+@Composable
+private fun WallpaperSquareItem(onClick: () -> Unit) {
+    val shape = RoundedCornerShape(12.dp)
+    val square = RoundedCornerShape(9.dp)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 6.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .size(34.dp)
+                .clip(square)
+                .background(Brush.linearGradient(listOf(RplBlue, RplPurple)))
+                .border(1.dp, Color.White.copy(alpha = 0.35f), square),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                modifier = Modifier.size(20.dp),
+                painter = painterResource(R.drawable.ic_photo_library_outlined),
+                contentDescription = null
+            )
+        }
+        Text(
+            text = stringResource(R.string.rpl_wallpaper_square),
+            style = MaterialTheme.typography.labelLarge,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
 
@@ -452,6 +509,11 @@ private fun Tile(
                 version = tile.version,
                 modifier = Modifier.size(iconSize)
             )
+            HomeTile.Bedrock -> Icon(
+                modifier = Modifier.size(iconSize),
+                painter = painterResource(R.drawable.ic_sports_esports_outlined),
+                contentDescription = null
+            )
             HomeTile.Add -> Icon(
                 modifier = Modifier.size(iconSize),
                 painter = painterResource(R.drawable.ic_add),
@@ -482,6 +544,7 @@ private fun tileTitle(tile: HomeTile): String = when (tile) {
     HomeTile.Mods -> stringResource(R.string.rpl_tile_mods)
     HomeTile.Visuals -> stringResource(R.string.rpl_tile_visuals)
     is HomeTile.Game -> tile.version.getVersionName()
+    HomeTile.Bedrock -> stringResource(R.string.rpl_tile_bedrock)
     HomeTile.Add -> stringResource(R.string.rpl_tile_add)
 }
 
@@ -490,6 +553,11 @@ private fun tileSubtitle(tile: HomeTile): String = when (tile) {
     HomeTile.Mods -> stringResource(R.string.rpl_tile_mods_desc)
     HomeTile.Visuals -> stringResource(R.string.rpl_tile_visuals_desc)
     HomeTile.Add -> stringResource(R.string.rpl_tile_add_desc)
+    HomeTile.Bedrock -> {
+        val context = LocalContext.current
+        if (RplBedrock.isInstalled(context)) stringResource(R.string.rpl_tile_bedrock_installed)
+        else stringResource(R.string.rpl_tile_bedrock_missing)
+    }
     is HomeTile.Game -> {
         val info = tile.version.getVersionInfo()
         if (!tile.version.isValid() || info == null) {

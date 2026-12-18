@@ -19,7 +19,9 @@
 package com.movtery.zalithlauncher.ui.screens.splash
 
 import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -36,18 +38,24 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.nonInteractiveScrollbar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.movtery.zalithlauncher.BuildKeys
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.components.InstallableItem
 import com.movtery.zalithlauncher.ui.base.BaseScreen
@@ -57,6 +65,7 @@ import com.movtery.zalithlauncher.ui.components.MarqueeText
 import com.movtery.zalithlauncher.ui.components.ScalingActionButton
 import com.movtery.zalithlauncher.ui.components.animated
 import com.movtery.zalithlauncher.ui.components.rememberAnimatedContext
+import com.movtery.zalithlauncher.ui.screens.content.rpl.KzIntroBackdrop
 import com.movtery.zalithlauncher.ui.theme.itemColor
 import com.movtery.zalithlauncher.ui.theme.onItemColor
 import com.movtery.zalithlauncher.utils.animation.getAnimateTween
@@ -72,29 +81,33 @@ fun UnpackScreen(
         screenKey = SplashOperation.Unpacking,
         currentKey = screenViewModel.splashScreen.currentKey
     ) { isVisible ->
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(all = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            UnpackTaskList(
-                modifier = Modifier
-                    .weight(7f)
-                    .fillMaxHeight(),
-                isVisible = isVisible,
-                items = items,
+        Box(modifier = Modifier.fillMaxSize()) {
+            //Kz Launcher: animated backdrop, information at the bottom-left
+            KzIntroBackdrop(modifier = Modifier.fillMaxSize())
 
-            )
-
-            ActionMenu(
+            Row(
                 modifier = Modifier
-                    .weight(3f)
-                    .fillMaxHeight(),
-                isVisible = isVisible,
-                items = items,
-                onAgreeClick = onAgreeClick
-            )
+                    .fillMaxSize()
+                    .padding(all = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                ActionMenu(
+                    modifier = Modifier
+                        .weight(4f)
+                        .fillMaxHeight(),
+                    isVisible = isVisible,
+                    items = items,
+                    onAgreeClick = onAgreeClick
+                )
+
+                UnpackTaskList(
+                    modifier = Modifier
+                        .weight(5f)
+                        .fillMaxHeight(),
+                    isVisible = isVisible,
+                    items = items,
+                )
+            }
         }
     }
 }
@@ -111,41 +124,74 @@ private fun ActionMenu(
     }
     val installing = states.any { it == InstallableItem.State.RUNNING }
     val hasFailed = states.any { it == InstallableItem.State.FAILED }
+    val finished = states.count { it == InstallableItem.State.FINISHED }
     val ctx = rememberAnimatedContext(isVisible = isVisible)
 
-    Column(
-        modifier = modifier.animated(ctx, from = AnimatedDirection.Right),
-    ) {
+    CompositionLocalProvider(LocalContentColor provides Color.White) {
         Column(
-            modifier = Modifier
-                .verticalScroll(state = rememberScrollState())
-                .weight(1f)
+            modifier = modifier.animated(ctx, from = AnimatedDirection.Left),
+            verticalArrangement = Arrangement.Bottom
         ) {
-            Text(
-                modifier = Modifier.fillMaxWidth(),
-                text = if (installing) {
-                    stringResource(R.string.splash_screen_installing)
-                } else {
-                    stringResource(R.string.splash_screen_unpack_desc)
-                },
-                style = MaterialTheme.typography.bodyMedium
-            )
-        }
-
-        ScalingActionButton(
-            enabled = !installing && states.any {
-                it == InstallableItem.State.NOT_STARTED ||
-                it == InstallableItem.State.PENDING ||
-                it == InstallableItem.State.FAILED
-            },
-            modifier = Modifier.fillMaxWidth(),
-            onClick = onAgreeClick
-        ) {
-            MarqueeText(
-                text = stringResource(
-                    if (hasFailed) R.string.generic_retry else R.string.splash_screen_agree
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Image(
+                    modifier = Modifier.size(44.dp),
+                    painter = painterResource(R.drawable.img_launcher),
+                    contentDescription = null
                 )
+                Text(
+                    text = BuildKeys.LAUNCHER_NAME,
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+
+            Column(
+                modifier = Modifier
+                    .padding(top = 10.dp)
+                    .verticalScroll(state = rememberScrollState())
+                    .weight(1f, fill = false)
+            ) {
+                Text(
+                    modifier = Modifier.fillMaxWidth(),
+                    text = if (installing) {
+                        stringResource(R.string.splash_screen_installing)
+                    } else {
+                        stringResource(R.string.splash_screen_unpack_desc)
+                    },
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+
+            Text(
+                modifier = Modifier.padding(top = 10.dp),
+                text = stringResource(R.string.rpl_unpack_progress, finished, items.size),
+                style = MaterialTheme.typography.labelLarge
             )
+            LinearProgressIndicator(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 6.dp, bottom = 12.dp),
+                progress = { if (items.isEmpty()) 0f else finished.toFloat() / items.size }
+            )
+
+            ScalingActionButton(
+                enabled = !installing && states.any {
+                    it == InstallableItem.State.NOT_STARTED ||
+                    it == InstallableItem.State.PENDING ||
+                    it == InstallableItem.State.FAILED
+                },
+                modifier = Modifier.fillMaxWidth(),
+                onClick = onAgreeClick
+            ) {
+                MarqueeText(
+                    text = stringResource(
+                        if (hasFailed) R.string.generic_retry else R.string.splash_screen_agree
+                    )
+                )
+            }
         }
     }
 }

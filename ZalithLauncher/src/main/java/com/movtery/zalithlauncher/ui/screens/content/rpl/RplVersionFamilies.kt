@@ -153,36 +153,104 @@ private fun familyCount(family: VersionFamily): String {
 /**
  * Original cover art for a family: a block-built landscape, unique per family and tinted by the app theme
  */
+private class ArtPalette(
+    val skyTop: Color,
+    val skyBottom: Color,
+    val sun: Color,
+    val ground: Color,
+    val deep: Color,
+    val accent: Color,
+    val stars: Boolean = false
+)
+
+private val DEFAULT_PALETTES = listOf(
+    ArtPalette(Color(0xFF1B2A49), Color(0xFF5B7DB1), Color(0xFFFFF1B8), Color(0xFF5E9E4D), Color(0xFF2F5F3A), Color(0xFF3E8E41)),
+    ArtPalette(Color(0xFF2B1B49), Color(0xFFB07CC6), Color(0xFFFFE6F2), Color(0xFF8A6FB5), Color(0xFF4A3A6A), Color(0xFFD9B8F0), true),
+    ArtPalette(Color(0xFF0F2F3A), Color(0xFF3FA7A0), Color(0xFFE7FFF8), Color(0xFF3F8F7A), Color(0xFF1F5F55), Color(0xFF7FE0C8)),
+    ArtPalette(Color(0xFF3A1F12), Color(0xFFE08A4B), Color(0xFFFFE2B0), Color(0xFFB5653A), Color(0xFF6A3A22), Color(0xFFF0A860))
+)
+
+/** Original colors for each family of versions (no Mojang artwork is used) */
+private fun paletteFor(key: String): ArtPalette = when (key.removePrefix("1.").toIntOrNull()) {
+    21 -> ArtPalette(Color(0xFF123B45), Color(0xFF4FB3A9), Color(0xFFFFF0C8), Color(0xFFB8693C), Color(0xFF6B3F2A), Color(0xFF3FD0B0))
+    20 -> ArtPalette(Color(0xFF3B2A5A), Color(0xFFF2A9C6), Color(0xFFFFF4F8), Color(0xFFE79BB8), Color(0xFF8A5470), Color(0xFFFFC9DD))
+    19 -> ArtPalette(Color(0xFF10261F), Color(0xFF3F7F5F), Color(0xFFE8FFD8), Color(0xFF4F7F3A), Color(0xFF244F33), Color(0xFF9B3B3B), true)
+    18 -> ArtPalette(Color(0xFF0B1426), Color(0xFF3A5A8C), Color(0xFFDDE8FF), Color(0xFF4F5260), Color(0xFF2A2D38), Color(0xFFB88CE8), true)
+    17 -> ArtPalette(Color(0xFF211838), Color(0xFF6A4FA3), Color(0xFFF0E4FF), Color(0xFF8A6A3A), Color(0xFF4A3A2A), Color(0xFFC79BFF), true)
+    16 -> ArtPalette(Color(0xFF260808), Color(0xFF9B2A1E), Color(0xFFFFB45C), Color(0xFF6A1F1F), Color(0xFF3A1010), Color(0xFFFF7A2F), true)
+    15 -> ArtPalette(Color(0xFF3A2A0A), Color(0xFFF0B429), Color(0xFFFFF6C8), Color(0xFFD9A21E), Color(0xFF8A6A12), Color(0xFFFFD45C))
+    14 -> ArtPalette(Color(0xFF1A3A5A), Color(0xFF7EC8E3), Color(0xFFFFFBE0), Color(0xFF6FA84A), Color(0xFF3F6F32), Color(0xFFB07A44))
+    13 -> ArtPalette(Color(0xFF062B4A), Color(0xFF1FA2D6), Color(0xFFE8FBFF), Color(0xFF2E7DA3), Color(0xFF164A6A), Color(0xFF7FE6F0))
+    12 -> ArtPalette(Color(0xFF3A1F4A), Color(0xFFE98FBF), Color(0xFFFFF0F8), Color(0xFFE0A4C8), Color(0xFF8A4A7A), Color(0xFFFFD0E8))
+    else -> DEFAULT_PALETTES[Math.floorMod(key.hashCode(), DEFAULT_PALETTES.size)]
+}
+
+/** Original block landscape: themed sky, sun, clouds, two layers of hills and little trees */
 @Composable
 private fun FamilyArt(
     seed: String,
     modifier: Modifier = Modifier
 ) {
-    val tint = MaterialTheme.colorScheme.primary
+    val palette = remember(seed) { paletteFor(seed) }
     Canvas(modifier = modifier) {
-        drawRect(brush = Brush.verticalGradient(listOf(Color(0xFF2A2A2F), Color(0xFF0B0B0D))))
+        drawRect(brush = Brush.verticalGradient(listOf(palette.skyTop, palette.skyBottom)))
 
         val random = Random(seed.hashCode())
-        val columns = 14
+        val columns = 16
         val cell = size.width / columns
 
-        //sun / moon block
+        if (palette.stars) {
+            repeat(16) {
+                drawRect(
+                    color = Color.White.copy(alpha = 0.35f + random.nextFloat() * 0.5f),
+                    topLeft = Offset(random.nextFloat() * size.width, random.nextFloat() * size.height * 0.45f),
+                    size = Size(cell * 0.18f, cell * 0.18f)
+                )
+            }
+        }
+
+        //sun / moon with a soft glow
+        val sunCenter = Offset(size.width * 0.74f, size.height * 0.26f)
+        drawCircle(color = palette.sun.copy(alpha = 0.16f), radius = cell * 3.2f, center = sunCenter)
+        drawCircle(color = palette.sun.copy(alpha = 0.22f), radius = cell * 2.2f, center = sunCenter)
         drawRect(
-            color = Color.White.copy(alpha = 0.85f),
-            topLeft = Offset(size.width * 0.72f, size.height * 0.12f),
-            size = Size(cell * 1.4f, cell * 1.4f)
+            color = palette.sun,
+            topLeft = Offset(sunCenter.x - cell * 0.8f, sunCenter.y - cell * 0.8f),
+            size = Size(cell * 1.6f, cell * 1.6f)
         )
 
-        var level = 0.45f + random.nextFloat() * 0.2f
+        //blocky clouds
+        repeat(3) {
+            val cx = random.nextFloat() * size.width * 0.8f
+            val cy = size.height * (0.08f + random.nextFloat() * 0.22f)
+            drawRect(Color.White.copy(alpha = 0.22f), Offset(cx, cy), Size(cell * 3f, cell * 0.8f))
+            drawRect(Color.White.copy(alpha = 0.22f), Offset(cx + cell * 0.8f, cy - cell * 0.6f), Size(cell * 1.6f, cell * 0.7f))
+        }
+
+        //back hills
+        var back = 0.58f
         for (column in 0 until columns) {
-            level = (level + (random.nextFloat() - 0.5f) * 0.14f).coerceIn(0.40f, 0.78f)
+            back = (back + (random.nextFloat() - 0.5f) * 0.10f).coerceIn(0.50f, 0.70f)
+            val top = (size.height * back / cell).toInt() * cell
+            drawRect(
+                color = palette.deep.copy(alpha = 0.85f),
+                topLeft = Offset(column * cell, top),
+                size = Size(cell, size.height - top)
+            )
+        }
+
+        //front terrain with a bright top row and darker cubes below
+        var level = 0.70f
+        for (column in 0 until columns) {
+            level = (level + (random.nextFloat() - 0.5f) * 0.10f).coerceIn(0.66f, 0.84f)
             var y = (size.height * level / cell).toInt() * cell
             var row = 0
+            val columnTop = y
             while (y < size.height) {
-                val color = if (row == 0) {
-                    tint.copy(alpha = 0.9f)
-                } else {
-                    Color.White.copy(alpha = if ((column + row) % 2 == 0) 0.10f else 0.16f)
+                val color = when {
+                    row == 0 -> palette.ground
+                    (column + row) % 2 == 0 -> palette.deep.copy(alpha = 0.95f)
+                    else -> palette.deep.copy(alpha = 0.78f)
                 }
                 drawRect(
                     color = color,
@@ -191,6 +259,12 @@ private fun FamilyArt(
                 )
                 y += cell
                 row++
+            }
+            //a few little trees on the front row
+            if (column in 1 until columns - 1 && random.nextFloat() < 0.22f) {
+                drawRect(Color(0xFF5A3B22), Offset(column * cell + cell * 0.35f, columnTop - cell * 1.6f), Size(cell * 0.3f, cell * 1.6f))
+                drawRect(palette.accent, Offset(column * cell - cell * 0.6f, columnTop - cell * 2.6f), Size(cell * 2.2f, cell * 1.2f))
+                drawRect(palette.accent.copy(alpha = 0.8f), Offset(column * cell - cell * 0.1f, columnTop - cell * 3.3f), Size(cell * 1.2f, cell * 0.8f))
             }
         }
     }

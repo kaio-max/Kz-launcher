@@ -57,6 +57,7 @@ import com.movtery.zalithlauncher.game.version.installed.VersionsManager
 import com.movtery.zalithlauncher.notification.NotificationManager
 import com.movtery.zalithlauncher.path.PathManager
 import com.movtery.zalithlauncher.ui.screens.content.rpl.RplBackgrounds
+import com.movtery.zalithlauncher.ui.screens.content.rpl.RplMusic
 import com.movtery.zalithlauncher.setting.LauncherSettings
 import com.movtery.zalithlauncher.setting.MiscSettings
 import com.movtery.zalithlauncher.ui.AndroidStringText
@@ -527,6 +528,7 @@ class MainActivity : BaseAppCompatActivity() {
     }
 
     override fun onDestroy() {
+        RplMusic.release()
         fmEventRegistrar?.stop()
         fmEventRegistrar = null
         super.onDestroy()
@@ -731,6 +733,17 @@ class MainActivity : BaseAppCompatActivity() {
             importControlFiles(listOf(uri))
         }
         return uri != null
+    }
+
+    override fun onStart() {
+        super.onStart()
+        //Kz Launcher: background music plays only while the launcher is on screen
+        RplMusic.setForeground(true)
+    }
+
+    override fun onStop() {
+        RplMusic.setForeground(false)
+        super.onStop()
     }
 
     override fun onResume() {

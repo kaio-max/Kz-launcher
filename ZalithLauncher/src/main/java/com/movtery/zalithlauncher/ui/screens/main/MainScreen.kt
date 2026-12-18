@@ -29,7 +29,13 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.layout.Box
+import com.movtery.zalithlauncher.ui.screens.content.rpl.rememberActiveHomeWallpaper
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -167,10 +173,23 @@ fun MainScreen(
     } else backgroundColor()
 
     //The new home draws its own gradient unless the player picked a custom background
-    val rplHome = inLauncherScreen && !isBackgroundValid
+    val homeWallpaperBitmap = rememberActiveHomeWallpaper()
+    val homeWallpaper = if (inLauncherScreen) homeWallpaperBitmap else null
+    val rplHome = inLauncherScreen && (!isBackgroundValid || homeWallpaper != null)
     val contentColor = if (rplHome) Color.White else onBackgroundColor()
 
-    if (rplHome) RplBackground(modifier = Modifier.fillMaxSize())
+    if (homeWallpaper != null) {
+        //Kz Launcher: wallpaper chosen for the home screen only
+        Image(
+            bitmap = homeWallpaper,
+            contentDescription = null,
+            modifier = Modifier.fillMaxSize(),
+            contentScale = ContentScale.Crop
+        )
+        Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.30f)))
+    } else if (rplHome) {
+        RplBackground(modifier = Modifier.fillMaxSize())
+    }
 
     //Kz Launcher: background picker, reachable from the top bar on every screen
     var showBackgroundPicker by remember { mutableStateOf(false) }
@@ -249,7 +268,8 @@ fun MainScreen(
                         eventViewModel = eventViewModel,
                         modpackImportViewModel = modpackImportViewModel,
                         modifyVersionViewModel = modifyVersionViewModel,
-                        submitError = submitError
+                        submitError = submitError,
+                        onOpenWallpaper = { showBackgroundPicker = true }
                     )
                 }
 
@@ -431,16 +451,14 @@ private fun <E: TitledNavKey> TopBar(
                     }
                 }
 
-                IconButton(
-                    onClick = openFileManager
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_folder_filled),
-                        contentDescription = null
-                    )
-                }
+                KzTopChip(
+                    selected = false,
+                    painter = painterResource(R.drawable.ic_folder_filled),
+                    text = stringResource(R.string.rpl_files),
+                    onClick = openFileManager,
+                )
 
-                TopBarRailItem(
+                KzTopChip(
                     selected = inMultiplayerScreen,
                     painter = painterResource(R.drawable.ic_group_filled),
                     text = stringResource(R.string.terracotta),
@@ -449,7 +467,7 @@ private fun <E: TitledNavKey> TopBar(
                     },
                 )
 
-                TopBarRailItem(
+                KzTopChip(
                     selected = inDownloadScreen,
                     painter = painterResource(R.drawable.ic_download_2_filled),
                     text = stringResource(R.string.generic_download),
@@ -458,14 +476,14 @@ private fun <E: TitledNavKey> TopBar(
                     },
                 )
 
-                TopBarRailItem(
+                KzTopChip(
                     selected = false,
-                    painter = painterResource(R.drawable.ic_format_paint_outlined),
-                    text = stringResource(R.string.rpl_background),
+                    painter = painterResource(R.drawable.ic_photo_library_outlined),
+                    text = stringResource(R.string.rpl_wallpaper_chip),
                     onClick = onChangeBackground,
                 )
 
-                TopBarRailItem(
+                KzTopChip(
                     selected = inSettingsScreen,
                     painter = painterResource(R.drawable.ic_settings_filled),
                     text = stringResource(R.string.generic_setting),
@@ -475,6 +493,44 @@ private fun <E: TitledNavKey> TopBar(
                 )
             }
         }
+    }
+}
+
+/** Kz Launcher: rounded top bar button with icon and label; the open screen is shown inverted */
+@Composable
+private fun KzTopChip(
+    selected: Boolean,
+    painter: Painter,
+    text: String,
+    onClick: () -> Unit
+) {
+    val shape = RoundedCornerShape(50)
+    val base = LocalContentColor.current
+    val primary = MaterialTheme.colorScheme.primary
+    val onPrimary = MaterialTheme.colorScheme.onPrimary
+    Row(
+        modifier = Modifier
+            .height(30.dp)
+            .clip(shape)
+            .background(if (selected) primary else base.copy(alpha = 0.10f))
+            .border(1.dp, if (selected) primary else base.copy(alpha = 0.22f), shape)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            modifier = Modifier.size(16.dp),
+            painter = painter,
+            contentDescription = null,
+            tint = if (selected) onPrimary else base
+        )
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelMedium,
+            color = if (selected) onPrimary else base,
+            maxLines = 1
+        )
     }
 }
 
@@ -521,7 +577,8 @@ private fun NavigationUI(
     eventViewModel: EventViewModel,
     modpackImportViewModel: ModpackImportViewModel,
     modifyVersionViewModel: ModifyVersionViewModel,
-    submitError: (ErrorViewModel.ThrowableMessage) -> Unit
+    submitError: (ErrorViewModel.ThrowableMessage) -> Unit,
+    onOpenWallpaper: () -> Unit = {}
 ) {
     val backStack = screenBackStackModel.mainScreen.backStack
     val currentKey = backStack.lastOrNull()
@@ -568,7 +625,8 @@ private fun NavigationUI(
                         },
                         onOpenLink = {
                             eventViewModel.sendEvent(EventViewModel.Event.OpenLink(it))
-                        }
+                        },
+                        onOpenWallpaper = onOpenWallpaper
                     )
                 }
                 entry<NestedNavKey.Settings> { key ->

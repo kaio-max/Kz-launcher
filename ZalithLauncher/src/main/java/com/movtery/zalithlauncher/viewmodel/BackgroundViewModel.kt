@@ -19,6 +19,7 @@
 package com.movtery.zalithlauncher.viewmodel
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
@@ -39,6 +40,7 @@ import com.movtery.zalithlauncher.context.copyLocalFile
 import com.movtery.zalithlauncher.path.PathManager
 import com.movtery.zalithlauncher.setting.LauncherSettings
 import com.movtery.zalithlauncher.ui.components.LocalFileRevisions
+import com.movtery.zalithlauncher.ui.screens.content.rpl.RplBackgrounds
 import com.movtery.zalithlauncher.utils.image.isGifFile
 import com.movtery.zalithlauncher.utils.image.isImageFile
 import com.movtery.zalithlauncher.utils.video.isVideoFile
@@ -215,6 +217,27 @@ class BackgroundViewModel: ViewModel() {
                 LocalFileRevisions.notifyChanged(backgroundFile)
                 error("The selected file is not an image or a video!")
             }
+            updateState()
+        }
+        //Kz Launcher: the colors of the whole app follow the background that was just picked
+        withContext(Dispatchers.IO) {
+            runCatching {
+                RplBackgrounds.adaptThemeToFile(backgroundFile, isVideo)
+            }
+        }
+    }
+
+    /**
+     * Kz Launcher: stores a generated bitmap (a background preset) as the launcher background
+     */
+    suspend fun applyBitmap(bitmap: Bitmap) {
+        withContext(Dispatchers.IO) {
+            FileUtils.deleteQuietly(backgroundFile)
+            backgroundFile.parentFile?.mkdirs()
+            backgroundFile.outputStream().use { out ->
+                bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+            }
+            LocalFileRevisions.notifyChanged(backgroundFile)
             updateState()
         }
     }

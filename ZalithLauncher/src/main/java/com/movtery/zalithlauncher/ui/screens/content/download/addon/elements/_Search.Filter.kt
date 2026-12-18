@@ -47,6 +47,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
@@ -88,6 +89,7 @@ import com.movtery.zalithlauncher.setting.LauncherSettings
 import com.movtery.zalithlauncher.ui.components.LittleTextLabel
 import com.movtery.zalithlauncher.ui.components.OwnOutlinedTextField
 import com.movtery.zalithlauncher.ui.screens.content.elements.backgroundGlass
+import com.movtery.zalithlauncher.ui.screens.content.rpl.VersionFamilyPickerDialog
 import com.movtery.zalithlauncher.ui.theme.cardColor
 import com.movtery.zalithlauncher.ui.theme.onCardColor
 import com.movtery.zalithlauncher.utils.animation.getAnimateTween
@@ -188,6 +190,27 @@ fun SearchFilter(
                     onSearch()
                 }
             )
+        }
+
+        //Kz Launcher: pick the game version in family cards (same picker as the game download screen)
+        item {
+            var pickerOpen by remember { mutableStateOf(false) }
+            FilledTonalButton(
+                modifier = Modifier.fillMaxWidth(),
+                onClick = { pickerOpen = true }
+            ) {
+                Text(text = stringResource(R.string.rpl_pick_version_cards))
+            }
+            if (pickerOpen) {
+                VersionFamilyPickerDialog(
+                    onDismiss = { pickerOpen = false },
+                    onPick = { version ->
+                        pickerOpen = false
+                        onGameVersionChange(version)
+                        onSearch()
+                    }
+                )
+            }
         }
 
         extraFilter?.invoke(this@LazyColumn)

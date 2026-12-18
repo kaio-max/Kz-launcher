@@ -90,6 +90,9 @@ import com.movtery.zalithlauncher.ui.screens.NestedNavKey
 import com.movtery.zalithlauncher.ui.screens.NormalNavKey
 import com.movtery.zalithlauncher.ui.screens.TitledNavKey
 import com.movtery.zalithlauncher.ui.screens.content.elements.backgroundGlass
+import com.movtery.zalithlauncher.ui.screens.content.rpl.VersionFamilyDialog
+import com.movtery.zalithlauncher.ui.screens.content.rpl.VersionFamilyGrid
+import com.movtery.zalithlauncher.ui.screens.content.rpl.groupIntoFamilies
 import com.movtery.zalithlauncher.ui.theme.cardColor
 import com.movtery.zalithlauncher.ui.theme.onCardColor
 import com.movtery.zalithlauncher.utils.animation.getAnimateTween
@@ -317,14 +320,28 @@ private fun SelectGameVersionContent(
                             }
                         )
 
-                        VersionList(
-                            modifier = Modifier.weight(1f),
-                            versions = state.versions,
-                            onVersionSelect = onVersionSelect,
-                            openLink = { url ->
-                                eventViewModel.sendEvent(EventViewModel.Event.OpenLink(url))
-                            }
-                        )
+                        val filter = viewModel.versionFilter
+                        //Kz Launcher: plain releases are picked by family cards (26, 1.21, 1.20...);
+                        //any other filter (snapshots, April Fools, old versions, search text) keeps the plain list
+                        val showFamilies = filter.release && !filter.snapshot && !filter.aprilFools &&
+                                !filter.old && filter.id.isEmptyOrBlank()
+
+                        if (showFamilies) {
+                            VersionFamilies(
+                                modifier = Modifier.weight(1f),
+                                versions = state.versions,
+                                onVersionSelect = onVersionSelect
+                            )
+                        } else {
+                            VersionList(
+                                modifier = Modifier.weight(1f),
+                                versions = state.versions,
+                                onVersionSelect = onVersionSelect,
+                                openLink = { url ->
+                                    eventViewModel.sendEvent(EventViewModel.Event.OpenLink(url))
+                                }
+                            )
+                        }
                     }
                 }
             }
@@ -463,6 +480,37 @@ private fun VersionTypeItem(
             Text(text)
         },
     )
+}
+
+/**
+ * Family cards; tapping a card opens the numbered list of its versions
+ */
+@Composable
+private fun VersionFamilies(
+    modifier: Modifier = Modifier,
+    versions: List<MinecraftVersion>,
+    onVersionSelect: (MinecraftVersion) -> Unit
+) {
+    val families = remember(versions) { versions.groupIntoFamilies() }
+    var openedKey by remember { mutableStateOf<String?>(null) }
+
+    VersionFamilyGrid(
+        families = families,
+        onOpen = { openedKey = it.key },
+        modifier = modifier
+    )
+
+    families.firstOrNull { it.key == openedKey }?.let { family ->
+        VersionFamilyDialog(
+            family = family,
+            hint = stringResource(R.string.rpl_family_hint),
+            onDismiss = { openedKey = null },
+            onPick = { version ->
+                openedKey = null
+                onVersionSelect(version)
+            }
+        )
+    }
 }
 
 @Composable

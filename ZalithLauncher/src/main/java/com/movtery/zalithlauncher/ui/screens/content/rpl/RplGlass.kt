@@ -1,5 +1,5 @@
 /*
- * Redmi Performance Launcher (unofficial modified version of Zalith Launcher 2)
+ * Kz Launcher (unofficial modified version of Zalith Launcher 2)
  * Added by kaio-max, December 2026
  * Copyright (C) 2026 kaio-max
  *
@@ -33,12 +33,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 
-internal val RplBlue = Color(0xFF2F6BFF)
-internal val RplPurple = Color(0xFF7C4DFF)
-internal val RplPink = Color(0xFFE4509E)
+//Black and white look: the three accents are graphite tones (white text stays readable on them)
+internal val RplBlue = Color(0xFF3F3F46)
+internal val RplPurple = Color(0xFF5B5B64)
+internal val RplPink = Color(0xFF9A9AA3)
 
 /**
- * Static blue / purple / pink gradient, drawn when the player has no custom background
+ * Static black / graphite gradient, drawn when the player has no background
  */
 @Composable
 fun RplBackground(modifier: Modifier = Modifier) {
@@ -46,7 +47,7 @@ fun RplBackground(modifier: Modifier = Modifier) {
         modifier = modifier.drawBehind {
             drawRect(
                 Brush.linearGradient(
-                    colors = listOf(Color(0xFF0E1440), Color(0xFF2A1760), Color(0xFF4A1A55)),
+                    colors = listOf(Color(0xFF000000), Color(0xFF0D0D10), Color(0xFF1C1C21)),
                     start = Offset.Zero,
                     end = Offset(size.width, size.height)
                 )
@@ -66,9 +67,9 @@ fun RplBackground(modifier: Modifier = Modifier) {
                 )
             }
 
-            glow(RplBlue.copy(alpha = 0.45f), 0.18f, 0.05f, 0.45f)
-            glow(RplPink.copy(alpha = 0.40f), 0.88f, 0.95f, 0.45f)
-            glow(RplPurple.copy(alpha = 0.30f), 0.60f, 0.30f, 0.30f)
+            glow(Color.White.copy(alpha = 0.10f), 0.18f, 0.05f, 0.45f)
+            glow(Color.White.copy(alpha = 0.07f), 0.88f, 0.95f, 0.45f)
+            glow(Color.White.copy(alpha = 0.04f), 0.60f, 0.30f, 0.30f)
         }
     )
 }

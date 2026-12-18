@@ -1,5 +1,5 @@
 /*
- * Redmi Performance Launcher (unofficial modified version of Zalith Launcher 2)
+ * Kz Launcher (unofficial modified version of Zalith Launcher 2)
  * Added by kaio-max, December 2026
  * Copyright (C) 2026 kaio-max
  *

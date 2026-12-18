@@ -42,12 +42,23 @@ object LauncherSettings : SettingsRegistry() {
     /**
      * 自定义颜色主题色
      */
-    val launcherCustomColor = intSetting("launcherCustomColor", Color(0xFF7C4DFF).toArgb())
+    val launcherCustomColor = intSetting("launcherCustomColor", Color(0xFF9E9E9E).toArgb())
 
     /**
      * 自定义颜色配色风格
+     * Kz Launcher: monochrome (black and white) by default
      */
-    val launcherCustomPaletteStyle = enumSetting("launcherCustomPaletteStyle", PaletteStyle.TonalSpot)
+    val launcherCustomPaletteStyle = enumSetting("launcherCustomPaletteStyle", PaletteStyle.Monochrome)
+
+    /**
+     * Kz Launcher: the default black background was already put in place on first run
+     */
+    val rplBackgroundInit = boolSetting("rplBackgroundInit", false)
+
+    /**
+     * Kz Launcher: id of the background preset in use, empty when the player picked an own image or video
+     */
+    val rplBackgroundPreset = stringSetting("rplBackgroundPreset", "")
 
     /**
      * 启动器UI深色主题

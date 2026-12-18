@@ -105,6 +105,7 @@ import com.movtery.zalithlauncher.ui.screens.content.WebViewScreen
 import com.movtery.zalithlauncher.ui.screens.content.addoninfo.AddonInfoScreen
 import com.movtery.zalithlauncher.ui.screens.content.navigateToDownload
 import com.movtery.zalithlauncher.ui.screens.content.rpl.RplBackground
+import com.movtery.zalithlauncher.ui.screens.content.rpl.RplBackgroundDialog
 import com.movtery.zalithlauncher.ui.screens.content.rpl.RplHomeScreen
 import com.movtery.zalithlauncher.ui.screens.navigateTo
 import com.movtery.zalithlauncher.ui.screens.onBack
@@ -171,6 +172,18 @@ fun MainScreen(
 
     if (rplHome) RplBackground(modifier = Modifier.fillMaxSize())
 
+    //Kz Launcher: background picker, reachable from the top bar on every screen
+    var showBackgroundPicker by remember { mutableStateOf(false) }
+    if (showBackgroundPicker) {
+        LocalBackgroundViewModel.current?.let { backgroundViewModel ->
+            RplBackgroundDialog(
+                backgroundViewModel = backgroundViewModel,
+                submitError = submitError,
+                onDismiss = { showBackgroundPicker = false }
+            )
+        }
+    }
+
     Surface(
         modifier = Modifier.fillMaxSize(),
         color = if (rplHome) Color.Transparent else backgroundColor,
@@ -214,6 +227,9 @@ fun MainScreen(
                             rootPath = PathManager.DIR_FILES_EXTERNAL.absolutePath
                         )
                     )
+                },
+                onChangeBackground = {
+                    showBackgroundPicker = true
                 },
                 changeExpandedState = {
                     changeTasksExpandedState()
@@ -266,6 +282,7 @@ private fun <E: TitledNavKey> TopBar(
     toDownloadScreen: () -> Unit,
     toMultiplayerScreen: () -> Unit,
     openFileManager: () -> Unit,
+    onChangeBackground: () -> Unit,
     changeExpandedState: () -> Unit,
 ) {
     val festivals = LocalFestivals.current
@@ -439,6 +456,13 @@ private fun <E: TitledNavKey> TopBar(
                     onClick = {
                         if (!inDownloadScreen) toDownloadScreen()
                     },
+                )
+
+                TopBarRailItem(
+                    selected = false,
+                    painter = painterResource(R.drawable.ic_format_paint_outlined),
+                    text = stringResource(R.string.rpl_background),
+                    onClick = onChangeBackground,
                 )
 
                 TopBarRailItem(

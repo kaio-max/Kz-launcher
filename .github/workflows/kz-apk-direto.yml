@@ -1,0 +1,44 @@
+# Takes the APK already built by run 50469114123, checks it and attaches it,
+# unzipped, to a draft release (visible only to people with write access).
+name: Kz APK direto 2
+
+on:
+  push:
+    branches: [kz-apk-direto-5]
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release apk (arm64)
+          run-id: 50469114123
+          github-token: ${{ github.token }}
+          path: apk
+
+      - name: Check the APK
+        run: |
+          set -euo pipefail
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          mapfile -t files < <(find apk -name '*.apk')
+          echo "::notice title=files::$(cd apk && find . -type f -printf '%p %s bytes; ')"
+          test "${#files[@]}" -eq 1
+          cp "${files[0]}" KzLauncher-arm64.apk
+          "$BT/apksigner" verify --verbose KzLauncher-arm64.apk > sig.txt
+          echo "::notice title=signature::$(grep -E '^Verifie' sig.txt | tr '\n' ' ')"
+          "$BT/aapt" dump badging KzLauncher-arm64.apk > badging.txt
+          echo "::notice title=badging::$(grep -E "^(package|sdkVersion|targetSdkVersion|native-code|application-label:|application-icon)" badging.txt | tr '\n' ' ')"
+
+      - name: Attach to a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create kz-launcher-5 KzLauncher-arm64.apk \
+            --repo "$GITHUB_REPOSITORY" --draft \
+            --title "Kz Launcher (teste 5)" \
+            --notes "Versão modificada não oficial do Zalith Launcher 2. Baixe o arquivo .apk abaixo e instale por cima da versão anterior (mesmo pacote e mesma assinatura). Código: ramificação rpl-ui."

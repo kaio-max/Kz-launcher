@@ -50,7 +50,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.blur
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.foundation.background
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -644,44 +644,14 @@ private fun BackgroundImage(
         Modifier
     }
 
-    val model = rememberLocalImageModel(imageFile)
-    //Kz Launcher: show the whole picture (a blurred copy fills the empty sides) or fill the screen
-    val whole = LauncherSettings.rplWallpaperWhole.state
-    if (whole) {
-        Box(modifier = modifier) {
-            LocalImage(
-                model = model,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .blur(24.dp)
-                    .then(tickModifier),
-                contentScale = ContentScale.Crop,
-                crossfade = false,
-                allowHardware = false,
-            )
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.35f))
-            )
-            LocalImage(
-                model = model,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .then(tickModifier),
-                contentScale = ContentScale.Fit,
-                crossfade = false,
-                allowHardware = false,
-            )
-        }
-    } else {
-        LocalImage(
-            model = model,
-            modifier = modifier.then(tickModifier),
-            contentScale = ContentScale.Crop,
-            crossfade = false,
-            // 背景会被捕获并模糊，硬件位图无法参与软件层处理
-            allowHardware = false,
-        )
-    }
+    //Kz Launcher: the picture fills the screen; the top part (faces) stays in view
+    LocalImage(
+        model = rememberLocalImageModel(imageFile),
+        modifier = modifier.then(tickModifier),
+        contentScale = ContentScale.Crop,
+        alignment = BiasAlignment(0f, -0.35f),
+        crossfade = false,
+        // 背景会被捕获并模糊，硬件位图无法参与软件层处理
+        allowHardware = false,
+    )
 }

@@ -30,55 +30,6 @@ import com.movtery.zalithlauncher.setting.enums.RplProfile
 import com.movtery.zalithlauncher.ui.theme.ColorThemeType
 
 object LauncherSettings : SettingsRegistry() {
-    /**
-     * 颜色主题色
-     * Android 12+ 默认动态主题色
-     */
-    val launcherColorTheme = enumSetting(
-        "launcherColorTheme",
-        ColorThemeType.CUSTOM
-    )
-
-    /**
-     * 自定义颜色主题色
-     */
-    val launcherCustomColor = intSetting("launcherCustomColor", Color(0xFF9E9E9E).toArgb())
-
-    /**
-     * 自定义颜色配色风格
-     * Kz Launcher: monochrome (black and white) by default
-     */
-    val launcherCustomPaletteStyle = enumSetting("launcherCustomPaletteStyle", PaletteStyle.Monochrome)
-
-    /**
-     * Kz Launcher: the default black background was already put in place on first run
-     */
-    val rplBackgroundInit = boolSetting("rplBackgroundInit", false)
-
-    /**
-     * Kz Launcher: id of the background preset in use, empty when the player picked an own image or video
-     */
-    val rplBackgroundPreset = stringSetting("rplBackgroundPreset", "")
-
-    /**
-     * Kz Launcher: wallpaper slot (0..2) shown only behind the home screen, -1 for none
-     */
-    val rplHomeWallpaperSlot = intSetting("rplHomeWallpaperSlot", -1, -1..2)
-
-    /**
-     * Kz Launcher: play the chosen background music while the launcher is on screen
-     */
-    val rplMusicEnabled = boolSetting("rplMusicEnabled", true)
-
-    /**
-     * Kz Launcher: volume of the background music
-     */
-    val rplMusicVolume = intSetting("rplMusicVolume", 60, 0..100)
-
-    /**
-     * Kz Launcher: show the whole wallpaper picture (true) or fill the screen cropping it (false)
-     */
-    val rplWallpaperWhole = boolSetting("rplWallpaperWhole", true)
 
     /**
      * Kz Launcher: display name of the chosen background music file

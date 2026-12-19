@@ -111,11 +111,6 @@ private sealed interface HomeTile {
         override val key: String = "version:" + version.getVersionName()
     }
 
-    /** Minecraft Bedrock Edition: a separate app, so this opens the installed app (or its store page) */
-    data object Bedrock : HomeTile {
-        override val key: String = "bedrock"
-    }
-
     data object Add : HomeTile {
         override val key: String = "add"
     }
@@ -147,7 +142,6 @@ fun RplHomeScreen(
             add(HomeTile.Mods)
             add(HomeTile.Visuals)
             versions.forEach { add(HomeTile.Game(it)) }
-            add(HomeTile.Bedrock)
             add(HomeTile.Add)
         }
 
@@ -232,9 +226,6 @@ fun RplHomeScreen(
             } else {
                 listOf(TileAction(R.string.rpl_manage, true, openVersions))
             }
-            HomeTile.Bedrock -> listOf(
-                TileAction(R.string.rpl_bedrock_open, true) { RplBedrock.open(context) }
-            )
             HomeTile.Add -> listOf(
                 TileAction(R.string.rpl_install, true, openInstall),
                 TileAction(R.string.rpl_manage, false, openVersions)
@@ -505,11 +496,6 @@ private fun Tile(
                 version = tile.version,
                 modifier = Modifier.size(iconSize)
             )
-            HomeTile.Bedrock -> Icon(
-                modifier = Modifier.size(iconSize),
-                painter = painterResource(R.drawable.ic_sports_esports_outlined),
-                contentDescription = null
-            )
             HomeTile.Add -> Icon(
                 modifier = Modifier.size(iconSize),
                 painter = painterResource(R.drawable.ic_add),
@@ -540,7 +526,6 @@ private fun tileTitle(tile: HomeTile): String = when (tile) {
     HomeTile.Mods -> stringResource(R.string.rpl_tile_mods)
     HomeTile.Visuals -> stringResource(R.string.rpl_tile_visuals)
     is HomeTile.Game -> tile.version.getVersionName()
-    HomeTile.Bedrock -> stringResource(R.string.rpl_tile_bedrock)
     HomeTile.Add -> stringResource(R.string.rpl_tile_add)
 }
 

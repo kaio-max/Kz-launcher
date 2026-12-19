@@ -71,10 +71,6 @@
     <string name="rpl_wallpaper_use">Usar na tela inicial</string>
     <string name="rpl_wallpaper_replace">Trocar a foto</string>
     <string name="rpl_wallpaper_delete">Excluir a foto</string>
-    <string name="rpl_bedrock_open">Abrir Bedrock</string>
-    <string name="rpl_tile_bedrock">Bedrock</string>
-    <string name="rpl_tile_bedrock_installed">Abre o app Minecraft Bedrock que está instalado no celular. Ele roda separado do launcher.</string>
-    <string name="rpl_tile_bedrock_missing">O Bedrock não está instalado: abre a página dele na Play Store. Ele não roda dentro do launcher.</string>
     <string name="rpl_music_title">Música de fundo</string>
     <string name="rpl_music_chosen">Música escolhida</string>
     <string name="rpl_music_none">Nenhuma música escolhida. Vale para imagem e GIF; vídeo usa o som dele.</string>
@@ -84,16 +80,6 @@
     <string name="rpl_music_volume">Volume da música</string>
     <string name="rpl_video_volume">Volume do vídeo de fundo</string>
     <string name="rpl_music_failed">Esse arquivo não é um áudio que o Android consiga tocar.</string>
-    <string name="rpl_edition_java">Java</string>
-    <string name="rpl_edition_bedrock">Bedrock</string>
-    <string name="rpl_bedrock_title">Minecraft Bedrock Edition</string>
-    <string name="rpl_bedrock_installed">Instalado neste celular: versão %1$s</string>
-    <string name="rpl_bedrock_installed_unknown">Instalado neste celular.</string>
-    <string name="rpl_bedrock_missing">Não está instalado neste celular.</string>
-    <string name="rpl_bedrock_note">O Bedrock é um app separado da Mojang: não dá para instalar nem rodar dentro deste launcher. As versões e atualizações vêm da Play Store.</string>
-    <string name="rpl_bedrock_store">Abrir na Play Store</string>
-    <string name="rpl_wallpaper_whole">Mostrar a foto inteira</string>
-    <string name="rpl_wallpaper_whole_hint">Ligado: nada é cortado (uma cópia borrada preenche as laterais). Desligado: preenche a tela e pode cortar.</string>
     <string name="rpl_perf_pack">Pacote de FPS</string>
     <string name="rpl_profile_title">Perfil de desempenho</string>
 </resources>

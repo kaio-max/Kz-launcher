@@ -289,7 +289,7 @@ private fun VersionFamilyCard(
         FamilyArt(seed = family.key, modifier = Modifier.matchParentSize())
         //banner from the Minecraft Wiki when there is one; the drawn art stays underneath until it loads
         var coverLoaded by remember(family.key) { mutableStateOf(false) }
-        RplCovers.url(family.key, bedrock = false)?.let { url ->
+        RplCovers.url(family.key)?.let { url ->
             AsyncImage(
                 model = url,
                 contentDescription = null,

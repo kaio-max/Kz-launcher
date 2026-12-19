@@ -71,10 +71,6 @@
     <string name="rpl_wallpaper_use">Use on home screen</string>
     <string name="rpl_wallpaper_replace">Replace photo</string>
     <string name="rpl_wallpaper_delete">Delete photo</string>
-    <string name="rpl_bedrock_open">Open Bedrock</string>
-    <string name="rpl_tile_bedrock">Bedrock</string>
-    <string name="rpl_tile_bedrock_installed">Opens the Minecraft Bedrock app installed on this phone. It runs separately from the launcher.</string>
-    <string name="rpl_tile_bedrock_missing">Bedrock is not installed: opens its Play Store page. It cannot run inside the launcher.</string>
     <string name="rpl_music_title">Background music</string>
     <string name="rpl_music_chosen">Music chosen</string>
     <string name="rpl_music_none">No music chosen. Works with images and GIFs; videos use their own sound.</string>
@@ -84,16 +80,6 @@
     <string name="rpl_music_volume">Music volume</string>
     <string name="rpl_video_volume">Background video volume</string>
     <string name="rpl_music_failed">That file is not audio Android can play.</string>
-    <string name="rpl_edition_java">Java</string>
-    <string name="rpl_edition_bedrock">Bedrock</string>
-    <string name="rpl_bedrock_title">Minecraft Bedrock Edition</string>
-    <string name="rpl_bedrock_installed">Installed on this phone: version %1$s</string>
-    <string name="rpl_bedrock_installed_unknown">Installed on this phone.</string>
-    <string name="rpl_bedrock_missing">Not installed on this phone.</string>
-    <string name="rpl_bedrock_note">Bedrock is a separate app from Mojang: it can\'t be installed or run inside this launcher. Versions and updates come from the Play Store.</string>
-    <string name="rpl_bedrock_store">Open in Play Store</string>
-    <string name="rpl_wallpaper_whole">Show the whole picture</string>
-    <string name="rpl_wallpaper_whole_hint">On: nothing is cropped (blurred copy fills the sides). Off: fills the screen and may crop.</string>
     <string name="rpl_perf_pack">Performance pack (FPS)</string>
     <string name="rpl_profile_title">Performance profile</string>
 </resources>

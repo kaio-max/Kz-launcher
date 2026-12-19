@@ -40,9 +40,32 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 
+/** Feathers the picture's own edges (not the screen's), so no hard line shows between it and the blurred fill */
+fun Modifier.rplFeatherEdges(): Modifier = this
+    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+    .drawWithContent {
+        drawContent()
+        val stops = listOf(0f to Color.Transparent, 0.04f to Color.Black, 0.96f to Color.Black, 1f to Color.Transparent)
+        drawRect(Brush.horizontalGradient(*stops.toTypedArray(), startX = 0f, endX = size.width), blendMode = BlendMode.DstIn)
+        drawRect(Brush.verticalGradient(*stops.toTypedArray(), startY = 0f, endY = size.height), blendMode = BlendMode.DstIn)
+    }
+
 /**
- * The whole picture, centered on the screen. A blurred, cropped copy of it fills the empty sides,
- * and the picture's own edges are feathered so there is no hard line between them.
+ * Centers a box that has the picture's own proportions, as big as the screen allows without cutting it,
+ * and gives it to [content] with feathered edges.
+ */
+@Composable
+fun RplPictureBox(ratio: Float, modifier: Modifier = Modifier, content: @Composable (Modifier) -> Unit) {
+    BoxWithConstraints(modifier = modifier, contentAlignment = Alignment.Center) {
+        val byHeight = maxWidth / maxHeight > ratio
+        val pictureWidth = if (byHeight) maxHeight * ratio else maxWidth
+        val pictureHeight = if (byHeight) maxHeight else maxWidth / ratio
+        content(Modifier.size(pictureWidth, pictureHeight).rplFeatherEdges())
+    }
+}
+
+/**
+ * The whole picture, centered on the screen. A blurred, cropped copy of it fills the empty sides.
  */
 @Composable
 fun RplFramedWallpaper(bitmap: ImageBitmap, modifier: Modifier = Modifier) {
@@ -54,24 +77,11 @@ fun RplFramedWallpaper(bitmap: ImageBitmap, modifier: Modifier = Modifier) {
             contentScale = ContentScale.Crop
         )
         Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.20f)))
-        BoxWithConstraints(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            val ratio = bitmap.width.toFloat() / bitmap.height.toFloat()
-            //the picture is as big as the screen allows without cutting it
-            val byHeight = maxWidth / maxHeight > ratio
-            val pictureWidth = if (byHeight) maxHeight * ratio else maxWidth
-            val pictureHeight = if (byHeight) maxHeight else maxWidth / ratio
+        RplPictureBox(ratio = bitmap.width.toFloat() / bitmap.height.toFloat(), modifier = Modifier.fillMaxSize()) { pictureModifier ->
             Image(
                 bitmap = bitmap,
                 contentDescription = null,
-                modifier = Modifier
-                    .size(pictureWidth, pictureHeight)
-                    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-                    .drawWithContent {
-                        drawContent()
-                        val stops = listOf(0f to Color.Transparent, 0.04f to Color.Black, 0.96f to Color.Black, 1f to Color.Transparent)
-                        drawRect(Brush.horizontalGradient(*stops.toTypedArray(), startX = 0f, endX = size.width), blendMode = BlendMode.DstIn)
-                        drawRect(Brush.verticalGradient(*stops.toTypedArray(), startY = 0f, endY = size.height), blendMode = BlendMode.DstIn)
-                    },
+                modifier = pictureModifier,
                 contentScale = ContentScale.FillBounds
             )
         }

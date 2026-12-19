@@ -51,6 +51,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.blur
+import com.movtery.zalithlauncher.ui.screens.content.rpl.RplPictureBox
 import androidx.compose.foundation.background
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -644,23 +645,33 @@ private fun BackgroundImage(
         Modifier
     }
 
-    //Kz Launcher: the whole picture, centered; a blurred copy fills the sides, no hard edges
+    //Kz Launcher: the whole picture, centered; a blurred copy fills the sides, edges feathered
     val model = rememberLocalImageModel(imageFile)
+    var ratio by remember(imageFile) { mutableStateOf<Float?>(null) }
     Box(modifier = modifier) {
         LocalImage(
             model = model,
-            modifier = Modifier.fillMaxSize().blur(32.dp).then(tickModifier),
+            modifier = Modifier.fillMaxSize().blur(40.dp).then(tickModifier),
             contentScale = ContentScale.Crop,
             crossfade = false,
             // 背景会被捕获并模糊，硬件位图无法参与软件层处理
             allowHardware = false,
+            onSuccess = { state ->
+                val size = state.painter.intrinsicSize
+                if (size.isSpecified && size.height > 0f) ratio = size.width / size.height
+            }
         )
-        LocalImage(
-            model = model,
-            modifier = Modifier.fillMaxSize().then(tickModifier),
-            contentScale = ContentScale.Fit,
-            crossfade = false,
-            allowHardware = false,
-        )
+        Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.20f)))
+        ratio?.let { pictureRatio ->
+            RplPictureBox(ratio = pictureRatio, modifier = Modifier.fillMaxSize()) { pictureModifier ->
+                LocalImage(
+                    model = model,
+                    modifier = pictureModifier.then(tickModifier),
+                    contentScale = ContentScale.FillBounds,
+                    crossfade = false,
+                    allowHardware = false,
+                )
+            }
+        }
     }
 }

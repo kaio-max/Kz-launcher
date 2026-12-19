@@ -36,6 +36,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import coil3.annotation.ExperimentalCoilApi
 import coil3.compose.AsyncImage
+import coil3.compose.AsyncImagePainter
 import coil3.compose.useExistingImageAsPlaceholder
 import coil3.request.ImageRequest
 import coil3.request.allowHardware
@@ -106,7 +107,8 @@ fun LocalImage(
     crossfade: Boolean = true,
     allowHardware: Boolean = true,
     alpha: Float = DefaultAlpha,
-    colorFilter: ColorFilter? = null
+    colorFilter: ColorFilter? = null,
+    onSuccess: ((AsyncImagePainter.State.Success) -> Unit)? = null
 ) {
     if (model == null) {
         if (fallback != null) {
@@ -142,7 +144,8 @@ fun LocalImage(
         contentScale = contentScale,
         alignment = alignment,
         alpha = alpha,
-        colorFilter = colorFilter
+        colorFilter = colorFilter,
+        onSuccess = onSuccess
     )
 }
 

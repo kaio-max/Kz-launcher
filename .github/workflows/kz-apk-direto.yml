@@ -40,8 +40,8 @@ jobs:
         run: |
           set -euo pipefail
           NAME="Kz Launcher (teste 6)"
-          #Alvo fixo: o rascunho "teste 6" com tag untagged-21b2cb147193adba31d1
-          REL=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate -q ".[] | select(.tag_name==\"untagged-21b2cb147193adba31d1\") | .id" | head -1)
+          #Alvo fixo: o rascunho "teste 6" cuja URL termina em untagged-21b2cb147193adba31d1
+          REL=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate -q ".[] | select(.html_url|endswith(\"untagged-21b2cb147193adba31d1\")) | .id" | head -1)
           if [ -n "$REL" ]; then
             for A in $(gh api "repos/$GITHUB_REPOSITORY/releases/$REL/assets" -q '.[] | select(.name=="KzLauncher-arm64.apk") | .id'); do
               gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$A"

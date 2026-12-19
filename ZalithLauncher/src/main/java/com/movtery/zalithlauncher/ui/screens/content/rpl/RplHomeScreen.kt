@@ -65,6 +65,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -244,7 +246,7 @@ fun RplHomeScreen(
             ) {
                 Sidebar(
                     modifier = Modifier
-                        .width(148.dp)
+                        .width(176.dp)
                         .fillMaxHeight(),
                     onHome = goHome,
                     onVersions = openVersions,
@@ -340,10 +342,9 @@ private fun Sidebar(
 ) {
     Column(
         modifier = modifier
-            .rplGlass(RoundedCornerShape(18.dp))
             .verticalScroll(rememberScrollState())
-            .padding(6.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp)
+            .padding(start = 10.dp, top = 12.dp, end = 6.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         SidebarItem(R.drawable.ic_home_filled, R.string.rpl_home, onHome, selected = true)
         SidebarItem(R.drawable.ic_list_alt_check_outlined, R.string.rpl_versions, onVersions)
@@ -403,33 +404,33 @@ private fun SidebarItem(
     onClick: () -> Unit,
     selected: Boolean = false
 ) {
-    val shape = RoundedCornerShape(12.dp)
+    val color = if (selected) Color.White else Color.White.copy(alpha = 0.78f)
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(shape)
-            .background(
-                if (selected) Brush.horizontalGradient(listOf(RplBlue, RplPurple))
-                else Brush.horizontalGradient(listOf(Color.Transparent, Color.Transparent))
-            )
             .clickable(onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+            .padding(horizontal = 8.dp, vertical = 7.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
-            modifier = Modifier.size(18.dp),
+            modifier = Modifier.size(22.dp),
             painter = painterResource(icon),
-            contentDescription = null
+            contentDescription = null,
+            tint = color
         )
         Text(
             text = stringResource(label),
-            style = MaterialTheme.typography.labelLarge,
+            style = MaterialTheme.typography.titleMedium.copy(shadow = ListShadow),
+            color = color,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
     }
 }
+
+/** Soft shadow so the list stays readable over any wallpaper */
+private val ListShadow = Shadow(color = Color.Black.copy(alpha = 0.7f), offset = Offset(0f, 2f), blurRadius = 6f)
 
 @Composable
 private fun AccountChip(onClick: () -> Unit) {
@@ -537,49 +538,13 @@ private fun tileTitle(tile: HomeTile): String = when (tile) {
 }
 
 @Composable
-private fun tileSubtitle(tile: HomeTile): String = when (tile) {
-    HomeTile.Mods -> stringResource(R.string.rpl_tile_mods_desc)
-    HomeTile.Visuals -> stringResource(R.string.rpl_tile_visuals_desc)
-    HomeTile.Add -> stringResource(R.string.rpl_tile_add_desc)
-    HomeTile.Bedrock -> {
-        val context = LocalContext.current
-        if (RplBedrock.isInstalled(context)) stringResource(R.string.rpl_tile_bedrock_installed)
-        else stringResource(R.string.rpl_tile_bedrock_missing)
-    }
-    is HomeTile.Game -> {
-        val info = tile.version.getVersionInfo()
-        if (!tile.version.isValid() || info == null) {
-            stringResource(R.string.rpl_invalid)
-        } else {
-            val loader = info.primaryLoader
-            if (loader == null) "Minecraft " + info.minecraftVersion
-            else "Minecraft " + info.minecraftVersion + " • " + loader.loader.displayName + " " + loader.version
-        }
-    }
-}
-
-@Composable
 private fun TileInfo(tile: HomeTile, actions: List<TileAction>) {
+    //Kz Launcher: only the buttons, no description text
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = tileTitle(tile),
-                style = MaterialTheme.typography.titleMedium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Text(
-                text = tileSubtitle(tile),
-                style = MaterialTheme.typography.bodySmall,
-                color = Color.White.copy(alpha = 0.75f),
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
         actions.forEach { action ->
             PillButton(
                 text = stringResource(action.label),
@@ -633,17 +598,5 @@ private fun ProfileSelector() {
                 )
             }
         }
-        Spacer(modifier = Modifier.height(0.dp))
-        Text(
-            text = stringResource(
-                when (profile) {
-                    RplProfile.MANUAL -> R.string.rpl_profile_manual_desc
-                    RplProfile.PERFORMANCE -> R.string.rpl_profile_performance_desc
-                    RplProfile.QUALITY -> R.string.rpl_profile_quality_desc
-                }
-            ),
-            style = MaterialTheme.typography.labelSmall,
-            color = Color.White.copy(alpha = 0.7f)
-        )
     }
 }

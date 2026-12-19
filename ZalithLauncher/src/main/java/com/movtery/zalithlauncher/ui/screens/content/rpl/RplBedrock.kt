@@ -36,6 +36,10 @@ object RplBedrock {
 
     fun isInstalled(context: Context): Boolean = launchIntent(context) != null
 
+    /** Version name of the installed Bedrock app, null when it is not installed */
+    fun installedVersion(context: Context): String? =
+        runCatching { context.packageManager.getPackageInfo(PACKAGE, 0).versionName }.getOrNull()
+
     fun open(context: Context) {
         val launch = launchIntent(context)
         if (launch != null) {

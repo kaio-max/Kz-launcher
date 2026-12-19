@@ -44,6 +44,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import coil3.compose.AsyncImage
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -285,6 +287,17 @@ private fun VersionFamilyCard(
             .border(1.dp, Color.White.copy(alpha = 0.18f), shape)
     ) {
         FamilyArt(seed = family.key, modifier = Modifier.matchParentSize())
+        //banner from the Minecraft Wiki when there is one; the drawn art stays underneath until it loads
+        var coverLoaded by remember(family.key) { mutableStateOf(false) }
+        RplCovers.url(family.key, bedrock = false)?.let { url ->
+            AsyncImage(
+                model = url,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.matchParentSize(),
+                onSuccess = { coverLoaded = true }
+            )
+        }
         Box(
             modifier = Modifier
                 .matchParentSize()
@@ -296,20 +309,25 @@ private fun VersionFamilyCard(
                 .padding(14.dp),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            Column {
-                Text(
-                    text = family.displayKey,
-                    style = MaterialTheme.typography.headlineLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White
-                )
-                Text(
-                    text = familyTitle(family),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = Color.White.copy(alpha = 0.85f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+            if (!coverLoaded) {
+                Column {
+                    Text(
+                        text = family.displayKey,
+                        style = MaterialTheme.typography.headlineLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
+                    Text(
+                        text = familyTitle(family),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = Color.White.copy(alpha = 0.85f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            } else {
+                //the banner already carries the title, so only the number stays as a small label
+                LittleTextLabel(text = family.displayKey)
             }
             Row(
                 verticalAlignment = Alignment.CenterVertically,

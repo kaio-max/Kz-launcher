@@ -44,7 +44,7 @@ import com.movtery.zalithlauncher.R
  * A dark gradient on the left keeps the information at the bottom-left readable.
  */
 @Composable
-fun KzIntroBackdrop(modifier: Modifier = Modifier) {
+fun KzIntroBackdrop(modifier: Modifier = Modifier, dim: Float = 1f) {
     Box(modifier = modifier) {
         AndroidView(
             modifier = Modifier.fillMaxSize(),
@@ -60,8 +60,8 @@ fun KzIntroBackdrop(modifier: Modifier = Modifier) {
                 .fillMaxSize()
                 .background(
                     Brush.horizontalGradient(
-                        0f to Color.Black.copy(alpha = 0.80f),
-                        0.55f to Color.Black.copy(alpha = 0.45f),
+                        0f to Color.Black.copy(alpha = 0.80f * dim),
+                        0.55f to Color.Black.copy(alpha = 0.45f * dim),
                         1f to Color.Transparent
                     )
                 )
@@ -72,7 +72,7 @@ fun KzIntroBackdrop(modifier: Modifier = Modifier) {
                 .background(
                     Brush.verticalGradient(
                         0.5f to Color.Transparent,
-                        1f to Color.Black.copy(alpha = 0.55f)
+                        1f to Color.Black.copy(alpha = 0.55f * dim)
                     )
                 )
         )

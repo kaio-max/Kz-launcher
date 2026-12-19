@@ -43,6 +43,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -250,6 +251,7 @@ fun HomeWallpaperShelf(modifier: Modifier = Modifier) {
                         text = stringResource(R.string.rpl_wallpaper_slot_hint),
                         style = MaterialTheme.typography.bodySmall
                     )
+                    WholePictureSwitch()
                     if (active == slot) {
                         FilledTonalButton(
                             modifier = Modifier.fillMaxWidth(),
@@ -328,5 +330,31 @@ private fun WallpaperSlot(
                 contentDescription = null
             )
         }
+    }
+}
+
+/** Framing of the wallpaper: the whole picture (blurred copy behind it) or filling the screen */
+@Composable
+fun WholePictureSwitch(modifier: Modifier = Modifier) {
+    val whole = LauncherSettings.rplWallpaperWhole.state
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = stringResource(R.string.rpl_wallpaper_whole),
+                style = MaterialTheme.typography.labelLarge
+            )
+            Text(
+                modifier = Modifier.alpha(0.7f),
+                text = stringResource(R.string.rpl_wallpaper_whole_hint),
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
+        Switch(
+            checked = whole,
+            onCheckedChange = { LauncherSettings.rplWallpaperWhole.save(it) }
+        )
     }
 }

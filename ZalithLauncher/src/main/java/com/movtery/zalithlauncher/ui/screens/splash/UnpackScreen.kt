@@ -21,6 +21,11 @@ package com.movtery.zalithlauncher.ui.screens.splash
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -82,32 +87,28 @@ fun UnpackScreen(
         currentKey = screenViewModel.splashScreen.currentKey
     ) { isVisible ->
         Box(modifier = Modifier.fillMaxSize()) {
-            //Kz Launcher: animated backdrop, information at the bottom-left
-            KzIntroBackdrop(modifier = Modifier.fillMaxSize())
+            //Kz Launcher: animated backdrop; small translucent panels sit in the corners
+            KzIntroBackdrop(modifier = Modifier.fillMaxSize(), dim = 0.4f)
 
-            Row(
+            ActionMenu(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(all = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                ActionMenu(
-                    modifier = Modifier
-                        .weight(4f)
-                        .fillMaxHeight(),
-                    isVisible = isVisible,
-                    items = items,
-                    onAgreeClick = onAgreeClick
-                )
+                    .align(Alignment.BottomStart)
+                    .padding(all = 14.dp)
+                    .width(236.dp),
+                isVisible = isVisible,
+                items = items,
+                onAgreeClick = onAgreeClick
+            )
 
-                UnpackTaskList(
-                    modifier = Modifier
-                        .weight(5f)
-                        .fillMaxHeight(),
-                    isVisible = isVisible,
-                    items = items,
-                )
-            }
+            UnpackTaskList(
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(all = 14.dp)
+                    .width(250.dp)
+                    .fillMaxHeight(0.55f),
+                isVisible = isVisible,
+                items = items,
+            )
         }
     }
 }
@@ -128,8 +129,14 @@ private fun ActionMenu(
     val ctx = rememberAnimatedContext(isVisible = isVisible)
 
     CompositionLocalProvider(LocalContentColor provides Color.White) {
+        val panel = RoundedCornerShape(18.dp)
         Column(
-            modifier = modifier.animated(ctx, from = AnimatedDirection.Left),
+            modifier = modifier
+                .animated(ctx, from = AnimatedDirection.Left)
+                .clip(panel)
+                .background(Color.Black.copy(alpha = 0.30f))
+                .border(1.dp, Color.White.copy(alpha = 0.14f), panel)
+                .padding(12.dp),
             verticalArrangement = Arrangement.Bottom
         ) {
             Row(
@@ -137,13 +144,13 @@ private fun ActionMenu(
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Image(
-                    modifier = Modifier.size(44.dp),
+                    modifier = Modifier.size(30.dp),
                     painter = painterResource(R.drawable.img_launcher),
                     contentDescription = null
                 )
                 Text(
                     text = BuildKeys.LAUNCHER_NAME,
-                    style = MaterialTheme.typography.headlineSmall,
+                    style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -161,19 +168,19 @@ private fun ActionMenu(
                     } else {
                         stringResource(R.string.splash_screen_unpack_desc)
                     },
-                    style = MaterialTheme.typography.bodyMedium
+                    style = MaterialTheme.typography.bodySmall
                 )
             }
 
             Text(
-                modifier = Modifier.padding(top = 10.dp),
+                modifier = Modifier.padding(top = 8.dp),
                 text = stringResource(R.string.rpl_unpack_progress, finished, items.size),
-                style = MaterialTheme.typography.labelLarge
+                style = MaterialTheme.typography.labelSmall
             )
             LinearProgressIndicator(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 6.dp, bottom = 12.dp),
+                    .padding(top = 4.dp, bottom = 8.dp),
                 progress = { if (items.isEmpty()) 0f else finished.toFloat() / items.size }
             )
 
@@ -204,10 +211,13 @@ private fun UnpackTaskList(
 ) {
     val ctx = rememberAnimatedContext(isVisible = isVisible)
 
-    BackgroundCard(
-        modifier = modifier.animated(ctx),
-        influencedByBackground = false,
-        shape = MaterialTheme.shapes.extraLarge
+    val panel = RoundedCornerShape(18.dp)
+    Box(
+        modifier = modifier
+            .animated(ctx)
+            .clip(panel)
+            .background(Color.Black.copy(alpha = 0.30f))
+            .border(1.dp, Color.White.copy(alpha = 0.14f), panel)
     ) {
         val scrollState = rememberLazyListState()
         LazyColumn(
@@ -217,13 +227,13 @@ private fun UnpackTaskList(
                     state = scrollState.scrollIndicatorState!!,
                     orientation = Orientation.Vertical,
                 ),
-            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
             state = scrollState,
         ) {
             items(items) { item ->
                 TaskItem(
                     item = item,
-                    modifier = Modifier.padding(vertical = 6.dp)
+                    modifier = Modifier.padding(vertical = 3.dp)
                 )
             }
         }
@@ -240,9 +250,9 @@ private fun TaskItem(
 
     Surface(
         modifier = modifier,
-        shape = MaterialTheme.shapes.large,
-        color = itemColor(),
-        contentColor = onItemColor(),
+        shape = RoundedCornerShape(12.dp),
+        color = Color.White.copy(alpha = 0.10f),
+        contentColor = Color.White,
     ) {
         Row {
             Column(

@@ -76,11 +76,9 @@ object LauncherSettings : SettingsRegistry() {
     val rplMusicVolume = intSetting("rplMusicVolume", 60, 0..100)
 
     /**
-     * Kz Launcher: Pix donation data typed by the owner inside the app (nothing is stored in the source code)
+     * Kz Launcher: show the whole wallpaper picture (true) or fill the screen cropping it (false)
      */
-    val rplPixKey = stringSetting("rplPixKey", "")
-    val rplPixName = stringSetting("rplPixName", "")
-    val rplPixCity = stringSetting("rplPixCity", "")
+    val rplWallpaperWhole = boolSetting("rplWallpaperWhole", true)
 
     /**
      * Kz Launcher: display name of the chosen background music file

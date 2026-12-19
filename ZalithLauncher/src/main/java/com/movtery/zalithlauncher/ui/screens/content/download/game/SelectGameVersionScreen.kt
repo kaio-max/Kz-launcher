@@ -48,6 +48,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.nonInteractiveScrollbar
 import androidx.compose.runtime.Composable
+import com.movtery.zalithlauncher.ui.screens.content.rpl.BedrockPanel
+import com.movtery.zalithlauncher.ui.screens.content.rpl.EditionToggle
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -261,13 +264,25 @@ private fun SelectGameVersionContent(
     onVersionSelect: (MinecraftVersion) -> Unit
 ) {
     val ctx = rememberAnimatedContext(isVisible = isVisible)
+    //Kz Launcher: Java versions (cards) or the Bedrock panel
+    var bedrock by rememberSaveable { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .animated(ctx)
     ) {
-        PullToRefreshLayout(
+        if (bedrock) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                EditionToggle(bedrock = true, onChange = { bedrock = it })
+            }
+            BedrockPanel(modifier = Modifier.weight(1f))
+        } else PullToRefreshLayout(
             modifier = Modifier.fillMaxSize(),
             isRefreshing = false,
             enabled = viewModel.versionState !is VersionState.Loading,
@@ -313,6 +328,7 @@ private fun SelectGameVersionContent(
                                 .padding(horizontal = 12.dp),
                             versionFilter = viewModel.versionFilter,
                             onVersionFilterChange = { viewModel.filterWith(it) },
+                            leading = { EditionToggle(bedrock = false, onChange = { bedrock = it }) },
                             itemContainerColor = cardColor(),
                             itemContentColor = onCardColor(),
                             onRefreshClick = {
@@ -374,6 +390,7 @@ private fun VersionHeader(
     onVersionFilterChange: (VersionFilter) -> Unit,
     itemContainerColor: Color,
     itemContentColor: Color,
+    leading: @Composable () -> Unit = {},
     onRefreshClick: () -> Unit = {}
 ) {
     Column(modifier = modifier) {
@@ -394,6 +411,7 @@ private fun VersionHeader(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
+                    leading()
                     //版本筛选条件
                     VersionTypeItem(
                         selected = versionFilter.release,

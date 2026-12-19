@@ -30,6 +30,9 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.border
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -159,7 +162,7 @@ fun WelcomeScreen(
                 }
                 ScreenType.Phone -> {
                     // Kz Launcher: animated backdrop, information at the bottom-left
-                    KzIntroBackdrop(modifier = Modifier.fillMaxSize())
+                    KzIntroBackdrop(modifier = Modifier.fillMaxSize(), dim = 0.4f)
 
                     CompositionLocalProvider(LocalContentColor provides Color.White) {
                         Box(
@@ -171,8 +174,8 @@ fun WelcomeScreen(
                             WelcomeInformation(
                                 modifier = Modifier
                                     .align(Alignment.BottomStart)
-                                    .fillMaxWidth(0.5f)
-                                    .fillMaxHeight()
+                                    .width(270.dp)
+                                    .heightIn(max = 250.dp)
                                     .welcomeEntrance(
                                         isVisible = isVisible,
                                         delayMillis = 300,
@@ -565,8 +568,13 @@ private fun WelcomeInformation(
     onAgreementRequiredChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val panel = RoundedCornerShape(18.dp)
     Column(
-        modifier = modifier,
+        modifier = modifier
+            .clip(panel)
+            .background(Color.Black.copy(alpha = 0.30f))
+            .border(1.dp, Color.White.copy(alpha = 0.14f), panel)
+            .padding(12.dp),
         verticalArrangement = Arrangement.Bottom
     ) {
         val listState = rememberScrollState()
@@ -578,7 +586,9 @@ private fun WelcomeInformation(
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             ProductBanner(
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                compact = true,
+                startAligned = true
             )
 
             WelcomeIntroduction(
@@ -586,7 +596,8 @@ private fun WelcomeInformation(
                 agreementChecked = agreementChecked,
                 onAgreementCheckedChange = onAgreementCheckedChange,
                 onAgreementRequiredChange = onAgreementRequiredChange,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                compact = true
             )
         }
 
@@ -605,14 +616,15 @@ private fun WelcomeInformation(
 @Composable
 private fun ProductBanner(
     modifier: Modifier = Modifier,
-    compact: Boolean = false
+    compact: Boolean = false,
+    startAligned: Boolean = false
 ) {
     Row(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(
             space = if (compact) 10.dp else 16.dp,
-            alignment = if (compact) Alignment.CenterHorizontally else Alignment.Start
+            alignment = if (compact && !startAligned) Alignment.CenterHorizontally else Alignment.Start
         )
     ) {
         Image(
@@ -768,7 +780,7 @@ private fun StartButton(
     modifier: Modifier = Modifier
 ) {
     ScalingActionButton(
-        modifier = modifier.defaultMinSize(minHeight = 52.dp),
+        modifier = modifier.defaultMinSize(minHeight = 40.dp),
         enabled = canStart && !started,
         onClick = onStart
     ) {

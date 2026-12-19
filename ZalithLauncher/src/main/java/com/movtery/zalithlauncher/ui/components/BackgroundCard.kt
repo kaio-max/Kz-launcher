@@ -29,6 +29,7 @@ import androidx.compose.material3.CardElevation
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.UiComposable
 import androidx.compose.ui.graphics.Color
@@ -39,6 +40,24 @@ import com.movtery.zalithlauncher.ui.screens.content.elements.backgroundGlass
 import com.movtery.zalithlauncher.ui.theme.cardColor
 import com.movtery.zalithlauncher.ui.theme.cardTitleColor
 import com.movtery.zalithlauncher.ui.theme.onCardColor
+
+/**
+ * Kz Launcher: when true (the Settings screens), cards become translucent "glass" panels
+ */
+val LocalKzGlassCards = compositionLocalOf { false }
+
+@Composable
+private fun kzGlassColors(colors: CardColors): CardColors {
+    if (!LocalKzGlassCards.current) return colors
+    val container = colors.containerColor.copy(alpha = colors.containerColor.alpha.coerceAtMost(0.5f))
+    return colors.copy(containerColor = container, disabledContainerColor = container)
+}
+
+@Composable
+private fun kzGlassBorder(colors: CardColors, border: BorderStroke?): BorderStroke? {
+    if (!LocalKzGlassCards.current) return border
+    return border ?: BorderStroke(1.dp, colors.contentColor.copy(alpha = 0.22f))
+}
 
 @Composable
 private fun flatCardElevation() = CardDefaults.cardElevation(
@@ -68,15 +87,16 @@ fun BackgroundCard(
     border: BorderStroke? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    val finalColors = kzGlassColors(colors)
     Card(
         modifier = modifier,
         shape = shape,
-        colors = colors,
+        colors = finalColors,
         elevation = elevation,
-        border = border,
+        border = kzGlassBorder(colors, border),
     ) {
         Column(
-            modifier = Modifier.backgroundGlass(blur, colors.containerColor, influencedByBackground),
+            modifier = Modifier.backgroundGlass(blur, finalColors.containerColor, influencedByBackground),
             content = content
         )
     }
@@ -103,17 +123,18 @@ fun BackgroundCard(
     enabled: Boolean = true,
     content: @Composable @UiComposable ColumnScope.() -> Unit
 ) {
+    val finalColors = kzGlassColors(colors)
     Card(
         modifier = modifier,
         shape = shape,
-        colors = colors,
+        colors = finalColors,
         elevation = elevation,
-        border = border,
+        border = kzGlassBorder(colors, border),
         onClick = onClick,
         enabled = enabled,
     ) {
         Column(
-            modifier = Modifier.backgroundGlass(blur, colors.containerColor, influencedByBackground),
+            modifier = Modifier.backgroundGlass(blur, finalColors.containerColor, influencedByBackground),
             content = content
         )
     }

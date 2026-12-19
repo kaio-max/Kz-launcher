@@ -79,7 +79,6 @@ import com.movtery.zalithlauncher.game.account.AccountsManager
 import com.movtery.zalithlauncher.game.account.getAccountTypeName
 import com.movtery.zalithlauncher.game.version.installed.Version
 import com.movtery.zalithlauncher.game.version.installed.VersionsManager
-import com.movtery.zalithlauncher.path.URL_SUPPORT
 import com.movtery.zalithlauncher.setting.LauncherSettings
 import com.movtery.zalithlauncher.setting.enums.RplProfile
 import com.movtery.zalithlauncher.ui.base.BaseScreen
@@ -157,7 +156,6 @@ fun RplHomeScreen(
         val listState = rememberLazyListState()
         val scope = rememberCoroutineScope()
         val context = LocalContext.current
-        var showPix by remember { mutableStateOf(false) }
 
         fun indexOfCurrent(): Int = tiles.indexOfFirst { it.key == currentKey }
 
@@ -234,13 +232,6 @@ fun RplHomeScreen(
             )
         }
 
-        if (showPix) {
-            RplPixDialog(
-                onDismiss = { showPix = false },
-                onOpenProfile = { onOpenLink(URL_SUPPORT) }
-            )
-        }
-
         CompositionLocalProvider(LocalContentColor provides Color.White) {
             val hasCustomBackground = LocalBackgroundViewModel.current?.isValid == true
 
@@ -265,7 +256,6 @@ fun RplHomeScreen(
                     onAccounts = openAccounts,
                     onSettings = openSettings,
                     onWeb = { onOpenLink(BuildKeys.URL_HOME) },
-                    onDonate = { showPix = true },
                     onWallpaper = onOpenWallpaper
                 )
 
@@ -346,7 +336,6 @@ private fun Sidebar(
     onAccounts: () -> Unit,
     onSettings: () -> Unit,
     onWeb: () -> Unit,
-    onDonate: () -> Unit,
     onWallpaper: () -> Unit
 ) {
     Column(
@@ -367,7 +356,6 @@ private fun Sidebar(
         SidebarItem(R.drawable.ic_settings_filled, R.string.rpl_settings, onSettings)
         WallpaperSquareItem(onClick = onWallpaper)
         SidebarItem(R.drawable.ic_public, R.string.rpl_web, onWeb)
-        SidebarItem(R.drawable.ic_favorite_filled, R.string.rpl_donate, onDonate)
     }
 }
 

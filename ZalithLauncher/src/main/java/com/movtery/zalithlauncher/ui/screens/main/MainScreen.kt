@@ -34,6 +34,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.draw.blur
 import androidx.compose.foundation.layout.Box
 import com.movtery.zalithlauncher.ui.screens.content.rpl.rememberActiveHomeWallpaper
 import androidx.compose.foundation.layout.Column
@@ -180,13 +181,30 @@ fun MainScreen(
 
     if (homeWallpaper != null) {
         //Kz Launcher: wallpaper chosen for the home screen only
-        Image(
-            bitmap = homeWallpaper,
-            contentDescription = null,
-            modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.Crop
-        )
-        Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.30f)))
+        if (LauncherSettings.rplWallpaperWhole.state) {
+            //whole picture, with a blurred copy filling the sides
+            Image(
+                bitmap = homeWallpaper,
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize().blur(24.dp),
+                contentScale = ContentScale.Crop
+            )
+            Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f)))
+            Image(
+                bitmap = homeWallpaper,
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Fit
+            )
+        } else {
+            Image(
+                bitmap = homeWallpaper,
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop
+            )
+        }
+        Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.20f)))
     } else if (rplHome) {
         RplBackground(modifier = Modifier.fillMaxSize())
     }

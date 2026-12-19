@@ -51,6 +51,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.geometry.isSpecified
 import com.movtery.zalithlauncher.ui.screens.content.rpl.RplPictureBox
 import androidx.compose.foundation.background
 import androidx.compose.ui.graphics.Color

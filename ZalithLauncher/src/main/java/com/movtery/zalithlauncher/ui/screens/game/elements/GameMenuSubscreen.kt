@@ -18,6 +18,8 @@
 
 package com.movtery.zalithlauncher.ui.screens.game.elements
 
+import com.movtery.zalithlauncher.ui.theme.LocalKzInGameMenu
+import androidx.compose.runtime.CompositionLocalProvider
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -123,6 +125,7 @@ fun GameMenuSubscreen(
     onEditLayout: () -> Unit,
     onShowToast: (AndroidStringText, Int) -> Unit
 ) {
+    CompositionLocalProvider(LocalKzInGameMenu provides true) {
     DualMenuSubscreen(
         state = state,
         closeScreen = closeScreen,
@@ -207,6 +210,7 @@ fun GameMenuSubscreen(
             )
         }
     )
+    }
 }
 
 @Composable

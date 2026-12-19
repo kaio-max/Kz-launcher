@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.theme
 
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
@@ -26,9 +27,13 @@ import androidx.compose.ui.unit.dp
 import com.movtery.zalithlauncher.setting.enums.isLauncherInDarkTheme
 import com.movtery.zalithlauncher.ui.components.influencedByBackgroundColor
 
+/** Kz Launcher: true inside the in-game menu, which uses black panels with gray borders */
+val LocalKzInGameMenu = compositionLocalOf { false }
+
 /** 应用整体背景的颜色 */
 @Composable
-fun backgroundColor(): Color = MaterialTheme.colorScheme.surfaceContainer
+fun backgroundColor(): Color =
+    if (LocalKzInGameMenu.current) Color.Black.copy(alpha = 0.7f) else MaterialTheme.colorScheme.surfaceContainer
 @Composable
 fun onBackgroundColor(): Color = MaterialTheme.colorScheme.onSurfaceVariant
 
@@ -42,7 +47,7 @@ fun onBackgroundColor(): Color = MaterialTheme.colorScheme.onSurfaceVariant
 @Composable
 fun cardColor(
     influencedByBackground: Boolean = true
-): Color = influencedByBackgroundColor(
+): Color = if (LocalKzInGameMenu.current) Color.Black.copy(alpha = 0.7f) else influencedByBackgroundColor(
     color = MaterialTheme.colorScheme.surfaceBright,
     enabled = influencedByBackground
 )
@@ -65,6 +70,7 @@ fun itemColor(
     influencedByBackground: Boolean = true,
     isDark: Boolean = isLauncherInDarkTheme()
 ): Color {
+    if (LocalKzInGameMenu.current) return Color.Black.copy(alpha = 0.55f)
     return influencedByBackgroundColor(
         color = if (isDark) {
             MaterialTheme.colorScheme.surfaceVariant

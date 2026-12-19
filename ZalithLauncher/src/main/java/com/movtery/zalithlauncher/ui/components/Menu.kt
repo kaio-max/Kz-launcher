@@ -18,6 +18,8 @@
 
 package com.movtery.zalithlauncher.ui.components
 
+import com.movtery.zalithlauncher.ui.theme.LocalKzInGameMenu
+import com.movtery.zalithlauncher.ui.screens.content.rpl.KzIntroBackdrop
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
@@ -200,6 +202,10 @@ fun DualMenuSubscreen(
             enter = fadeIn(),
             exit = fadeOut()
         ) {
+            //Kz Launcher: the bird GIF plays behind the in-game menu
+            if (LocalKzInGameMenu.current) {
+                KzIntroBackdrop(modifier = Modifier.fillMaxSize(), dim = 0.6f)
+            }
             //背景阴影层
             Box(
                 modifier = Modifier

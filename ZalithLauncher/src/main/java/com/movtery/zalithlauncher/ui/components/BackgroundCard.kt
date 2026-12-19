@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.components
 
+import com.movtery.zalithlauncher.ui.theme.LocalKzInGameMenu
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -55,6 +56,7 @@ private fun kzGlassColors(colors: CardColors): CardColors {
 
 @Composable
 private fun kzGlassBorder(colors: CardColors, border: BorderStroke?): BorderStroke? {
+    if (LocalKzInGameMenu.current) return border ?: BorderStroke(1.dp, Color.Gray.copy(alpha = 0.7f))
     if (!LocalKzGlassCards.current) return border
     return border ?: BorderStroke(1.dp, colors.contentColor.copy(alpha = 0.22f))
 }

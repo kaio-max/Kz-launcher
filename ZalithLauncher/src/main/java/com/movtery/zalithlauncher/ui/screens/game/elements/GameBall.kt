@@ -18,6 +18,13 @@
 
 package com.movtery.zalithlauncher.ui.screens.game.elements
 
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.Image
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.Crossfade
@@ -124,19 +131,17 @@ private fun GameBallContent(
                 modifier = Modifier.size(28.dp),
                 contentAlignment = Alignment.Center
             ) {
-                Crossfade(opened) { state ->
-                    Icon(
-                        modifier = Modifier.size(24.dp),
-                        painter = painterResource(
-                            if (state) {
-                                R.drawable.ic_menu_open
-                            } else {
-                                R.drawable.ic_menu
-                            }
-                        ),
-                        contentDescription = null
-                    )
-                }
+                //Kz Launcher: the button is the app's bird logo, in a black circle with a gray ring
+                Image(
+                    modifier = Modifier
+                        .size(26.dp)
+                        .clip(CircleShape)
+                        .background(Color.Black)
+                        .border(1.dp, Color.Gray.copy(alpha = 0.7f), CircleShape),
+                    painter = painterResource(R.drawable.img_launcher),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop
+                )
             }
         }
 

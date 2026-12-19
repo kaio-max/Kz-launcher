@@ -52,7 +52,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.geometry.isSpecified
-import com.movtery.zalithlauncher.ui.screens.content.rpl.RplPictureBox
+import com.movtery.zalithlauncher.ui.screens.content.rpl.RplVividFilter
 import androidx.compose.foundation.background
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -646,33 +646,14 @@ private fun BackgroundImage(
         Modifier
     }
 
-    //Kz Launcher: the whole picture, centered; a blurred copy fills the sides, edges feathered
-    val model = rememberLocalImageModel(imageFile)
-    var ratio by remember(imageFile) { mutableStateOf<Float?>(null) }
-    Box(modifier = modifier) {
-        LocalImage(
-            model = model,
-            modifier = Modifier.fillMaxSize().blur(40.dp).then(tickModifier),
-            contentScale = ContentScale.Crop,
-            crossfade = false,
-            // 背景会被捕获并模糊，硬件位图无法参与软件层处理
-            allowHardware = false,
-            onSuccess = { state ->
-                val size = state.painter.intrinsicSize
-                if (size.isSpecified && size.height > 0f) ratio = size.width / size.height
-            }
-        )
-        Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.20f)))
-        ratio?.let { pictureRatio ->
-            RplPictureBox(ratio = pictureRatio, modifier = Modifier.fillMaxSize()) { pictureModifier ->
-                LocalImage(
-                    model = model,
-                    modifier = pictureModifier.then(tickModifier),
-                    contentScale = ContentScale.FillBounds,
-                    crossfade = false,
-                    allowHardware = false,
-                )
-            }
-        }
-    }
+    //Kz Launcher: full picture, sharp and more saturated, no border
+    LocalImage(
+        model = rememberLocalImageModel(imageFile),
+        modifier = modifier.then(tickModifier),
+        contentScale = ContentScale.Crop,
+        crossfade = false,
+        // 背景会被捕获并模糊，硬件位图无法参与软件层处理
+        allowHardware = false,
+        colorFilter = RplVividFilter,
+    )
 }

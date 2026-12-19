@@ -38,7 +38,7 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.foundation.layout.Box
 import com.movtery.zalithlauncher.ui.screens.content.rpl.rememberActiveHomeWallpaper
 import com.movtery.zalithlauncher.ui.screens.content.rpl.RplDefaultWallpaper
-import com.movtery.zalithlauncher.ui.screens.content.rpl.RplFramedWallpaper
+import com.movtery.zalithlauncher.ui.screens.content.rpl.RplVividFilter
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -183,8 +183,15 @@ fun MainScreen(
 
     if (homeWallpaper != null) {
         //Kz Launcher: wallpaper chosen for the home screen only
-        //Kz Launcher: the whole picture, centered, with a blurred fill on the sides
-        RplFramedWallpaper(bitmap = homeWallpaper, modifier = Modifier.fillMaxSize())
+        //Kz Launcher: full picture, sharp and more saturated, no border
+        Image(
+            bitmap = homeWallpaper,
+            contentDescription = null,
+            modifier = Modifier.fillMaxSize(),
+            contentScale = ContentScale.Crop,
+            colorFilter = RplVividFilter
+        )
+        Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.15f)))
     } else if (rplHome) {
         //Kz Launcher: default wallpaper until the player picks one
         RplDefaultWallpaper(modifier = Modifier.fillMaxSize())

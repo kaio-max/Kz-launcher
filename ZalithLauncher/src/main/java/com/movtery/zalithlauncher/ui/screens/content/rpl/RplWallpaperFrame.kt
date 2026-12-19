@@ -32,6 +32,8 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
@@ -39,6 +41,9 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
+
+/** Wallpapers are shown more saturated */
+val RplVividFilter: ColorFilter = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(1.35f) })
 
 /** Feathers the picture's own edges (not the screen's), so no hard line shows between it and the blurred fill */
 fun Modifier.rplFeatherEdges(): Modifier = this

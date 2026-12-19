@@ -17,7 +17,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: release apk (arm64)
-          run-id: 50534331152
+          run-id: 50538641123
           github-token: ${{ github.token }}
           path: apk
 

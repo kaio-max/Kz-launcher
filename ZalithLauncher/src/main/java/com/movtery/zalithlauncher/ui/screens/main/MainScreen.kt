@@ -37,6 +37,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.draw.blur
 import androidx.compose.foundation.layout.Box
 import com.movtery.zalithlauncher.ui.screens.content.rpl.rememberActiveHomeWallpaper
+import com.movtery.zalithlauncher.ui.screens.content.rpl.RplDefaultWallpaper
+import com.movtery.zalithlauncher.ui.screens.content.rpl.RplFramedWallpaper
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -181,22 +183,11 @@ fun MainScreen(
 
     if (homeWallpaper != null) {
         //Kz Launcher: wallpaper chosen for the home screen only
-        //Kz Launcher: the whole picture, centered; a blurred copy fills the sides, no hard edges
-        Image(
-            bitmap = homeWallpaper,
-            contentDescription = null,
-            modifier = Modifier.fillMaxSize().blur(32.dp),
-            contentScale = ContentScale.Crop
-        )
-        Image(
-            bitmap = homeWallpaper,
-            contentDescription = null,
-            modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.Fit
-        )
-        Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.30f)))
+        //Kz Launcher: the whole picture, centered, with a blurred fill on the sides
+        RplFramedWallpaper(bitmap = homeWallpaper, modifier = Modifier.fillMaxSize())
     } else if (rplHome) {
-        RplBackground(modifier = Modifier.fillMaxSize())
+        //Kz Launcher: default wallpaper until the player picks one
+        RplDefaultWallpaper(modifier = Modifier.fillMaxSize())
     }
 
     //Kz Launcher: background picker, reachable from the top bar on every screen
@@ -518,24 +509,24 @@ private fun KzTopChip(
     val onPrimary = MaterialTheme.colorScheme.onPrimary
     Row(
         modifier = Modifier
-            .height(30.dp)
+            .height(24.dp)
             .clip(shape)
-            .background(if (selected) primary else base.copy(alpha = 0.10f))
-            .border(1.dp, if (selected) primary else base.copy(alpha = 0.22f), shape)
+            .background(if (selected) primary.copy(alpha = 0.55f) else Color.Transparent)
+            .border(1.dp, if (selected) primary.copy(alpha = 0.8f) else base.copy(alpha = 0.3f), shape)
             .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+            .padding(horizontal = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
-            modifier = Modifier.size(16.dp),
+            modifier = Modifier.size(12.dp),
             painter = painter,
             contentDescription = null,
             tint = if (selected) onPrimary else base
         )
         Text(
             text = text,
-            style = MaterialTheme.typography.labelMedium,
+            style = MaterialTheme.typography.labelSmall,
             color = if (selected) onPrimary else base,
             maxLines = 1
         )

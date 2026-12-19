@@ -4,7 +4,7 @@ name: Kz APK direto
 
 on:
   push:
-    branches: [kz-apk-direto-7]
+    branches: [kz-apk-direto-8]
 
 permissions:
   actions: read
@@ -17,7 +17,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: release apk (arm64)
-          run-id: 50473978615
+          run-id: 50500990216
           github-token: ${{ github.token }}
           path: apk
 
@@ -34,16 +34,22 @@ jobs:
           "$BT/aapt" dump badging KzLauncher-arm64.apk > badging.txt
           echo "::notice title=badging::$(grep -E "^(package|sdkVersion|targetSdkVersion|native-code|application-label:|application-icon)" badging.txt | tr '\n' ' ')"
 
-      - name: Attach to a draft release
+      - name: Attach to the draft release (same release, replaced in place)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          #Atualização: o APK é trocado dentro da mesma release (mesma tag), sem criar outra
-          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/kz-launcher-6" >/dev/null 2>&1; then
-            gh release upload kz-launcher-6 KzLauncher-arm64.apk --repo "$GITHUB_REPOSITORY" --clobber
+          set -euo pipefail
+          NAME="Kz Launcher (teste 6)"
+          REL=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate -q ".[] | select(.name==\"$NAME\") | .id" | head -1)
+          if [ -n "$REL" ]; then
+            for A in $(gh api "repos/$GITHUB_REPOSITORY/releases/$REL/assets" -q '.[] | select(.name=="KzLauncher-arm64.apk") | .id'); do
+              gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$A"
+            done
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$REL" -f body="Versão 66 (versionCode 200066). Baixe o .apk abaixo e instale por cima da versão anterior (mesmo pacote e mesma assinatura). Código: ramificação rpl-ui." >/dev/null
+            gh api "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$REL/assets?name=KzLauncher-arm64.apk" \
+              -H "Content-Type: application/vnd.android.package-archive" --input KzLauncher-arm64.apk >/dev/null
+            echo "::notice title=release::atualizada (id $REL)"
           else
-            gh release create kz-launcher-6 KzLauncher-arm64.apk \
-              --repo "$GITHUB_REPOSITORY" --draft \
-              --title "Kz Launcher (teste 6)" \
-              --notes "Versão modificada não oficial do Zalith Launcher 2. Baixe o arquivo .apk abaixo e instale por cima da versão anterior (mesmo pacote e mesma assinatura). Código: ramificação rpl-ui."
+            gh release create kz-launcher-6 KzLauncher-arm64.apk --repo "$GITHUB_REPOSITORY" --draft \
+              --title "$NAME" --notes "Versão 66. Instale por cima da versão anterior."
           fi

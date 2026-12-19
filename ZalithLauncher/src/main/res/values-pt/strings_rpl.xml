@@ -26,8 +26,8 @@
     <string name="rpl_profile_performance">Desempenho</string>
     <string name="rpl_profile_quality">Qualidade</string>
     <string name="rpl_profile_manual_desc">Você escolhe tudo; o launcher não muda nada.</string>
-    <string name="rpl_profile_performance_desc">Ao escolher: resolução 75%, VSync desligado, FPS sem limite, distância 6, gráficos simples. As opções do jogo são aplicadas em todo lançamento.</string>
-    <string name="rpl_profile_quality_desc">Ao escolher: resolução 100%, VSync desligado, até 90 FPS, distância 8, gráficos bonitos. As opções do jogo são aplicadas em todo lançamento.</string>
+    <string name="rpl_profile_performance_desc">Ao escolher: resolução 75%, VSync desligado, FPS sem limite, distância 6, gráficos simples, renderer MobileGlues. Os mods de desempenho são instalados pelo bloco da tela inicial.</string>
+    <string name="rpl_profile_quality_desc">Ao escolher: resolução 100%, VSync desligado, até 90 FPS, distância 8, gráficos bonitos, renderer Zink. Os mods de qualidade (Iris, Continuity, LambDynamicLights) são instalados pelo bloco da tela inicial.</string>
     <string name="rpl_about_author_title">kaio-max</string>
     <string name="rpl_about_author_text">Criador do %s</string>
     <string name="rpl_about_github">Meu GitHub</string>
@@ -77,6 +77,6 @@
     <string name="rpl_music_volume">Volume da música</string>
     <string name="rpl_video_volume">Volume do vídeo de fundo</string>
     <string name="rpl_music_failed">Esse arquivo não é um áudio que o Android consiga tocar.</string>
-    <string name="rpl_perf_pack">Pacote de FPS</string>
+    <string name="rpl_perf_pack">Mods do perfil</string>
     <string name="rpl_profile_title">Perfil de desempenho</string>
 </resources>

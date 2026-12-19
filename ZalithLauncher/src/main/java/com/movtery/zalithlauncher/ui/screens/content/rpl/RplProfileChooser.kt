@@ -39,6 +39,8 @@ import androidx.compose.ui.unit.dp
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.setting.LauncherSettings
 import com.movtery.zalithlauncher.setting.RendererSettings
+import com.movtery.zalithlauncher.game.renderer.renderers.KopperZinkRenderer
+import com.movtery.zalithlauncher.game.renderer.renderers.MobileGluesRenderer
 import com.movtery.zalithlauncher.setting.enums.RplProfile
 
 /** Resolution (%) the Performance profile sets in the renderer, and the Quality profile restores */
@@ -54,8 +56,14 @@ fun chooseRplProfile(profile: RplProfile) {
     LauncherSettings.rplProfile.save(profile)
     when (profile) {
         RplProfile.MANUAL -> Unit
-        RplProfile.PERFORMANCE -> RendererSettings.resolutionRatio.save(PERFORMANCE_RESOLUTION)
-        RplProfile.QUALITY -> RendererSettings.resolutionRatio.save(QUALITY_RESOLUTION)
+        RplProfile.PERFORMANCE -> {
+            RendererSettings.resolutionRatio.save(PERFORMANCE_RESOLUTION)
+            RendererSettings.renderer.save(MobileGluesRenderer.getUniqueIdentifier())
+        }
+        RplProfile.QUALITY -> {
+            RendererSettings.resolutionRatio.save(QUALITY_RESOLUTION)
+            RendererSettings.renderer.save(KopperZinkRenderer.getUniqueIdentifier())
+        }
     }
 }
 

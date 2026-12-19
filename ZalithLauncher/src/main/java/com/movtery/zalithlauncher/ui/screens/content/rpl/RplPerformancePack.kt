@@ -24,16 +24,18 @@ import com.movtery.zalithlauncher.game.download.addon.platform.Platform
 import com.movtery.zalithlauncher.game.download.addon.platform.PlatformClasses
 import com.movtery.zalithlauncher.game.download.addon.DependencyRequest
 import com.movtery.zalithlauncher.game.version.installed.Version
+import com.movtery.zalithlauncher.setting.LauncherSettings
+import com.movtery.zalithlauncher.setting.enums.RplProfile
 import com.movtery.zalithlauncher.viewmodel.ErrorViewModel
 
 /**
- * Kz Launcher: a set of performance mods (Modrinth) installed into one Fabric instance in one tap.
- * Shaders are not included: pick a light one in the Shaders tab after installing (Iris is part of the set).
+ * Kz Launcher: mod sets (Modrinth) for the profile chosen in the renderer screen, installed into one Fabric instance.
+ * Performance: speed mods. Quality: visual mods. Manual: nothing, the player chooses.
+ * Shaders are not included: pick one in the Shaders tab (Iris is part of both sets).
  * The gain in FPS depends on the device, the shader and the renderer; it is not measured here.
  */
 object RplPerformancePack {
-    /** Modrinth slugs and the names shown while installing */
-    private val mods: List<Pair<String, String>> = listOf(
+    private val performance: List<Pair<String, String>> = listOf(
         "sodium" to "Sodium",
         "lithium" to "Lithium",
         "ferrite-core" to "FerriteCore",
@@ -42,20 +44,34 @@ object RplPerformancePack {
         "iris" to "Iris"
     )
 
-    /** Game versions the pack is made for (Fabric) */
+    private val quality: List<Pair<String, String>> = listOf(
+        "iris" to "Iris",
+        "continuity" to "Continuity",
+        "lambdynamiclights" to "LambDynamicLights"
+    )
+
+    /** Game versions the sets are made for (Fabric) */
     private val gameVersions = setOf("1.20.2", "1.21.1")
 
-    /** Only Fabric instances of the chosen game versions get the button */
+    /** Modrinth slugs and the names shown while installing, for a profile */
+    fun modsFor(profile: RplProfile): List<Pair<String, String>> = when (profile) {
+        RplProfile.MANUAL -> emptyList()
+        RplProfile.PERFORMANCE -> performance
+        RplProfile.QUALITY -> quality
+    }
+
+    /** Only Fabric instances of the chosen game versions get the button, and only when the profile has mods */
     fun supports(version: Version): Boolean {
         if (!version.isValid()) return false
+        if (modsFor(LauncherSettings.rplProfile.getValue()).isEmpty()) return false
         val info = version.getVersionInfo() ?: return false
         return info.primaryLoader?.loader == ModLoader.FABRIC && info.minecraftVersion in gameVersions
     }
 
-    /** Installs the newest build of each mod that matches the instance */
+    /** Installs the newest build of each mod of the current profile that matches the instance */
     fun install(version: Version, submitError: (ErrorViewModel.ThrowableMessage) -> Unit) {
         downloadDependenciesForVersions(
-            requests = mods.map { (slug, title) ->
+            requests = modsFor(LauncherSettings.rplProfile.getValue()).map { (slug, title) ->
                 DependencyRequest(
                     platform = Platform.MODRINTH,
                     projectId = slug,

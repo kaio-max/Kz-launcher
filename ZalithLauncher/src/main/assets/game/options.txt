@@ -1,4 +1,3 @@
-fov:0.0
 renderDistance:4
 simulationDistance:5
 particles:1

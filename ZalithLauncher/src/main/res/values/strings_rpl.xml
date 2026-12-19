@@ -94,4 +94,5 @@
     <string name="rpl_bedrock_store">Open in Play Store</string>
     <string name="rpl_wallpaper_whole">Show the whole picture</string>
     <string name="rpl_wallpaper_whole_hint">On: nothing is cropped (blurred copy fills the sides). Off: fills the screen and may crop.</string>
+    <string name="rpl_perf_pack">Performance pack (FPS)</string>
 </resources>

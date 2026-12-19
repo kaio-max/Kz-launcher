@@ -77,6 +77,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.movtery.zalithlauncher.BuildKeys
 import com.movtery.zalithlauncher.R
+import com.movtery.zalithlauncher.viewmodel.ErrorViewModel
 import com.movtery.zalithlauncher.game.account.AccountsManager
 import com.movtery.zalithlauncher.game.account.getAccountTypeName
 import com.movtery.zalithlauncher.game.version.installed.Version
@@ -132,7 +133,8 @@ fun RplHomeScreen(
     navigateToVersions: (Version) -> Unit,
     onLaunchGame: (Version?) -> Unit,
     onOpenLink: (String) -> Unit,
-    onOpenWallpaper: () -> Unit = {}
+    onOpenWallpaper: () -> Unit = {},
+    submitError: (ErrorViewModel.ThrowableMessage) -> Unit = {}
 ) {
     BaseScreen(
         screenKey = NormalNavKey.LauncherMain,
@@ -218,10 +220,15 @@ fun RplHomeScreen(
                 TileAction(R.string.rpl_textures, false, openTextures)
             )
             is HomeTile.Game -> if (tile.version.isValid()) {
-                listOf(
-                    TileAction(R.string.rpl_play, true) { launch(tile.version) },
-                    TileAction(R.string.rpl_options, false) { navigateToVersions(tile.version) }
-                )
+                buildList {
+                    add(TileAction(R.string.rpl_play, true) { launch(tile.version) })
+                    add(TileAction(R.string.rpl_options, false) { navigateToVersions(tile.version) })
+                    if (RplPerformancePack.supports(tile.version)) {
+                        add(TileAction(R.string.rpl_perf_pack, false) {
+                            RplPerformancePack.install(tile.version, submitError)
+                        })
+                    }
+                }
             } else {
                 listOf(TileAction(R.string.rpl_manage, true, openVersions))
             }

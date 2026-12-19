@@ -644,7 +644,8 @@ private fun NavigationUI(
                         onOpenLink = {
                             eventViewModel.sendEvent(EventViewModel.Event.OpenLink(it))
                         },
-                        onOpenWallpaper = onOpenWallpaper
+                        onOpenWallpaper = onOpenWallpaper,
+                        submitError = submitError
                     )
                 }
                 entry<NestedNavKey.Settings> { key ->

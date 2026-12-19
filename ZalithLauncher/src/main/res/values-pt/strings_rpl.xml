@@ -94,4 +94,5 @@
     <string name="rpl_bedrock_store">Abrir na Play Store</string>
     <string name="rpl_wallpaper_whole">Mostrar a foto inteira</string>
     <string name="rpl_wallpaper_whole_hint">Ligado: nada é cortado (uma cópia borrada preenche as laterais). Desligado: preenche a tela e pode cortar.</string>
+    <string name="rpl_perf_pack">Pacote de FPS</string>
 </resources>

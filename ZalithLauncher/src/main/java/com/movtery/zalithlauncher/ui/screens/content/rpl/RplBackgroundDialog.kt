@@ -19,6 +19,8 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.rpl
 
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.draw.shadow
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -307,31 +309,39 @@ private fun PresetTile(
     selected: Boolean,
     onClick: () -> Unit
 ) {
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(10.dp)
+    //Kz Launcher: the selected theme glows in its own color
+    val neon = Color(preset.accent)
     Column(
         modifier = Modifier
-            .width(96.dp)
-            .clip(shape)
+            .width(72.dp)
             .clickable(onClick = onClick)
-            .padding(4.dp),
+            .padding(2.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+        verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(60.dp)
+                .height(44.dp)
+                .shadow(
+                    elevation = if (selected) 10.dp else 0.dp,
+                    shape = shape,
+                    ambientColor = neon,
+                    spotColor = neon
+                )
                 .clip(shape)
                 .background(Brush.linearGradient(listOf(Color(preset.top), Color(preset.bottom))))
                 .border(
                     width = if (selected) 2.dp else 1.dp,
-                    color = if (selected) MaterialTheme.colorScheme.primary else Color.White.copy(alpha = 0.25f),
+                    color = if (selected) neon else Color.White.copy(alpha = 0.25f),
                     shape = shape
                 ),
             contentAlignment = Alignment.Center
         ) {
             if (selected) {
                 Icon(
+                    modifier = Modifier.size(16.dp),
                     painter = painterResource(R.drawable.ic_check),
                     contentDescription = null,
                     tint = Color.White
@@ -340,7 +350,7 @@ private fun PresetTile(
         }
         Text(
             text = stringResource(preset.label),
-            style = MaterialTheme.typography.labelMedium,
+            style = MaterialTheme.typography.labelSmall,
             maxLines = 1
         )
     }

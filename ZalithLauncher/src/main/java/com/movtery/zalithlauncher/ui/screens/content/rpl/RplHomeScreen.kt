@@ -244,9 +244,12 @@ fun RplHomeScreen(
             ) {
                 Sidebar(
                     modifier = Modifier
-                        .width(176.dp)
+                        .width(300.dp)
                         .fillMaxHeight(),
-                    onHome = goHome,
+                    onPlay = {
+                        val version = currentVersion
+                        if (version != null && version.isValid()) launch(version) else openVersions()
+                    },
                     onVersions = openVersions,
                     onDownloads = openInstall,
                     onMods = openMods,
@@ -259,65 +262,8 @@ fun RplHomeScreen(
                     onWallpaper = onOpenWallpaper
                 )
 
-                BoxWithConstraints(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .padding(start = 12.dp)
-                ) {
-                    val bigTile = (maxHeight * 0.44f).coerceIn(104.dp, 184.dp)
-                    val smallTile = bigTile * 0.74f
-
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            //Kz Launcher: squares to put a photo as the home wallpaper
-                            HomeWallpaperShelf(modifier = Modifier.weight(1f))
-                            AccountChip(onClick = openAccounts)
-                        }
-
-                        LazyRow(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(bigTile),
-                            state = listState,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            items(tiles, key = { it.key }) { tile ->
-                                val isSelected = tile.key == selected.key
-                                val size by animateDpAsState(
-                                    targetValue = if (isSelected) bigTile else smallTile,
-                                    label = "rplTile"
-                                )
-                                Tile(
-                                    tile = tile,
-                                    size = size,
-                                    selected = isSelected,
-                                    onClick = {
-                                        if (isSelected) {
-                                            //second tap opens the selected house
-                                            actionsOf(tile).first().onClick()
-                                        } else {
-                                            selectedKey = tile.key
-                                            if (tile is HomeTile.Game) VersionsManager.saveVersion(tile.version)
-                                        }
-                                    }
-                                )
-                            }
-                        }
-
-                        TileInfo(tile = selected, actions = actionsOf(selected))
-
-                        ProfileSelector()
-                    }
-                }
+                //Kz Launcher: like the BetMC menu, the right side shows only the wallpaper
+                Spacer(modifier = Modifier.weight(1f))
             }
         }
     }
@@ -326,7 +272,7 @@ fun RplHomeScreen(
 @Composable
 private fun Sidebar(
     modifier: Modifier,
-    onHome: () -> Unit,
+    onPlay: () -> Unit,
     onVersions: () -> Unit,
     onDownloads: () -> Unit,
     onMods: () -> Unit,
@@ -341,10 +287,10 @@ private fun Sidebar(
     Column(
         modifier = modifier
             .verticalScroll(rememberScrollState())
-            .padding(start = 10.dp, top = 12.dp, end = 6.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp)
+            .padding(start = 16.dp, top = 16.dp, end = 6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        SidebarItem(R.drawable.ic_home_filled, R.string.rpl_home, onHome, selected = true)
+        SidebarItem(R.drawable.ic_play_arrow_filled, R.string.rpl_play, onPlay, selected = true)
         SidebarItem(R.drawable.ic_list_alt_check_outlined, R.string.rpl_versions, onVersions)
         SidebarItem(R.drawable.ic_download_2_filled, R.string.rpl_downloads, onDownloads)
         SidebarItem(R.drawable.ic_extension_outlined, R.string.rpl_mods, onMods)
@@ -353,7 +299,7 @@ private fun Sidebar(
         SidebarItem(R.drawable.ic_package_2_outlined, R.string.rpl_modpacks, onModPacks)
         SidebarItem(R.drawable.ic_person_filled, R.string.rpl_accounts, onAccounts)
         SidebarItem(R.drawable.ic_settings_filled, R.string.rpl_settings, onSettings)
-        WallpaperSquareItem(onClick = onWallpaper)
+        SidebarItem(R.drawable.ic_photo_library_outlined, R.string.rpl_wallpaper_square, onWallpaper)
         SidebarItem(R.drawable.ic_public, R.string.rpl_web, onWeb)
     }
 }
@@ -407,19 +353,19 @@ private fun SidebarItem(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 7.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(horizontal = 8.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
-            modifier = Modifier.size(22.dp),
+            modifier = Modifier.size(28.dp),
             painter = painterResource(icon),
             contentDescription = null,
             tint = color
         )
         Text(
             text = stringResource(label),
-            style = MaterialTheme.typography.titleMedium.copy(shadow = ListShadow),
+            style = MaterialTheme.typography.titleLarge.copy(shadow = ListShadow),
             color = color,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis

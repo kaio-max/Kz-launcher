@@ -34,7 +34,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.BiasAlignment
+import androidx.compose.ui.draw.blur
 import androidx.compose.foundation.layout.Box
 import com.movtery.zalithlauncher.ui.screens.content.rpl.rememberActiveHomeWallpaper
 import androidx.compose.foundation.layout.Column
@@ -181,13 +181,18 @@ fun MainScreen(
 
     if (homeWallpaper != null) {
         //Kz Launcher: wallpaper chosen for the home screen only
-        //Kz Launcher: the picture fills the screen; the top part (faces) stays in view
+        //Kz Launcher: the whole picture, centered; a blurred copy fills the sides, no hard edges
+        Image(
+            bitmap = homeWallpaper,
+            contentDescription = null,
+            modifier = Modifier.fillMaxSize().blur(32.dp),
+            contentScale = ContentScale.Crop
+        )
         Image(
             bitmap = homeWallpaper,
             contentDescription = null,
             modifier = Modifier.fillMaxSize(),
-            alignment = BiasAlignment(0f, -0.35f),
-            contentScale = ContentScale.Crop
+            contentScale = ContentScale.Fit
         )
         Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.30f)))
     } else if (rplHome) {

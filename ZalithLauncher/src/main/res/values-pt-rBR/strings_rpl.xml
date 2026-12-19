@@ -10,7 +10,6 @@
     <string name="rpl_accounts">Contas</string>
     <string name="rpl_settings">Configurações</string>
     <string name="rpl_web">Página Web</string>
-    <string name="rpl_unofficial">Versão modificada não oficial do Zalith Launcher 2</string>
     <string name="rpl_add_account">Adicionar conta</string>
     <string name="rpl_tile_mods">Mods + Modpacks</string>
     <string name="rpl_tile_visuals">Shaders + Texturas</string>
@@ -32,8 +31,6 @@
     <string name="rpl_about_author_title">kaio-max</string>
     <string name="rpl_about_author_text">Criador do %s</string>
     <string name="rpl_about_github">Meu GitHub</string>
-    <string name="rpl_about_credit_title">Baseado no Zalith Launcher 2</string>
-    <string name="rpl_about_credit_text">Versão modificada não oficial. © MovTery e colaboradores, licença GPL-3.0. Imagens das versões: Minecraft Wiki (Mojang Studios).</string>
     <string name="rpl_background">Fundo</string>
     <string name="rpl_bg_title">Escolher fundo</string>
     <string name="rpl_bg_hint">As cores do app inteiro acompanham o fundo escolhido.</string>

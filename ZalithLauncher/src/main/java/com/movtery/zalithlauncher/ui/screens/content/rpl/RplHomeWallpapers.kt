@@ -116,6 +116,8 @@ object RplHomeWallpapers {
             tmp.delete()
         }
         LauncherSettings.rplHomeWallpaperSlot.save(slot)
+        //Kz Launcher: the colors follow the picked wallpaper
+        runCatching { RplBackgrounds.adaptThemeToFile(slotFile(slot), false) }
         revision.intValue++
     }
 
@@ -264,6 +266,9 @@ fun HomeWallpaperShelf(modifier: Modifier = Modifier) {
                             modifier = Modifier.fillMaxWidth(),
                             onClick = {
                                 RplHomeWallpapers.use(slot)
+                                scope.launch(Dispatchers.IO) {
+                                    runCatching { RplBackgrounds.adaptThemeToFile(RplHomeWallpapers.slotFile(slot), false) }
+                                }
                                 menuSlot = -1
                             }
                         ) { Text(stringResource(R.string.rpl_wallpaper_use)) }

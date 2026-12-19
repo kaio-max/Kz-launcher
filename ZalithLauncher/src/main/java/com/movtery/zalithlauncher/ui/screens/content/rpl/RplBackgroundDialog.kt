@@ -174,12 +174,8 @@ fun RplBackgroundDialog(
                     RplBackgrounds.Preset.entries.forEach { preset ->
                         PresetTile(
                             preset = preset,
-                            selected = hasBackground && selectedId == preset.id,
-                            onClick = {
-                                scope.launch {
-                                    runCatching { RplBackgrounds.applyPreset(backgroundViewModel, preset) }
-                                }
-                            }
+                            selected = selectedId == preset.id,
+                            onClick = { RplBackgrounds.applyPresetTheme(preset) }
                         )
                     }
                 }

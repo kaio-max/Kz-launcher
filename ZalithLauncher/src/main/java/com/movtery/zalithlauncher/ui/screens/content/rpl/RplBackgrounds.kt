@@ -153,6 +153,12 @@ object RplBackgrounds {
         applyTheme(preset.accent, preset.mono)
     }
 
+    /** Kz Launcher: a theme only changes the app colors, the wallpaper stays as it is */
+    fun applyPresetTheme(preset: Preset) {
+        applyTheme(preset.accent, preset.mono)
+        LauncherSettings.rplBackgroundPreset.save(preset.id)
+    }
+
     /** Removes the background; the app falls back to its plain themed panels */
     suspend fun remove(viewModel: BackgroundViewModel) {
         viewModel.delete()

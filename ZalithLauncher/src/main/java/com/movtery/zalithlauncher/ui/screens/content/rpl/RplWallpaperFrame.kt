@@ -69,8 +69,8 @@ fun RplFramedWallpaper(bitmap: ImageBitmap, modifier: Modifier = Modifier) {
                     .drawWithContent {
                         drawContent()
                         val stops = listOf(0f to Color.Transparent, 0.04f to Color.Black, 0.96f to Color.Black, 1f to Color.Transparent)
-                        drawRect(Brush.horizontalGradient(stops, 0f, size.width), blendMode = BlendMode.DstIn)
-                        drawRect(Brush.verticalGradient(stops, 0f, size.height), blendMode = BlendMode.DstIn)
+                        drawRect(Brush.horizontalGradient(*stops.toTypedArray(), startX = 0f, endX = size.width), blendMode = BlendMode.DstIn)
+                        drawRect(Brush.verticalGradient(*stops.toTypedArray(), startY = 0f, endY = size.height), blendMode = BlendMode.DstIn)
                     },
                 contentScale = ContentScale.FillBounds
             )

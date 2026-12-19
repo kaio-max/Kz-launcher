@@ -584,26 +584,6 @@ private fun PillButton(text: String, primary: Boolean, onClick: () -> Unit) {
 
 @Composable
 private fun ProfileSelector() {
-    val profile = LauncherSettings.rplProfile.state
-
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            RplProfile.entries.forEach { entry ->
-                PillButton(
-                    text = stringResource(
-                        when (entry) {
-                            RplProfile.MANUAL -> R.string.rpl_profile_manual
-                            RplProfile.PERFORMANCE -> R.string.rpl_profile_performance
-                            RplProfile.QUALITY -> R.string.rpl_profile_quality
-                        }
-                    ),
-                    primary = entry == profile,
-                    onClick = { LauncherSettings.rplProfile.save(entry) }
-                )
-            }
-        }
-    }
+    //Kz Launcher: buttons only on the home screen
+    RplProfileChooser(showDescription = false)
 }

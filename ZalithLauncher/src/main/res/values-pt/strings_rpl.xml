@@ -26,9 +26,9 @@
     <string name="rpl_profile_manual">Manual</string>
     <string name="rpl_profile_performance">Desempenho</string>
     <string name="rpl_profile_quality">Qualidade</string>
-    <string name="rpl_profile_manual_desc">As opções do jogo ficam como você deixou</string>
-    <string name="rpl_profile_performance_desc">Ao abrir o jogo: VSync desligado, FPS sem limite, distância 6, gráficos rápidos</string>
-    <string name="rpl_profile_quality_desc">Ao abrir o jogo: VSync desligado, até 90 FPS, distância 8, gráficos bonitos</string>
+    <string name="rpl_profile_manual_desc">Você escolhe tudo; o launcher não muda nada.</string>
+    <string name="rpl_profile_performance_desc">Ao escolher: resolução 75%, VSync desligado, FPS sem limite, distância 6, gráficos simples. As opções do jogo são aplicadas em todo lançamento.</string>
+    <string name="rpl_profile_quality_desc">Ao escolher: resolução 100%, VSync desligado, até 90 FPS, distância 8, gráficos bonitos. As opções do jogo são aplicadas em todo lançamento.</string>
     <string name="rpl_about_author_title">kaio-max</string>
     <string name="rpl_about_author_text">Criador do %s</string>
     <string name="rpl_about_github">Meu GitHub</string>
@@ -95,4 +95,5 @@
     <string name="rpl_wallpaper_whole">Mostrar a foto inteira</string>
     <string name="rpl_wallpaper_whole_hint">Ligado: nada é cortado (uma cópia borrada preenche as laterais). Desligado: preenche a tela e pode cortar.</string>
     <string name="rpl_perf_pack">Pacote de FPS</string>
+    <string name="rpl_profile_title">Perfil de desempenho</string>
 </resources>

@@ -132,6 +132,7 @@ private object KzAssistantBrain {
         val t = input.lowercase()
         if (character.id == "raiko") {
             val answer = when {
+                matches(t, "mod") && listOf("otimiz", "melhor", "desempenho", "performance", "fps").any { t.contains(it) } -> R.string.rpl_chat_raiko_mods
                 t.contains("resolu") -> R.string.rpl_chat_raiko_res
                 t.contains("fps") -> R.string.rpl_chat_raiko_fps
                 t.contains("perfil") || t.contains("otimi") || t.contains("desempenho") -> R.string.rpl_chat_raiko_profile

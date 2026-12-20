@@ -18,6 +18,9 @@
 
 package com.movtery.zalithlauncher.ui.activities
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.net.Uri
@@ -146,6 +149,9 @@ class MainActivity : BaseAppCompatActivity() {
      */
     private val screenBackStackModel: ScreenBackStackViewModel by viewModels()
 
+    /** Chat requested by another screen (for example the game crash screen): character id and log path */
+    private var pendingChat by mutableStateOf<Pair<String, String?>?>(null)
+
     /**
      * 启动游戏ViewModel
      */
@@ -214,6 +220,7 @@ class MainActivity : BaseAppCompatActivity() {
         super.onCreate(savedInstanceState)
         //处理外部导入
         val isImporting = handleImportIfNeeded(intent)
+        handleChatIntent(intent)
 
         //加载渲染器
         Renderers.init()
@@ -324,6 +331,14 @@ class MainActivity : BaseAppCompatActivity() {
                 backgroundViewModel = backgroundViewModel,
                 festivals = festivals
             ) {
+                pendingChat?.let { (characterId, logPath) ->
+                    LaunchedEffect(characterId, logPath) {
+                        screenBackStackModel.mainScreen.navigateTo(
+                            NormalNavKey.CharacterChat(characterId = characterId, logPath = logPath)
+                        )
+                        pendingChat = null
+                    }
+                }
                 ObserveFullScreenSetting(LauncherSettings.launcherFullScreen.state)
 
                 val guides = rememberAppGuides(eventViewModel)
@@ -527,6 +542,7 @@ class MainActivity : BaseAppCompatActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handleImportIfNeeded(intent)
+        handleChatIntent(intent)
         // 重载渲染器
         Renderers.init(true)
         // 重载插件
@@ -681,6 +697,12 @@ class MainActivity : BaseAppCompatActivity() {
      * 处理外部导入
      * @return 是否有导入任务正在进行中
      */
+    private fun handleChatIntent(intent: Intent?) {
+        val id = intent?.getStringExtra(EXTRA_OPEN_CHAT_CHARACTER) ?: return
+        pendingChat = id to intent.getStringExtra(EXTRA_OPEN_CHAT_LOG)
+        intent.removeExtra(EXTRA_OPEN_CHAT_CHARACTER)
+    }
+
     private fun handleImportIfNeeded(intent: Intent?): Boolean {
         if (intent == null) return false
 
@@ -768,3 +790,6 @@ class MainActivity : BaseAppCompatActivity() {
         return super.dispatchKeyEvent(event)
     }
 }
+
+const val EXTRA_OPEN_CHAT_CHARACTER = "EXTRA_OPEN_CHAT_CHARACTER"
+const val EXTRA_OPEN_CHAT_LOG = "EXTRA_OPEN_CHAT_LOG"

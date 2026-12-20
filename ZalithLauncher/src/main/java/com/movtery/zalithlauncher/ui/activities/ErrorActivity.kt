@@ -18,6 +18,8 @@
 
 package com.movtery.zalithlauncher.ui.activities
 
+import androidx.compose.ui.res.stringResource
+import androidx.compose.material3.Button
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -176,6 +178,23 @@ class ErrorActivity : BaseAppCompatActivity() {
                             text = errorMessage.messageBody,
                             style = MaterialTheme.typography.bodyMedium
                         )
+                        if (errorMessage.crashType == CrashType.GAME_CRASH && logExists) {
+                            Button(
+                                modifier = Modifier.fillMaxWidth(),
+                                onClick = {
+                                    startActivity(
+                                        Intent(this@ErrorActivity, MainActivity::class.java).apply {
+                                            addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK)
+                                            putExtra(EXTRA_OPEN_CHAT_CHARACTER, "senji")
+                                            putExtra(EXTRA_OPEN_CHAT_LOG, logFile.absolutePath)
+                                        }
+                                    )
+                                    finish()
+                                }
+                            ) {
+                                Text(text = stringResource(R.string.rpl_log_ask_senji))
+                            }
+                        }
                     }
                 }
             }

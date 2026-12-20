@@ -148,4 +148,5 @@
     <string name="rpl_log_no_file">Não encontrei o arquivo de log.</string>
     <string name="rpl_log_sent">Enviei o log do jogo para análise.</string>
     <string name="rpl_log_ask_senji">Analisar com a Senji</string>
+    <string name="rpl_chat_raiko_mods">Mods que melhoram o desempenho, que o perfil instala: Sodium (renderização mais rápida), Lithium (lógica do jogo mais rápida), FerriteCore (usa menos memória), ImmediatelyFast (renderização imediata mais rápida), Entity Culling (ignora entidades escondidas) e Iris para shaders. Use Mods do perfil na tela inicial para instalar. Só para Fabric 1.20.2 ou 1.21.1.</string>
 </resources>

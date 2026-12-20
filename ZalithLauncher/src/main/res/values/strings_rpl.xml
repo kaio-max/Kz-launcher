@@ -148,4 +148,5 @@
     <string name="rpl_log_no_file">I couldn\'t find the log file.</string>
     <string name="rpl_log_sent">Sent the game log for analysis.</string>
     <string name="rpl_log_ask_senji">Analyze with Senji</string>
+    <string name="rpl_chat_raiko_mods">Performance mods the profile installs: Sodium (faster rendering), Lithium (faster game logic), FerriteCore (less memory use), ImmediatelyFast (faster immediate rendering), Entity Culling (skips hidden entities) and Iris for shaders. Use Profile mods on the home screen to install them. Fabric 1.20.2 or 1.21.1 only.</string>
 </resources>

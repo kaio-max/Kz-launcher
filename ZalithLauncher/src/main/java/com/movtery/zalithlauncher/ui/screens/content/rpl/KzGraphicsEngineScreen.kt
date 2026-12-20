@@ -40,6 +40,8 @@ fun KzGraphicsEngineScreen(modifier: Modifier = Modifier) {
         ?: current
         ?: versions.firstOrNull()
 
+    val report = remember(selected?.getVersionName()) { selected?.let { KzGraphicsCompat.check(context, it) } }
+
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
@@ -66,19 +68,18 @@ fun KzGraphicsEngineScreen(modifier: Modifier = Modifier) {
                 }
             }
         }
-        selected?.let { v ->
-            val report = remember(v) { KzGraphicsCompat.check(context, v) }
+        report?.let { r ->
             item {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(stringResource(R.string.rpl_gfx_overall), fontWeight = FontWeight.SemiBold)
                     Text(
-                        stringResource(statusRes(report.overall)),
-                        color = statusColor(report.overall),
+                        stringResource(statusRes(r.overall)),
+                        color = statusColor(r.overall),
                         fontWeight = FontWeight.Bold
                     )
                 }
             }
-            items(report.checks) { c ->
+            items(r.checks) { c ->
                 Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text(stringResource(c.label), fontWeight = FontWeight.SemiBold)

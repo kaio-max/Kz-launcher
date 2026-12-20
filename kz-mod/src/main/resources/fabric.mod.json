@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "kzgraphics",
+  "version": "${version}",
+  "name": "KZ Graphics Mobile",
+  "description": "Menu KZ dentro do jogo: mostra FPS, memória e o perfil escolhido no launcher.",
+  "authors": ["kaio-max"],
+  "license": "All-Rights-Reserved",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.kaiomax.kzgraphics.KzGraphicsClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

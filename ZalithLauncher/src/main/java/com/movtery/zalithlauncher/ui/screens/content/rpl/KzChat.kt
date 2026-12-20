@@ -78,6 +78,15 @@ object KzChatSessions {
 
     fun of(characterId: String): SnapshotStateList<KzChatMessage> =
         sessions.getOrPut(characterId) { mutableStateListOf() }
+
+    private val themeHits = HashMap<String, Int>()
+
+    /** Which level of the assistant's explanation to use now: 0, 1 or 2, one deeper for each repeated question */
+    fun nextThemeLayer(characterId: String): Int {
+        val n = themeHits.getOrDefault(characterId, 0)
+        themeHits[characterId] = n + 1
+        return minOf(n, 2)
+    }
 }
 
 /** Accent color of each assistant: used for the neon border and the glow. */
@@ -129,6 +138,32 @@ private val KzTopics: Map<String, List<KzTopic>> = mapOf(
     "itsuki" to listOf(KzTopic(listOf("prever", "previs", "crash"), R.string.rpl_kb_itsuki_1)),
     "kaori" to listOf(KzTopic(listOf("instal", "install"), R.string.rpl_kb_kaori_1)),
     "hoshi" to listOf(KzTopic(listOf("backup", "copiar", "cópia", "copia", "salvar", "mundo"), R.string.rpl_kb_hoshi_1))
+)
+
+/** One area per assistant, explained in three levels: each repeated question in the session goes one level deeper */
+private class KzTheme(val keywords: List<String>, val layers: List<Int>, val first: Boolean)
+
+private val KzThemes: Map<String, KzTheme> = mapOf(
+    "mayu" to KzTheme(listOf("ajuda", "o que você faz", "o que vc faz", "como funciona"), listOf(R.string.rpl_theme_mayu_1, R.string.rpl_theme_mayu_2, R.string.rpl_theme_mayu_3), first = true),
+    "raiko" to KzTheme(listOf("desempenho", "otimiz", "mais leve", "fluido", "travando"), listOf(R.string.rpl_theme_raiko_1, R.string.rpl_theme_raiko_2, R.string.rpl_theme_raiko_3), first = false),
+    "mizuha" to KzTheme(listOf("mod"), listOf(R.string.rpl_theme_mizuha_1, R.string.rpl_theme_mizuha_2, R.string.rpl_theme_mizuha_3), first = true),
+    "shiori" to KzTheme(listOf("shader", "sombra", "iluminação", "iluminacao"), listOf(R.string.rpl_theme_shiori_1, R.string.rpl_theme_shiori_2, R.string.rpl_theme_shiori_3), first = true),
+    "senji" to KzTheme(listOf("erro", "log", "crash", "fechou", "travou", "fechando"), listOf(R.string.rpl_theme_senji_1, R.string.rpl_theme_senji_2, R.string.rpl_theme_senji_3), first = true),
+    "takeru" to KzTheme(listOf("comando", "atalho", "navegar"), listOf(R.string.rpl_theme_takeru_1, R.string.rpl_theme_takeru_2, R.string.rpl_theme_takeru_3), first = true),
+    "hikari" to KzTheme(listOf("controle", "botão", "botao", "toque", "hud"), listOf(R.string.rpl_theme_hikari_1, R.string.rpl_theme_hikari_2, R.string.rpl_theme_hikari_3), first = true),
+    "reina" to KzTheme(listOf("download", "baixar", "loja", "marketplace"), listOf(R.string.rpl_theme_reina_1, R.string.rpl_theme_reina_2, R.string.rpl_theme_reina_3), first = true),
+    "azuki" to KzTheme(listOf("assistente", "inteligência artificial", "conversar"), listOf(R.string.rpl_theme_azuki_1, R.string.rpl_theme_azuki_2, R.string.rpl_theme_azuki_3), first = true),
+    "hayato" to KzTheme(listOf("seguro", "segurança", "proteger", "restaurar", "padrão", "resetar"), listOf(R.string.rpl_theme_hayato_1, R.string.rpl_theme_hayato_2, R.string.rpl_theme_hayato_3), first = true),
+    "ayame" to KzTheme(listOf("recuper", "trav", "congel", "não abre", "nao abre", "sumiu"), listOf(R.string.rpl_theme_ayame_1, R.string.rpl_theme_ayame_2, R.string.rpl_theme_ayame_3), first = true),
+    "kiyoshi" to KzTheme(listOf("versão", "versao", "isolamento", "atualizar", "downgrade"), listOf(R.string.rpl_theme_kiyoshi_1, R.string.rpl_theme_kiyoshi_2, R.string.rpl_theme_kiyoshi_3), first = true),
+    "mizuki" to KzTheme(listOf("perfil", "perfis", "configurações salvas"), listOf(R.string.rpl_theme_mizuki_1, R.string.rpl_theme_mizuki_2, R.string.rpl_theme_mizuki_3), first = true),
+    "ryota" to KzTheme(listOf("benchmark", "medir", "quantos fps", "fps"), listOf(R.string.rpl_theme_ryota_1, R.string.rpl_theme_ryota_2, R.string.rpl_theme_ryota_3), first = true),
+    "koharu" to KzTheme(listOf("compatível", "compativel", "compatibilidade", "funciona com"), listOf(R.string.rpl_theme_koharu_1, R.string.rpl_theme_koharu_2, R.string.rpl_theme_koharu_3), first = true),
+    "kohaku" to KzTheme(listOf("ram", "memória", "memoria", "cpu", "armazenamento", "recurso"), listOf(R.string.rpl_theme_kohaku_1, R.string.rpl_theme_kohaku_2, R.string.rpl_theme_kohaku_3), first = true),
+    "natsumi" to KzTheme(listOf("histórico", "historico", "gráfico", "grafico", "evolução", "evolucao"), listOf(R.string.rpl_theme_natsumi_1, R.string.rpl_theme_natsumi_2, R.string.rpl_theme_natsumi_3), first = true),
+    "itsuki" to KzTheme(listOf("crash", "previs", "prever", "vai dar erro", "vai travar"), listOf(R.string.rpl_theme_itsuki_1, R.string.rpl_theme_itsuki_2, R.string.rpl_theme_itsuki_3), first = true),
+    "kaori" to KzTheme(listOf("instalar", "instalação", "instalacao", "install", "modpack"), listOf(R.string.rpl_theme_kaori_1, R.string.rpl_theme_kaori_2, R.string.rpl_theme_kaori_3), first = true),
+    "hoshi" to KzTheme(listOf("backup", "cópia", "copia", "perder mundo", "mundo"), listOf(R.string.rpl_theme_hoshi_1, R.string.rpl_theme_hoshi_2, R.string.rpl_theme_hoshi_3), first = true)
 )
 
 /** Personality lines per assistant: greeting, thanks and what they say when they can't answer */
@@ -192,9 +227,14 @@ private object KzAssistantBrain {
             else if (howAreYou.any { matches(t, it) }) parts += context.getString(say.hello, "").trim()
             else if (thanksWords.any { matches(t, it) }) parts += context.getString(say.thanks)
         }
-        val topic = if (character.id == "raiko") raikoTopic(t)
-        else KzTopics[character.id]?.firstOrNull { topic -> topic.keywords.any { matches(t, it) } }?.answer
-        if (topic != null) parts += context.getString(topic)
+        val theme = KzThemes[character.id]
+        val themeText = if (theme != null && theme.keywords.any { matches(t, it) }) {
+            context.getString(theme.layers[KzChatSessions.nextThemeLayer(character.id)])
+        } else null
+        val specific = if (character.id == "raiko") raikoTopic(t)?.let { context.getString(it) }
+        else KzTopics[character.id]?.firstOrNull { topic -> topic.keywords.any { matches(t, it) } }?.answer?.let { context.getString(it) }
+        val topicText = if (theme?.first == false) (specific ?: themeText) else (themeText ?: specific)
+        if (topicText != null) parts += topicText
         if (parts.isEmpty()) {
             parts += if (say != null) context.getString(say.fallback) else context.getString(R.string.rpl_chat_fallback, character.role)
         }

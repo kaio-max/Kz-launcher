@@ -52,7 +52,8 @@ fun LogShareMenu(
     onView: () -> Unit,
     onShare: () -> Unit,
     canUpload: Boolean,
-    onUpload: () -> Unit
+    onUpload: () -> Unit,
+    onAskSenji: (() -> Unit)? = null
 ) {
     when (operation) {
         is LogShareMenuOperation.None -> {}
@@ -122,6 +123,22 @@ fun LogShareMenu(
                             )
                             Spacer(Modifier.width(8.dp))
                             Text(text = stringResource(R.string.crash_link_share_button))
+                        }
+                        //让 Senji 分析这份日志
+                        if (onAskSenji != null) {
+                            Button(
+                                modifier = Modifier.fillMaxWidth(),
+                                onClick = {
+                                    onAskSenji()
+                                }
+                            ) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_group_filled),
+                                    contentDescription = null
+                                )
+                                Spacer(Modifier.width(8.dp))
+                                Text(text = stringResource(R.string.rpl_log_ask_senji))
+                            }
                         }
                         //关闭
                         Button(

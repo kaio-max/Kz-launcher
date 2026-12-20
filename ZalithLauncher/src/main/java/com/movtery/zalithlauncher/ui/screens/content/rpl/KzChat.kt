@@ -47,7 +47,10 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.movtery.zalithlauncher.R
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
 
 /** Kz Launcher: one line of a conversation. Kept in memory for the app session only. */
 class KzChatMessage(
@@ -59,6 +62,11 @@ class KzChatMessage(
 
 /** Conversations per assistant, in memory: reopening a chat keeps its history while the app session lasts. */
 object KzChatSessions {
+    private val analyzedLogs = HashSet<String>()
+
+    /** True the first time this log (path and last change) is sent in this app session. */
+    fun markLogAnalyzed(path: String): Boolean = analyzedLogs.add("$path:${File(path).lastModified()}")
+
     private val sessions = HashMap<String, SnapshotStateList<KzChatMessage>>()
 
     fun of(characterId: String): SnapshotStateList<KzChatMessage> =
@@ -146,7 +154,7 @@ private fun avatarUrl(characterId: String) = "file:///android_asset/kz/character
  * and the reply appears with a short typing effect.
  */
 @Composable
-fun KzChatScreen(characterId: String, modifier: Modifier = Modifier) {
+fun KzChatScreen(characterId: String, logPath: String? = null, modifier: Modifier = Modifier) {
     val character = KzCharacters.firstOrNull { it.id == characterId } ?: return
     val context = LocalContext.current
     val accent = kzAccent(character.id)
@@ -165,6 +173,16 @@ fun KzChatScreen(characterId: String, modifier: Modifier = Modifier) {
             }
             messages.add(KzChatMessage(true, greeting, System.currentTimeMillis(), animate = true))
         }
+    }
+    LaunchedEffect(characterId, logPath) {
+        val path = logPath ?: return@LaunchedEffect
+        if (!KzChatSessions.markLogAnalyzed(path)) return@LaunchedEffect
+        messages.add(KzChatMessage(false, context.getString(R.string.rpl_log_sent), System.currentTimeMillis(), animate = false))
+        busy = true
+        delay(650)
+        val reply = withContext(Dispatchers.IO) { KzLogAnalyzer.analyze(context, File(path)) }
+        messages.add(KzChatMessage(true, reply, System.currentTimeMillis(), animate = true))
+        busy = false
     }
     LaunchedEffect(messages.size) {
         if (messages.isNotEmpty()) listState.animateScrollToItem(messages.size - 1)

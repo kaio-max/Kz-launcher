@@ -655,7 +655,7 @@ private fun NavigationUI(
                     )
                 }
                 entry<NormalNavKey.CharacterChat> { key ->
-                    KzChatScreen(characterId = key.characterId)
+                    KzChatScreen(characterId = key.characterId, logPath = key.logPath)
                 }
                 entry<NormalNavKey.License> { key ->
                     LicenseScreen(

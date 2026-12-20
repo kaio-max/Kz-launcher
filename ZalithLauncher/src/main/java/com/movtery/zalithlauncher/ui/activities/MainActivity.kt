@@ -456,6 +456,12 @@ class MainActivity : BaseAppCompatActivity() {
                         onUpload = {
                             logsUploadViewModel.operation = ShareLinkOperation.Tip
                             logShareViewModel.closeMenu()
+                        },
+                        onAskSenji = {
+                            screenBackStackModel.mainScreen.navigateTo(
+                                NormalNavKey.CharacterChat(characterId = "senji", logPath = logFile.absolutePath)
+                            )
+                            logShareViewModel.closeMenu()
                         }
                     )
                 }

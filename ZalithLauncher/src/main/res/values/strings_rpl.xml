@@ -135,4 +135,17 @@
     <string name="rpl_kb_kaori_1">Smart install isn\'t available yet. To install, use the download area and pick the version and loader.</string>
     <string name="rpl_kb_hoshi_1">There\'s no automatic backup yet. Copy your world folder by hand before big changes.</string>
     <string name="rpl_chat_fallback">I can help with %1$s. Try asking about that topic.</string>
+    <string name="rpl_log_intro">Log received. I checked the known conflict messages:</string>
+    <string name="rpl_log_incompatible">Incompatible mods: the log names a mod that can\'t run with the others. Remove it or update it to your game version.</string>
+    <string name="rpl_log_duplicate">Duplicate mods: the same mod is installed twice, or two mods do the same job (like Sodium and Embeddium). Keep only one.</string>
+    <string name="rpl_log_missing">Missing dependency: a mod needs another mod (often Fabric API) that isn\'t installed. Install the one the log names.</string>
+    <string name="rpl_log_mixin">Mixin conflict: two mods change the same part of the game. Remove one of them.</string>
+    <string name="rpl_log_version">Wrong mod version: a class or method is missing, so the mod was probably made for another Minecraft or loader version.</string>
+    <string name="rpl_log_memory">Out of memory: lower the number of heavy mods or the resolution, and check the RAM setting.</string>
+    <string name="rpl_log_java">Wrong Java version: the game needs another Java. Choose the right runtime in the Java settings.</string>
+    <string name="rpl_log_none">I didn\'t find a known conflict pattern. Use the share button in the game log menu to send the full log for someone to check.</string>
+    <string name="rpl_log_line">Line: %1$s</string>
+    <string name="rpl_log_no_file">I couldn\'t find the log file.</string>
+    <string name="rpl_log_sent">Sent the game log for analysis.</string>
+    <string name="rpl_log_ask_senji">Analyze with Senji</string>
 </resources>

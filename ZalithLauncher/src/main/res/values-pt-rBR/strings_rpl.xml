@@ -135,4 +135,17 @@
     <string name="rpl_kb_kaori_1">Instalação inteligente ainda não existe. Para instalar, use a área de download e escolha a versão e o loader.</string>
     <string name="rpl_kb_hoshi_1">Backup automático ainda não existe. Copie a pasta do mundo manualmente antes de mudanças grandes.</string>
     <string name="rpl_chat_fallback">Posso te ajudar com %1$s. Pergunte sobre esse tema.</string>
+    <string name="rpl_log_intro">Recebi o log. Procurei as mensagens de conflito conhecidas:</string>
+    <string name="rpl_log_incompatible">Mods incompatíveis: o log mostra um mod que não roda com os outros. Remova esse mod ou atualize para a versão do seu jogo.</string>
+    <string name="rpl_log_duplicate">Mods duplicados: o mesmo mod está instalado duas vezes, ou dois mods fazem o mesmo trabalho (como Sodium e Embeddium). Deixe só um.</string>
+    <string name="rpl_log_missing">Falta uma dependência: um mod precisa de outro (geralmente a Fabric API) que não está instalado. Instale o que o log mostra.</string>
+    <string name="rpl_log_mixin">Conflito de mixin: dois mods mexem na mesma parte do jogo. Remova um deles.</string>
+    <string name="rpl_log_version">Versão errada de mod: falta uma classe ou método, então o mod provavelmente é de outra versão do Minecraft ou do loader.</string>
+    <string name="rpl_log_memory">Memória insuficiente: diminua os mods pesados ou a resolução, e confira a configuração de RAM.</string>
+    <string name="rpl_log_java">Versão errada do Java: o jogo precisa de outro Java. Escolha o runtime certo nas configurações de Java.</string>
+    <string name="rpl_log_none">Não encontrei um padrão de conflito conhecido. Use o botão de compartilhar no menu de log do jogo para enviar o log completo e alguém verificar.</string>
+    <string name="rpl_log_line">Linha: %1$s</string>
+    <string name="rpl_log_no_file">Não encontrei o arquivo de log.</string>
+    <string name="rpl_log_sent">Enviei o log do jogo para análise.</string>
+    <string name="rpl_log_ask_senji">Analisar com a Senji</string>
 </resources>

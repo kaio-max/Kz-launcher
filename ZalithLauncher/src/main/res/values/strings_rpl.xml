@@ -157,4 +157,6 @@
     <string name="rpl_ai_key_hint">Paste the key</string>
     <string name="rpl_ai_key_save">Save</string>
     <string name="rpl_ai_key_cancel">Cancel</string>
+    <string name="rpl_chat_handoff_calling">%1$s is calling %2$s...</string>
+    <string name="rpl_chat_handoff_joined">%1$s joined the conversation!</string>
 </resources>

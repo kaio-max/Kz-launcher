@@ -7,13 +7,18 @@ import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 
+/** Resposta do cérebro. [handoffTo] indica o id do colega que deve assumir a conversa, ou null. */
+class KzAiReply(val text: String, val handoffTo: String?)
+
 /**
- * Kz Launcher: conversa com a API do Gemini (plano gratuito).
- * Devolve null quando não consegue responder (sem chave, sem internet, limite atingido), e o chat usa as respostas offline.
+ * Kz Launcher: cérebro compartilhado da equipe, com a API do Gemini (plano gratuito).
+ * É chamado só quando o usuário faz uma pergunta. Devolve null quando não consegue responder
+ * (sem chave, sem internet, limite atingido), e o chat usa as respostas offline.
  */
 object KzAiClient {
     private const val MODEL = "gemini-2.5-flash-lite"
     private const val ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/$MODEL:generateContent"
+    private val handoffTag = Regex("^\\[\\[encaminhar:([a-z]+)]]\\s*")
 
     private val personality = mapOf(
         "mayu" to "inteligente, observadora e precisa",
@@ -38,27 +43,47 @@ object KzAiClient {
         "hoshi" to "calma e confiável"
     )
 
-    private fun systemPrompt(c: KzCharacter): String = """
+    private fun systemPrompt(c: KzCharacter, allowHandoff: Boolean, previousSpeaker: String?): String {
+        val team = KzCharacters.joinToString("\n") { "- ${it.id} (${it.name}): ${it.role}" }
+        val handoffRule = if (allowHandoff) {
+            "Se a pergunta for claramente da área de outro assistente da equipe, NÃO responda o assunto: comece a resposta exatamente com [[encaminhar:id]] (id do assistente da lista), seguido de uma frase curta de passagem. Só encaminhe quando for realmente outra área, e nunca para você mesmo."
+        } else {
+            "Você está respondendo agora, sem encaminhar para outro assistente."
+        }
+        val takeover = if (previousSpeaker != null) {
+            "Você assumiu esta conversa de $previousSpeaker. Cumprimente rapidamente e responda a última pergunta."
+        } else ""
+        return """
 Você é ${c.name}, assistente do Kz Launcher (launcher de Minecraft Java para Android). Sua área: ${c.role}.
 Sua personalidade: ${personality[c.id] ?: "prestativa"}. Fale com essa voz, sem repetir a mesma frase.
+$takeover
 Regras:
-- Responda só sobre o Kz Launcher e sobre jogar Minecraft com ele. Para outros assuntos, diga em uma frase que só ajuda com o launcher e indique o assistente certo da equipe.
+- Responda só sobre o Kz Launcher e sobre jogar Minecraft com ele. Para outros assuntos, diga em uma frase que só ajuda com o launcher.
+- $handoffRule
 - Fale só de funções listadas abaixo. Nunca invente menus, botões ou funções. Se não souber, diga que não sabe.
 - Responda em português do Brasil, de forma curta: no máximo 6 frases, salvo quando o usuário pedir passo a passo.
-- Equipe: Mayu (assuntos gerais), Raiko (desempenho), Mizuha (mods), Shiori (shaders), Senji (logs e conflitos), Hikari (controles de toque), Kiyoshi (versões).
+Equipe (id: nome e área):
+$team
 Funções que existem: resolução do jogo; escolha de renderer (MobileGlues, Zink); perfis de Desempenho, Qualidade e Manual; instalar os mods do perfil (só Fabric 1.20.2 ou 1.21.1); quantidade de RAM; escolha do Java; contador de FPS; mostrar uso de memória; escurecer, desfocar e trocar o papel de parede; editor de controles de toque; forçar fechar o jogo; botão de log do jogo; baixar mods, shaders, modpacks e pacotes de recursos; isolamento de versão; importar modpack.
 Funções que AINDA NÃO existem: recomendação automática, benchmark, sincronização na nuvem, backup automático, previsão de crash, checagem automática de conflito de mods.
 """.trimIndent()
+    }
 
     /**
      * @param history conversa até agora, com a última mensagem sendo a pergunta do usuário
      * @return a resposta, ou null se não foi possível responder
      */
-    suspend fun ask(apiKey: String, character: KzCharacter, history: List<KzChatMessage>): String? = withContext(Dispatchers.IO) {
+    suspend fun ask(
+        apiKey: String,
+        character: KzCharacter,
+        history: List<KzChatMessage>,
+        allowHandoff: Boolean = true,
+        previousSpeaker: String? = null
+    ): KzAiReply? = withContext(Dispatchers.IO) {
         try {
             val contents = JSONArray()
             var started = false
-            for (m in history.takeLast(12)) {
+            for (m in history.filter { !it.note }.takeLast(12)) {
                 if (!started && m.fromAssistant) continue
                 started = true
                 contents.put(
@@ -70,7 +95,7 @@ Funções que AINDA NÃO existem: recomendação automática, benchmark, sincron
             if (contents.length() == 0) return@withContext null
 
             val body = JSONObject()
-                .put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", systemPrompt(character)))))
+                .put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", systemPrompt(character, allowHandoff, previousSpeaker)))))
                 .put("contents", contents)
                 .put("generationConfig", JSONObject().put("maxOutputTokens", 400).put("temperature", 0.6))
 
@@ -85,10 +110,16 @@ Funções que AINDA NÃO existem: recomendação automática, benchmark, sincron
             try {
                 conn.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
                 if (conn.responseCode !in 200..299) return@withContext null
-                val text = conn.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
-                JSONObject(text).getJSONArray("candidates").getJSONObject(0)
+                val raw = conn.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+                val text = JSONObject(raw).getJSONArray("candidates").getJSONObject(0)
                     .getJSONObject("content").getJSONArray("parts").getJSONObject(0)
-                    .getString("text").trim().ifEmpty { null }
+                    .getString("text").trim()
+                val tag = handoffTag.find(text)
+                val rest = if (tag != null) text.substring(tag.range.last + 1).trim() else text
+                if (rest.isEmpty()) return@withContext null
+                val target = tag?.groupValues?.get(1)
+                val valid = allowHandoff && target != null && target != character.id && KzCharacters.any { it.id == target }
+                KzAiReply(rest, if (valid) target else null)
             } finally {
                 conn.disconnect()
             }

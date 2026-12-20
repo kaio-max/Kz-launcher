@@ -1,5 +1,6 @@
 package com.movtery.zalithlauncher.ui.screens.content.rpl
 
+import androidx.compose.ui.text.style.TextAlign
 import com.movtery.zalithlauncher.setting.LauncherSettings
 import androidx.compose.material3.AlertDialog
 import android.content.Context
@@ -59,7 +60,11 @@ class KzChatMessage(
     val fromAssistant: Boolean,
     val text: String,
     val time: Long,
-    val animate: Boolean
+    val animate: Boolean,
+    /** Id of the assistant who wrote it, when it's not the chat's own character */
+    val speakerId: String? = null,
+    /** A centered system line, such as "Mizuha está chamando Raiko..." */
+    val note: Boolean = false
 )
 
 /** Conversations per assistant, in memory: reopening a chat keeps its history while the app session lasts. */
@@ -201,10 +206,24 @@ fun KzChatScreen(characterId: String, logPath: String? = null, modifier: Modifie
             busy = true
             scope.launch {
                 val key = keySaved
-                val online = if (key.isNotBlank()) KzAiClient.ask(key, character, messages.toList()) else null
-                if (online == null) delay(650)
-                val reply = online ?: KzAssistantBrain.reply(context, character, text)
-                messages.add(KzChatMessage(true, reply, System.currentTimeMillis(), animate = true))
+                val first = if (key.isNotBlank()) KzAiClient.ask(key, character, messages.toList()) else null
+                val now = System.currentTimeMillis()
+                if (first == null) {
+                    delay(650)
+                    messages.add(KzChatMessage(true, KzAssistantBrain.reply(context, character, text), now, animate = true))
+                } else if (first.handoffTo == null) {
+                    messages.add(KzChatMessage(true, first.text, now, animate = true))
+                } else {
+                    val target = KzCharacters.first { it.id == first.handoffTo }
+                    //o personagem atual passa a conversa com a frase de passagem
+                    messages.add(KzChatMessage(true, first.text, now, animate = true))
+                    messages.add(KzChatMessage(true, context.getString(R.string.rpl_chat_handoff_calling, character.name, target.name), now, animate = false, note = true))
+                    delay(900)
+                    val second = KzAiClient.ask(key, target, messages.toList(), allowHandoff = false, previousSpeaker = character.name)
+                    messages.add(KzChatMessage(true, context.getString(R.string.rpl_chat_handoff_joined, target.name), System.currentTimeMillis(), animate = false, note = true))
+                    val answer = second?.text ?: KzAssistantBrain.reply(context, target, text)
+                    messages.add(KzChatMessage(true, answer, System.currentTimeMillis(), animate = true, speakerId = target.id))
+                }
                 busy = false
             }
         }
@@ -272,7 +291,18 @@ fun KzChatScreen(characterId: String, logPath: String? = null, modifier: Modifie
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             items(messages) { message ->
-                ChatBubble(message = message, characterName = character.name, avatarId = character.id, accent = accent)
+                if (message.note) {
+                    Text(
+                        text = message.text,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = accent,
+                        modifier = Modifier.fillMaxWidth(),
+                        textAlign = TextAlign.Center
+                    )
+                } else {
+                    val speaker = message.speakerId?.let { id -> KzCharacters.firstOrNull { it.id == id } } ?: character
+                    ChatBubble(message = message, characterName = speaker.name, avatarId = speaker.id, accent = kzAccent(speaker.id))
+                }
             }
         }
 

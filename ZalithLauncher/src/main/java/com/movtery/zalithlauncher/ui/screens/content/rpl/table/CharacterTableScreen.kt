@@ -371,17 +371,25 @@ private fun CharacterPage(
     }
 }
 
+/** Enquanto a arte do personagem não existe: só um contorno discreto e o papel dele, sem letra gigante. */
 @Composable
 private fun BodyPlaceholder(entry: CharacterEntry) {
+    val shape = RoundedCornerShape(32.dp)
     Box(
         Modifier
             .fillMaxHeight()
             .aspectRatio(0.6f)
-            .clip(RoundedCornerShape(32.dp))
-            .background(Brush.verticalGradient(listOf(entry.accent.copy(alpha = 0.30f), Color.Transparent))),
-        contentAlignment = Alignment.Center,
+            .clip(shape)
+            .background(Color.White.copy(alpha = 0.04f))
+            .border(1.dp, entry.accent.copy(alpha = 0.35f), shape),
+        contentAlignment = Alignment.BottomCenter,
     ) {
-        Text(entry.name.take(1), color = entry.accent, fontSize = 64.sp, fontWeight = FontWeight.Bold)
+        Text(
+            entry.role,
+            color = Color.White.copy(alpha = 0.5f),
+            fontSize = 12.sp,
+            modifier = Modifier.padding(bottom = 16.dp),
+        )
     }
 }
 

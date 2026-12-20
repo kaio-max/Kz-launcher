@@ -81,4 +81,25 @@
     <string name="rpl_profile_title">Perfil de desempenho</string>
     <string name="rpl_bg_dim">Escurecimento</string>
     <string name="rpl_bg_restore">Restaurar padrão</string>
+    <string name="rpl_characters">Personagens</string>
+    <string name="rpl_char_mayu">inteligente e observadora</string>
+    <string name="rpl_char_raiko">competitivo e energético</string>
+    <string name="rpl_char_mizuha">organizada e estratégica</string>
+    <string name="rpl_char_shiori">artística e detalhista</string>
+    <string name="rpl_char_senji">científico e analítico</string>
+    <string name="rpl_char_takeru">confiante e comunicativo</string>
+    <string name="rpl_char_hikari">criativa e expressiva</string>
+    <string name="rpl_char_reina">elegante e persuasiva</string>
+    <string name="rpl_char_azuki">divertida e prestativa</string>
+    <string name="rpl_char_hayato">sério e protetor</string>
+    <string name="rpl_char_ayame">cuidadosa e paciente</string>
+    <string name="rpl_char_kiyoshi">lógico e disciplinado</string>
+    <string name="rpl_char_mizuki">tranquila e organizada</string>
+    <string name="rpl_char_ryota">determinado e objetivo</string>
+    <string name="rpl_char_koharu">curiosa e estudiosa</string>
+    <string name="rpl_char_kohaku">racional e técnico</string>
+    <string name="rpl_char_natsumi">observadora e dinâmica</string>
+    <string name="rpl_char_itsuki">reservado e investigativo</string>
+    <string name="rpl_char_kaori">prática e eficiente</string>
+    <string name="rpl_char_hoshi">calma e confiável</string>
 </resources>

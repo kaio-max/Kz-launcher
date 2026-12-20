@@ -116,6 +116,7 @@ import com.movtery.zalithlauncher.ui.screens.content.navigateToDownload
 import com.movtery.zalithlauncher.ui.screens.content.rpl.RplBackground
 import com.movtery.zalithlauncher.ui.screens.content.rpl.RplBackgroundDialog
 import com.movtery.zalithlauncher.ui.screens.content.rpl.RplHomeScreen
+import com.movtery.zalithlauncher.ui.screens.content.rpl.KzCharacterHubScreen
 import com.movtery.zalithlauncher.ui.screens.navigateTo
 import com.movtery.zalithlauncher.ui.screens.onBack
 import com.movtery.zalithlauncher.ui.screens.rememberTransitionSpec
@@ -646,6 +647,9 @@ private fun NavigationUI(
                         eventViewModel = eventViewModel,
                         submitError = submitError
                     )
+                }
+                entry<NormalNavKey.CharacterHub> {
+                    KzCharacterHubScreen()
                 }
                 entry<NormalNavKey.License> { key ->
                     LicenseScreen(

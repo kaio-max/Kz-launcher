@@ -81,4 +81,25 @@
     <string name="rpl_profile_title">Performance profile</string>
     <string name="rpl_bg_dim">Darkening</string>
     <string name="rpl_bg_restore">Restore default</string>
+    <string name="rpl_characters">Characters</string>
+    <string name="rpl_char_mayu">intelligent and observant</string>
+    <string name="rpl_char_raiko">competitive and energetic</string>
+    <string name="rpl_char_mizuha">organized and strategic</string>
+    <string name="rpl_char_shiori">artistic and detail-oriented</string>
+    <string name="rpl_char_senji">scientific and analytical</string>
+    <string name="rpl_char_takeru">confident and communicative</string>
+    <string name="rpl_char_hikari">creative and expressive</string>
+    <string name="rpl_char_reina">elegant and persuasive</string>
+    <string name="rpl_char_azuki">fun and helpful</string>
+    <string name="rpl_char_hayato">serious and protective</string>
+    <string name="rpl_char_ayame">careful and patient</string>
+    <string name="rpl_char_kiyoshi">logical and disciplined</string>
+    <string name="rpl_char_mizuki">calm and organized</string>
+    <string name="rpl_char_ryota">determined and goal-driven</string>
+    <string name="rpl_char_koharu">curious and studious</string>
+    <string name="rpl_char_kohaku">rational and technical</string>
+    <string name="rpl_char_natsumi">observant and dynamic</string>
+    <string name="rpl_char_itsuki">reserved and investigative</string>
+    <string name="rpl_char_kaori">practical and efficient</string>
+    <string name="rpl_char_hoshi">calm and reliable</string>
 </resources>

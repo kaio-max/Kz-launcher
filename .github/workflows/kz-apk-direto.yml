@@ -17,7 +17,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: release apk (arm64)
-          run-id: 50619757581
+          run-id: 50622059539
           github-token: ${{ github.token }}
           path: apk
 
@@ -46,7 +46,7 @@ jobs:
             for A in $(gh api "repos/$GITHUB_REPOSITORY/releases/$REL/assets" -q '.[] | select(.name=="KzLauncher-arm64.apk") | .id'); do
               gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$A"
             done
-            gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$REL" -f body="Versão 80 (versionCode 200080). Baixe o .apk abaixo e instale por cima da versão anterior (mesmo pacote e mesma assinatura). Código: ramificação rpl-ui." >/dev/null
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$REL" -f body="Versão 81 (versionCode 200081). Baixe o .apk abaixo e instale por cima da versão anterior (mesmo pacote e mesma assinatura). Código: ramificação rpl-ui." >/dev/null
             gh api "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$REL/assets?name=KzLauncher-arm64.apk" \
               -H "Content-Type: application/vnd.android.package-archive" --input KzLauncher-arm64.apk >/dev/null
             echo "::notice title=release::atualizada (id $REL)"

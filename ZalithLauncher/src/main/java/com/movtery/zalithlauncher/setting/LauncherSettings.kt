@@ -101,6 +101,10 @@ object LauncherSettings : SettingsRegistry() {
      * 启动器部分屏幕全屏
      */
     val launcherFullScreen = boolSetting("launcherFullScreen", true)
+    /** Kz Launcher: a tela inicial mostra só o papel de parede (dois toques voltam ao normal) */
+    val kzWallpaperOnly = boolSetting("kzWallpaperOnly", false)
+    /** Kz Launcher: o avatar do chat sobe e desce de leve */
+    val kzAvatarAnimation = boolSetting("kzAvatarAnimation", true)
 
     /**
      * 持续型节日彩蛋效果

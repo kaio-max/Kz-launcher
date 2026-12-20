@@ -279,4 +279,8 @@
 <string name="rpl_theme_hoshi_1">A backup is a safety copy. It exists so you don\'t lose a world or a setting.</string>
 <string name="rpl_theme_hoshi_2">Automatic backup doesn\'t exist in the app yet, so the copy is made by you, from the world folder.</string>
 <string name="rpl_theme_hoshi_3">To protect yourself: before updating or changing many mods, copy the world folder somewhere else and keep the copy. If something goes wrong, just put the folder back.</string>
+<string name="settings_kz_wallpaper_only_title">Wallpaper-only mode</string>
+<string name="settings_kz_wallpaper_only_summary">The home screen shows only the background. Double-tap to go back.</string>
+<string name="rpl_chat_anim_on">Animation: on</string>
+<string name="rpl_chat_anim_off">Animation: off</string>
 </resources>

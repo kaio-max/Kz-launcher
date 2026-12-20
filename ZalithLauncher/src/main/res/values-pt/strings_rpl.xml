@@ -279,4 +279,8 @@
 <string name="rpl_theme_hoshi_1">Backup é uma cópia de segurança. Ela existe para você não perder um mundo ou uma configuração.</string>
 <string name="rpl_theme_hoshi_2">Backup automático ainda não existe no app, então a cópia é feita por você, pela pasta do mundo.</string>
 <string name="rpl_theme_hoshi_3">Para se proteger: antes de atualizar ou mexer em muitos mods, copie a pasta do mundo para outro lugar e guarde a cópia. Se algo der errado, basta voltar a pasta.</string>
+<string name="settings_kz_wallpaper_only_title">Modo só papel de parede</string>
+<string name="settings_kz_wallpaper_only_summary">A tela inicial mostra só o fundo. Dê dois toques para voltar.</string>
+<string name="rpl_chat_anim_on">Animação: ligada</string>
+<string name="rpl_chat_anim_off">Animação: desligada</string>
 </resources>

@@ -20,6 +20,8 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.rpl
 
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.animateDpAsState
@@ -236,7 +238,16 @@ fun RplHomeScreen(
         CompositionLocalProvider(LocalContentColor provides Color.White) {
             val hasCustomBackground = LocalBackgroundViewModel.current?.isValid == true
 
-            Row(
+            if (LauncherSettings.kzWallpaperOnly.getValue()) {
+                //Kz Launcher: only the wallpaper; two taps bring the home back
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .pointerInput(Unit) {
+                            detectTapGestures(onDoubleTap = { LauncherSettings.kzWallpaperOnly.save(false) })
+                        }
+                )
+            } else Row(
                 modifier = Modifier
                     .fillMaxSize()
                     //keeps white text readable over the player's own background

@@ -131,6 +131,16 @@ class ErrorActivity : BaseAppCompatActivity() {
         val canRestart: Boolean = extras.getBoolean(BUNDLE_CAN_RESTART, true)
         val logExists = logFile.exists() && logFile.isFile
 
+        //Kz Launcher: a game crash opens the Senji chat with the log; going back returns to this screen
+        if (savedInstanceState == null && errorMessage.crashType == CrashType.GAME_CRASH && logExists) {
+            startActivity(
+                Intent(this, MainActivity::class.java).apply {
+                    putExtra(EXTRA_OPEN_CHAT_CHARACTER, "senji")
+                    putExtra(EXTRA_OPEN_CHAT_LOG, logFile.absolutePath)
+                }
+            )
+        }
+
         setContent {
             ZalithLauncherTheme {
                 ShareLinkOperation(

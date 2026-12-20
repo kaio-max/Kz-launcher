@@ -1,5 +1,11 @@
 package com.movtery.zalithlauncher.ui.screens.content.rpl
 
+import androidx.compose.foundation.layout.offset
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.ui.text.style.TextAlign
 import com.movtery.zalithlauncher.setting.LauncherSettings
 import androidx.compose.material3.AlertDialog
@@ -260,6 +266,13 @@ fun KzChatScreen(characterId: String, logPath: String? = null, modifier: Modifie
     var busy by remember { mutableStateOf(false) }
     var keySaved by remember { mutableStateOf(LauncherSettings.rplGeminiKey.getValue()) }
     var showKeyDialog by remember { mutableStateOf(false) }
+    var avatarAnim by remember { mutableStateOf(LauncherSettings.kzAvatarAnimation.getValue()) }
+    val bob by rememberInfiniteTransition(label = "avatarBob").animateFloat(
+        initialValue = 0f,
+        targetValue = -3f,
+        animationSpec = infiniteRepeatable(animation = tween(1400, easing = FastOutSlowInEasing), repeatMode = RepeatMode.Reverse),
+        label = "avatarBobY"
+    )
 
     LaunchedEffect(characterId) {
         if (messages.isEmpty()) {
@@ -324,7 +337,7 @@ fun KzChatScreen(characterId: String, logPath: String? = null, modifier: Modifie
             AsyncImage(
                 model = avatarUrl(character.id),
                 contentDescription = character.name,
-                modifier = Modifier.size(40.dp).clip(CircleShape).border(1.dp, accent, CircleShape),
+                modifier = Modifier.offset(y = if (avatarAnim) bob.dp else 0.dp).size(40.dp).clip(CircleShape).border(1.dp, accent, CircleShape),
                 contentScale = ContentScale.Crop
             )
             Column {
@@ -337,6 +350,16 @@ fun KzChatScreen(characterId: String, logPath: String? = null, modifier: Modifie
                 )
             }
             Spacer(modifier = Modifier.weight(1f))
+            TextButton(onClick = {
+                avatarAnim = !avatarAnim
+                LauncherSettings.kzAvatarAnimation.save(avatarAnim)
+            }) {
+                Text(
+                    text = stringResource(if (avatarAnim) R.string.rpl_chat_anim_on else R.string.rpl_chat_anim_off),
+                    color = accent,
+                    style = MaterialTheme.typography.labelSmall
+                )
+            }
             TextButton(onClick = { showKeyDialog = true }) {
                 Text(text = stringResource(R.string.rpl_ai_key_button), color = accent)
             }

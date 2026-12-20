@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.elements
 
+import androidx.compose.ui.graphics.Brush
 import android.app.Activity
 import android.net.Uri
 import android.os.Parcelable
@@ -618,6 +619,20 @@ fun Background(
                 }
             }
         }
+        //Kz Launcher: darkening and a soft vignette give the wallpaper depth
+        if (viewModel.isValid) {
+            val dim = LauncherSettings.launcherBackgroundDim.state
+            if (dim > 0) {
+                Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = dim / 100f)))
+            }
+            Box(
+                modifier = Modifier.fillMaxSize().background(
+                    Brush.radialGradient(
+                        colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.35f))
+                    )
+                )
+            )
+        }
     }
 }
 
@@ -646,12 +661,12 @@ private fun BackgroundImage(
         Modifier
     }
 
-    //Kz Launcher: full picture, sharp and more saturated, no border
+    //Kz Launcher: full picture, sharp and more saturated, no border; fades when changed unless animated
     LocalImage(
         model = rememberLocalImageModel(imageFile),
         modifier = modifier.then(tickModifier),
         contentScale = ContentScale.Crop,
-        crossfade = false,
+        crossfade = !isAnimated,
         // 背景会被捕获并模糊，硬件位图无法参与软件层处理
         allowHardware = false,
         colorFilter = RplVividFilter,

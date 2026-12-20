@@ -91,6 +91,7 @@ fun RplBackgroundDialog(
     val scope = rememberCoroutineScope()
     val selectedId = LauncherSettings.rplBackgroundPreset.state
     val opacity = LauncherSettings.launcherBackgroundOpacity.state
+    val dim = LauncherSettings.launcherBackgroundDim.state
     val hasBackground = backgroundViewModel.isValid
 
     val importErrorText = stringResource(R.string.error_import_image)
@@ -202,6 +203,29 @@ fun RplBackgroundDialog(
                     )
                 }
 
+                //Kz Launcher: darkening, for readability over a bright wallpaper
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = stringResource(R.string.rpl_bg_dim),
+                            style = MaterialTheme.typography.labelLarge
+                        )
+                        Text(
+                            text = "$dim%",
+                            style = MaterialTheme.typography.labelLarge
+                        )
+                    }
+                    Slider(
+                        value = dim.toFloat(),
+                        onValueChange = { LauncherSettings.launcherBackgroundDim.save(it.roundToInt()) },
+                        valueRange = 0f..70f,
+                        enabled = hasBackground
+                    )
+                }
+
                 //Music
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
@@ -292,6 +316,19 @@ fun RplBackgroundDialog(
                         }
                     ) {
                         Text(text = stringResource(R.string.rpl_bg_remove))
+                    }
+                    //Kz Launcher: back to the first-run wallpaper and the default look
+                    OutlinedButton(
+                        onClick = {
+                            LauncherSettings.backgroundBlur.save(0)
+                            LauncherSettings.launcherBackgroundOpacity.save(80)
+                            LauncherSettings.launcherBackgroundDim.save(0)
+                            scope.launch {
+                                runCatching { RplBackgrounds.applyPreset(backgroundViewModel, RplBackgrounds.Preset.BLACK) }
+                            }
+                        }
+                    ) {
+                        Text(text = stringResource(R.string.rpl_bg_restore))
                     }
                     Spacer(modifier = Modifier.weight(1f))
                     TextButton(onClick = onDismiss) {

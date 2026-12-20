@@ -79,4 +79,6 @@
     <string name="rpl_music_failed">That file is not audio Android can play.</string>
     <string name="rpl_perf_pack">Profile mods</string>
     <string name="rpl_profile_title">Performance profile</string>
+    <string name="rpl_bg_dim">Darkening</string>
+    <string name="rpl_bg_restore">Restore default</string>
 </resources>

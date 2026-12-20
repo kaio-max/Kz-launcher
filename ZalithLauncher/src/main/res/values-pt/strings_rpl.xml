@@ -79,4 +79,6 @@
     <string name="rpl_music_failed">Esse arquivo não é um áudio que o Android consiga tocar.</string>
     <string name="rpl_perf_pack">Mods do perfil</string>
     <string name="rpl_profile_title">Perfil de desempenho</string>
+    <string name="rpl_bg_dim">Escurecimento</string>
+    <string name="rpl_bg_restore">Restaurar padrão</string>
 </resources>

@@ -131,6 +131,11 @@ object LauncherSettings : SettingsRegistry() {
     val launcherBackgroundOpacity = intSetting("launcherBackgroundOpacity", 80, 20..100)
 
     /**
+     * Kz Launcher: darkening of the wallpaper, 0..70%
+     */
+    val launcherBackgroundDim = intSetting("launcherBackgroundDim", 0, 0..70)
+
+    /**
      * 启动器视频背景音量
      */
     val videoBackgroundVolume = intSetting("videoBackgroundVolume", 0, 0..100)

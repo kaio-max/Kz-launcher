@@ -135,25 +135,25 @@ private val KzTopics: Map<String, List<KzTopic>> = mapOf(
 private class KzSay(val hello: Int, val thanks: Int, val fallback: Int)
 
 private val KzSays: Map<String, KzSay> = mapOf(
-    "mayu" to KzSay(R.string.rpl_say_mayu_hello, R.string.rpl_say_mayu_thanks, R.string.rpl_say_mayu_fallback)
-    "raiko" to KzSay(R.string.rpl_say_raiko_hello, R.string.rpl_say_raiko_thanks, R.string.rpl_say_raiko_fallback)
-    "mizuha" to KzSay(R.string.rpl_say_mizuha_hello, R.string.rpl_say_mizuha_thanks, R.string.rpl_say_mizuha_fallback)
-    "shiori" to KzSay(R.string.rpl_say_shiori_hello, R.string.rpl_say_shiori_thanks, R.string.rpl_say_shiori_fallback)
-    "senji" to KzSay(R.string.rpl_say_senji_hello, R.string.rpl_say_senji_thanks, R.string.rpl_say_senji_fallback)
-    "takeru" to KzSay(R.string.rpl_say_takeru_hello, R.string.rpl_say_takeru_thanks, R.string.rpl_say_takeru_fallback)
-    "hikari" to KzSay(R.string.rpl_say_hikari_hello, R.string.rpl_say_hikari_thanks, R.string.rpl_say_hikari_fallback)
-    "reina" to KzSay(R.string.rpl_say_reina_hello, R.string.rpl_say_reina_thanks, R.string.rpl_say_reina_fallback)
-    "azuki" to KzSay(R.string.rpl_say_azuki_hello, R.string.rpl_say_azuki_thanks, R.string.rpl_say_azuki_fallback)
-    "hayato" to KzSay(R.string.rpl_say_hayato_hello, R.string.rpl_say_hayato_thanks, R.string.rpl_say_hayato_fallback)
-    "ayame" to KzSay(R.string.rpl_say_ayame_hello, R.string.rpl_say_ayame_thanks, R.string.rpl_say_ayame_fallback)
-    "kiyoshi" to KzSay(R.string.rpl_say_kiyoshi_hello, R.string.rpl_say_kiyoshi_thanks, R.string.rpl_say_kiyoshi_fallback)
-    "mizuki" to KzSay(R.string.rpl_say_mizuki_hello, R.string.rpl_say_mizuki_thanks, R.string.rpl_say_mizuki_fallback)
-    "ryota" to KzSay(R.string.rpl_say_ryota_hello, R.string.rpl_say_ryota_thanks, R.string.rpl_say_ryota_fallback)
-    "koharu" to KzSay(R.string.rpl_say_koharu_hello, R.string.rpl_say_koharu_thanks, R.string.rpl_say_koharu_fallback)
-    "kohaku" to KzSay(R.string.rpl_say_kohaku_hello, R.string.rpl_say_kohaku_thanks, R.string.rpl_say_kohaku_fallback)
-    "natsumi" to KzSay(R.string.rpl_say_natsumi_hello, R.string.rpl_say_natsumi_thanks, R.string.rpl_say_natsumi_fallback)
-    "itsuki" to KzSay(R.string.rpl_say_itsuki_hello, R.string.rpl_say_itsuki_thanks, R.string.rpl_say_itsuki_fallback)
-    "kaori" to KzSay(R.string.rpl_say_kaori_hello, R.string.rpl_say_kaori_thanks, R.string.rpl_say_kaori_fallback)
+    "mayu" to KzSay(R.string.rpl_say_mayu_hello, R.string.rpl_say_mayu_thanks, R.string.rpl_say_mayu_fallback),
+    "raiko" to KzSay(R.string.rpl_say_raiko_hello, R.string.rpl_say_raiko_thanks, R.string.rpl_say_raiko_fallback),
+    "mizuha" to KzSay(R.string.rpl_say_mizuha_hello, R.string.rpl_say_mizuha_thanks, R.string.rpl_say_mizuha_fallback),
+    "shiori" to KzSay(R.string.rpl_say_shiori_hello, R.string.rpl_say_shiori_thanks, R.string.rpl_say_shiori_fallback),
+    "senji" to KzSay(R.string.rpl_say_senji_hello, R.string.rpl_say_senji_thanks, R.string.rpl_say_senji_fallback),
+    "takeru" to KzSay(R.string.rpl_say_takeru_hello, R.string.rpl_say_takeru_thanks, R.string.rpl_say_takeru_fallback),
+    "hikari" to KzSay(R.string.rpl_say_hikari_hello, R.string.rpl_say_hikari_thanks, R.string.rpl_say_hikari_fallback),
+    "reina" to KzSay(R.string.rpl_say_reina_hello, R.string.rpl_say_reina_thanks, R.string.rpl_say_reina_fallback),
+    "azuki" to KzSay(R.string.rpl_say_azuki_hello, R.string.rpl_say_azuki_thanks, R.string.rpl_say_azuki_fallback),
+    "hayato" to KzSay(R.string.rpl_say_hayato_hello, R.string.rpl_say_hayato_thanks, R.string.rpl_say_hayato_fallback),
+    "ayame" to KzSay(R.string.rpl_say_ayame_hello, R.string.rpl_say_ayame_thanks, R.string.rpl_say_ayame_fallback),
+    "kiyoshi" to KzSay(R.string.rpl_say_kiyoshi_hello, R.string.rpl_say_kiyoshi_thanks, R.string.rpl_say_kiyoshi_fallback),
+    "mizuki" to KzSay(R.string.rpl_say_mizuki_hello, R.string.rpl_say_mizuki_thanks, R.string.rpl_say_mizuki_fallback),
+    "ryota" to KzSay(R.string.rpl_say_ryota_hello, R.string.rpl_say_ryota_thanks, R.string.rpl_say_ryota_fallback),
+    "koharu" to KzSay(R.string.rpl_say_koharu_hello, R.string.rpl_say_koharu_thanks, R.string.rpl_say_koharu_fallback),
+    "kohaku" to KzSay(R.string.rpl_say_kohaku_hello, R.string.rpl_say_kohaku_thanks, R.string.rpl_say_kohaku_fallback),
+    "natsumi" to KzSay(R.string.rpl_say_natsumi_hello, R.string.rpl_say_natsumi_thanks, R.string.rpl_say_natsumi_fallback),
+    "itsuki" to KzSay(R.string.rpl_say_itsuki_hello, R.string.rpl_say_itsuki_thanks, R.string.rpl_say_itsuki_fallback),
+    "kaori" to KzSay(R.string.rpl_say_kaori_hello, R.string.rpl_say_kaori_thanks, R.string.rpl_say_kaori_fallback),
     "hoshi" to KzSay(R.string.rpl_say_hoshi_hello, R.string.rpl_say_hoshi_thanks, R.string.rpl_say_hoshi_fallback)
 )
 

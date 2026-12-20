@@ -104,7 +104,6 @@
     <string name="rpl_char_hoshi">calma e confiável</string>
     <string name="rpl_chat_greeting">Oi! Eu sou %1$s, responsável por %2$s. Em que posso te ajudar?</string>
     <string name="rpl_chat_greeting_raiko">Oi! Eu sou %1$s. Você precisa de ajuda com otimização?</string>
-    <string name="rpl_chat_generic">Posso te ajudar com %1$s. As respostas detalhadas desta área ainda estão sendo preparadas.</string>
     <string name="rpl_chat_raiko_res">Para baixar a resolução: 1) Abra Configurações. 2) Toque em Renderizador. 3) Ajuste a Resolução: 75% fica mais leve, 100% fica mais nítido. 4) Volte e inicie o jogo. Resolução menor dá menos trabalho para a GPU, mas a imagem fica mais suave.</string>
     <string name="rpl_chat_raiko_fps">Para ver o FPS: 1) Abra o jogo. 2) Toque no botão flutuante e abra o menu flutuante. 3) Ative o contador de FPS. Ele aparece no canto da tela. Não tenho um número fixo para prometer: o resultado depende do aparelho e do shader.</string>
     <string name="rpl_chat_raiko_profile">Os perfis de desempenho ficam em Configurações &gt; Renderizador &gt; Perfil. Desempenho usa o MobileGlues e resolução de 75%. Qualidade usa o Zink e 100%. Manual não muda nada. Depois, toque em Mods do perfil na tela inicial para instalar os mods.</string>
@@ -114,4 +113,26 @@
     <string name="rpl_chat_input_hint">Escreva uma mensagem</string>
     <string name="rpl_chat_send">Enviar</string>
     <string name="rpl_chat_you">Você</string>
+    <string name="rpl_kb_mayu_1">Recomendação automática ainda não existe nesta versão. Por enquanto, escolha o perfil você mesmo; o Raiko explica cada um.</string>
+    <string name="rpl_kb_mizuha_1">Os mods da versão ficam na área de mods. O botão Mods do perfil instala o pacote de desempenho para Fabric 1.20.2 ou 1.21.1.</string>
+    <string name="rpl_kb_mizuha_2">Ainda não há checagem automática de conflito. Não instale OptiFine junto com Sodium, Embeddium ou Iris: eles brigam. Remova um antes de instalar o outro.</string>
+    <string name="rpl_kb_shiori_1">Shaders precisam do Iris, que vem no pacote de qualidade. Comece com um shader leve: os pesados derrubam muito o FPS na Mali-G52.</string>
+    <string name="rpl_kb_shiori_2">Se o shader não aparece ou não funciona, confira se o Iris está instalado e se a versão é Fabric 1.20.2 ou 1.21.1.</string>
+    <string name="rpl_kb_senji_1">Use o botão de log no menu do jogo para ver a saída. Diagnóstico automático ainda não existe.</string>
+    <string name="rpl_kb_takeru_1">A central de comandos ainda não existe. A saída do jogo fica no botão de log do menu do jogo.</string>
+    <string name="rpl_kb_hikari_1">Use o editor de controles para mover e redimensionar os botões de toque. A opacidade dos controles muda o quanto eles aparecem.</string>
+    <string name="rpl_kb_reina_1">Baixe mods, shaders, modpacks e pacotes de recursos pela área de download. Confira a versão do jogo antes de instalar.</string>
+    <string name="rpl_kb_azuki_1">Uma IA geral que responde qualquer coisa ainda não existe no app. Eu só respondo sobre a minha área; cada assistente cobre o seu tema.</string>
+    <string name="rpl_kb_hayato_1">Ainda não existe modo seguro. Para voltar ao visual padrão do papel de parede, use Restaurar padrão no diálogo de fundo.</string>
+    <string name="rpl_kb_ayame_1">Use Forçar fechar no menu do jogo para encerrar uma partida travada. Recuperação automática ainda não existe.</string>
+    <string name="rpl_kb_kiyoshi_1">Ative o isolamento de versão para cada versão ter seus próprios mods e mundos. Assim, um mod de uma versão não afeta outra.</string>
+    <string name="rpl_kb_mizuki_1">Sincronização na nuvem ainda não existe. Os perfis ficam salvos neste aparelho.</string>
+    <string name="rpl_kb_ryota_1">Benchmark embutido ainda não existe. Para medir, ative o contador de FPS e compare com e sem um perfil.</string>
+    <string name="rpl_kb_koharu_1">O pacote de desempenho só funciona em Fabric 1.20.2 ou 1.21.1. Outras versões e loaders não são suportados por ele.</string>
+    <string name="rpl_kb_kohaku_1">Pacotes de recursos ficam na área de recursos. Ainda não existe análise automática.</string>
+    <string name="rpl_kb_natsumi_1">O gráfico de histórico de desempenho não existe nesta versão. O contador de FPS mostra só o valor atual.</string>
+    <string name="rpl_kb_itsuki_1">Previsão de crash ainda não existe. Quando um crash acontece, o botão de log mostra o que deu errado.</string>
+    <string name="rpl_kb_kaori_1">Instalação inteligente ainda não existe. Para instalar, use a área de download e escolha a versão e o loader.</string>
+    <string name="rpl_kb_hoshi_1">Backup automático ainda não existe. Copie a pasta do mundo manualmente antes de mudanças grandes.</string>
+    <string name="rpl_chat_fallback">Posso te ajudar com %1$s. Pergunte sobre esse tema.</string>
 </resources>

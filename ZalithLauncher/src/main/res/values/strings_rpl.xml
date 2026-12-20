@@ -104,7 +104,6 @@
     <string name="rpl_char_hoshi">calm and reliable</string>
     <string name="rpl_chat_greeting">Hi! I\'m %1$s, in charge of %2$s. How can I help?</string>
     <string name="rpl_chat_greeting_raiko">Hi! I\'m %1$s. Do you need help with optimization?</string>
-    <string name="rpl_chat_generic">I can help with %1$s. Detailed answers for this area are still being prepared.</string>
     <string name="rpl_chat_raiko_res">To lower the resolution: 1) Open Settings. 2) Tap Renderer. 3) Adjust Resolution: 75% is lighter, 100% is sharper. 4) Go back and start the game. A lower resolution means less work for the GPU, but a softer image.</string>
     <string name="rpl_chat_raiko_fps">To see the FPS: 1) Open the game. 2) Tap the floating button and open the floating menu. 3) Turn on the FPS counter. It shows in the corner of the screen. I can\'t promise a fixed number: the result depends on the device and the shader.</string>
     <string name="rpl_chat_raiko_profile">Performance profiles are in Settings &gt; Renderer &gt; Profile. Performance uses MobileGlues and 75% resolution. Quality uses Zink and 100%. Manual changes nothing. Then tap Profile mods on the home screen to install the mods.</string>
@@ -114,4 +113,26 @@
     <string name="rpl_chat_input_hint">Write a message</string>
     <string name="rpl_chat_send">Send</string>
     <string name="rpl_chat_you">You</string>
+    <string name="rpl_kb_mayu_1">Automatic recommendations aren\'t in this version yet. For now, choose the profile yourself; Raiko explains each one.</string>
+    <string name="rpl_kb_mizuha_1">Mods of the version are in the mods area. The \'Profile mods\' button installs the performance pack for Fabric 1.20.2 or 1.21.1.</string>
+    <string name="rpl_kb_mizuha_2">There\'s no automatic conflict check yet. Don\'t install OptiFine with Sodium, Embeddium or Iris: they clash. Remove one before installing the other.</string>
+    <string name="rpl_kb_shiori_1">Shaders need Iris, which comes in the quality pack. Start with a light shader: heavy ones lower the FPS a lot on the Mali-G52.</string>
+    <string name="rpl_kb_shiori_2">If a shader doesn\'t show or doesn\'t work, check that Iris is installed and that the version is Fabric 1.20.2 or 1.21.1.</string>
+    <string name="rpl_kb_senji_1">Use the log button in the game menu to see the output. Automatic diagnosis doesn\'t exist yet.</string>
+    <string name="rpl_kb_takeru_1">There\'s no command center yet. Game output is in the log button of the game menu.</string>
+    <string name="rpl_kb_hikari_1">Use the control editor to move and resize the touch buttons. Control opacity changes how visible they are.</string>
+    <string name="rpl_kb_reina_1">Download mods, shaders, modpacks and resource packs from the download area. Check the game version before installing.</string>
+    <string name="rpl_kb_azuki_1">A general AI that answers anything isn\'t in the app yet. I only answer about my own area; each assistant covers its own topic.</string>
+    <string name="rpl_kb_hayato_1">There\'s no safe mode yet. To go back to the default wallpaper look, use Restore default in the background dialog.</string>
+    <string name="rpl_kb_ayame_1">Use Force close in the game menu to end a frozen game. Automatic recovery doesn\'t exist yet.</string>
+    <string name="rpl_kb_kiyoshi_1">Turn on version isolation so each version keeps its own mods and worlds. A mod in one version then doesn\'t affect another.</string>
+    <string name="rpl_kb_mizuki_1">Cloud sync isn\'t available yet. Profiles stay saved on this device.</string>
+    <string name="rpl_kb_ryota_1">A built-in benchmark isn\'t here yet. To measure, turn on the FPS counter and compare with and without a profile.</string>
+    <string name="rpl_kb_koharu_1">The performance pack only works on Fabric 1.20.2 or 1.21.1. Other versions and loaders aren\'t supported by it.</string>
+    <string name="rpl_kb_kohaku_1">Resource packs are in the resources area. There\'s no automatic analysis yet.</string>
+    <string name="rpl_kb_natsumi_1">The performance history chart isn\'t in this version. The FPS counter shows only the current value.</string>
+    <string name="rpl_kb_itsuki_1">Crash prediction doesn\'t exist yet. When a crash happens, the log button shows what went wrong.</string>
+    <string name="rpl_kb_kaori_1">Smart install isn\'t available yet. To install, use the download area and pick the version and loader.</string>
+    <string name="rpl_kb_hoshi_1">There\'s no automatic backup yet. Copy your world folder by hand before big changes.</string>
+    <string name="rpl_chat_fallback">I can help with %1$s. Try asking about that topic.</string>
 </resources>

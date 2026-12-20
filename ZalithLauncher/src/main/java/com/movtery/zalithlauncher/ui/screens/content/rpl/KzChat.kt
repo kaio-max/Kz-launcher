@@ -90,25 +90,52 @@ fun kzAccent(characterId: String): Color = when (characterId) {
     else -> Color.White
 }
 
-/**
- * Offline answers by keywords. There is no AI model in the app yet: the answers are the launcher's own steps.
- * Only Raiko (Performance Engine) has detailed answers for now.
- */
+/** One question and its answer. A question matches when one of its keywords starts a word. */
+private class KzTopic(val keywords: List<String>, val answer: Int)
+
+/** Offline Q&A per assistant: each one answers only about its own topic. Raiko's answers are below. */
+private val KzTopics: Map<String, List<KzTopic>> = mapOf(
+    "mayu" to listOf(KzTopic(listOf("automát", "recomend", "sugest"), R.string.rpl_kb_mayu_1)),
+    "mizuha" to listOf(KzTopic(listOf("mod", "instal"), R.string.rpl_kb_mizuha_1), KzTopic(listOf("conflit", "optifine", "sodium", "embeddium"), R.string.rpl_kb_mizuha_2)),
+    "shiori" to listOf(KzTopic(listOf("shader", "sombra", "iris"), R.string.rpl_kb_shiori_1), KzTopic(listOf("não aparece", "nao aparece", "não funciona", "nao funciona"), R.string.rpl_kb_shiori_2)),
+    "senji" to listOf(KzTopic(listOf("log", "erro", "error"), R.string.rpl_kb_senji_1)),
+    "takeru" to listOf(KzTopic(listOf("comando", "console", "terminal"), R.string.rpl_kb_takeru_1)),
+    "hikari" to listOf(KzTopic(listOf("botão", "botao", "toque", "touch", "controle", "editor"), R.string.rpl_kb_hikari_1)),
+    "reina" to listOf(KzTopic(listOf("baixar", "download", "marketplace", "loja"), R.string.rpl_kb_reina_1)),
+    "azuki" to listOf(KzTopic(listOf("ia", "inteligência artificial", "assistente", "chatgpt"), R.string.rpl_kb_azuki_1)),
+    "hayato" to listOf(KzTopic(listOf("seguro", "segur", "restaur", "padrão", "padrao", "reset"), R.string.rpl_kb_hayato_1)),
+    "ayame" to listOf(KzTopic(listOf("trav", "fech", "recuper", "congel", "crash"), R.string.rpl_kb_ayame_1)),
+    "kiyoshi" to listOf(KzTopic(listOf("versão", "versao", "isolament", "pasta", "separ"), R.string.rpl_kb_kiyoshi_1)),
+    "mizuki" to listOf(KzTopic(listOf("nuvem", "cloud", "sincron", "online"), R.string.rpl_kb_mizuki_1)),
+    "ryota" to listOf(KzTopic(listOf("benchmark", "teste", "medir", "pontu"), R.string.rpl_kb_ryota_1)),
+    "koharu" to listOf(KzTopic(listOf("compat", "suporta", "funciona com", "loader"), R.string.rpl_kb_koharu_1)),
+    "kohaku" to listOf(KzTopic(listOf("recurso", "resource", "textura"), R.string.rpl_kb_kohaku_1)),
+    "natsumi" to listOf(KzTopic(listOf("gráfico", "grafico", "histórico", "historico", "linha do tempo"), R.string.rpl_kb_natsumi_1)),
+    "itsuki" to listOf(KzTopic(listOf("prever", "previs", "crash"), R.string.rpl_kb_itsuki_1)),
+    "kaori" to listOf(KzTopic(listOf("instal", "install"), R.string.rpl_kb_kaori_1)),
+    "hoshi" to listOf(KzTopic(listOf("backup", "copiar", "cópia", "copia", "salvar", "mundo"), R.string.rpl_kb_hoshi_1))
+)
+
 private object KzAssistantBrain {
+    private fun matches(input: String, keyword: String) =
+        Regex("(?<!\\p{L})" + Regex.escape(keyword)).containsMatchIn(input)
+
     fun reply(context: Context, character: KzCharacter, input: String): String {
-        if (character.id != "raiko") {
-            return context.getString(R.string.rpl_chat_generic, character.role)
-        }
         val t = input.lowercase()
-        val answer = when {
-            t.contains("resolu") -> R.string.rpl_chat_raiko_res
-            t.contains("fps") -> R.string.rpl_chat_raiko_fps
-            t.contains("perfil") || t.contains("otimi") || t.contains("desempenho") -> R.string.rpl_chat_raiko_profile
-            Regex("\\bram\\b").containsMatchIn(t) || t.contains("memória") || t.contains("memoria") -> R.string.rpl_chat_raiko_ram
-            t.contains("renderer") || t.contains("renderiz") || t.contains("mobileglues") || t.contains("zink") -> R.string.rpl_chat_raiko_renderer
-            else -> R.string.rpl_chat_raiko_fallback
+        if (character.id == "raiko") {
+            val answer = when {
+                t.contains("resolu") -> R.string.rpl_chat_raiko_res
+                t.contains("fps") -> R.string.rpl_chat_raiko_fps
+                t.contains("perfil") || t.contains("otimi") || t.contains("desempenho") -> R.string.rpl_chat_raiko_profile
+                Regex("\\bram\\b").containsMatchIn(t) || t.contains("memória") || t.contains("memoria") -> R.string.rpl_chat_raiko_ram
+                t.contains("renderer") || t.contains("renderiz") || t.contains("mobileglues") || t.contains("zink") -> R.string.rpl_chat_raiko_renderer
+                else -> R.string.rpl_chat_raiko_fallback
+            }
+            return context.getString(answer)
         }
-        return context.getString(answer)
+        val topic = KzTopics[character.id]?.firstOrNull { topic -> topic.keywords.any { matches(t, it) } }
+        return if (topic != null) context.getString(topic.answer)
+        else context.getString(R.string.rpl_chat_fallback, character.role)
     }
 }
 

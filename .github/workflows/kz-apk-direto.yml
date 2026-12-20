@@ -17,7 +17,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: release apk (arm64)
-          run-id: 50688136834
+          run-id: 50690042023
           github-token: ${{ github.token }}
           path: apk
 
@@ -46,7 +46,7 @@ jobs:
             for A in $(gh api "repos/$GITHUB_REPOSITORY/releases/$REL/assets" -q '.[] | select(.name=="KzLauncher-arm64.apk") | .id'); do
               gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$A"
             done
-            gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$REL" -f body="Versão 85 (versionCode 200085). Etapa 1 do KZ Graphics Engine: relatório de compatibilidade só de leitura. Baixe o .apk abaixo e instale por cima da versão anterior (mesmo pacote e mesma assinatura). Código: ramificação rpl-ui." >/dev/null
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$REL" -f body="Versão 86 (versionCode 200086). Personagens respondem perguntas do dia a dia com a IA (com a chave)." >/dev/null
             gh api "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$REL/assets?name=KzLauncher-arm64.apk" \
               -H "Content-Type: application/vnd.android.package-archive" --input KzLauncher-arm64.apk >/dev/null
             echo "::notice title=release::atualizada (id $REL)"

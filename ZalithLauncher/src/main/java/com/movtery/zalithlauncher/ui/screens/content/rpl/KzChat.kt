@@ -158,7 +158,14 @@ private val KzSays: Map<String, KzSay> = mapOf(
 )
 
 private object KzAssistantBrain {
-    private val helloWords = listOf("oi", "olá", "ola", "bom dia", "boa tarde", "boa noite", "e aí", "eai", "tudo bem", "tudo bom", "tudo certo", "como vc está", "como você está", "como voce esta", "como vc esta", "tudo joia")
+    /** Greeting words and the text each one gets back (the first matching word wins; time-of-day greetings come first) */
+    private val greetings = listOf(
+        "bom dia" to "Bom dia!", "boa tarde" to "Boa tarde!", "boa noite" to "Boa noite!",
+        "e aí" to "E aí!", "e ai" to "E aí!", "eai" to "E aí!", "eae" to "Eae!", "opa" to "Opa!", "salve" to "Salve!",
+        "olá" to "Olá!", "ola" to "Olá!", "oi" to "Oi!"
+    )
+    /** How-are-you questions: answered with the greeting template without a greeting word */
+    private val howAreYou = listOf("tudo bem", "tudo bom", "tudo certo", "tudo joia", "como vc está", "como você está", "como voce esta", "como vc esta")
     private val thanksWords = listOf("obrigad", "valeu", "brigad", "tchau", "até mais", "ate mais")
 
     private fun matches(input: String, keyword: String) =
@@ -180,7 +187,9 @@ private object KzAssistantBrain {
         val say = KzSays[character.id]
         val parts = mutableListOf<String>()
         if (say != null) {
-            if (helloWords.any { matches(t, it) }) parts += context.getString(say.hello)
+            val greeting = greetings.firstOrNull { matches(t, it.first) }
+            if (greeting != null) parts += context.getString(say.hello, greeting.second)
+            else if (howAreYou.any { matches(t, it) }) parts += context.getString(say.hello, "").trim()
             else if (thanksWords.any { matches(t, it) }) parts += context.getString(say.thanks)
         }
         val topic = if (character.id == "raiko") raikoTopic(t)

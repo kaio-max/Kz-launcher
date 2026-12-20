@@ -117,6 +117,7 @@ import com.movtery.zalithlauncher.ui.screens.content.rpl.RplBackground
 import com.movtery.zalithlauncher.ui.screens.content.rpl.RplBackgroundDialog
 import com.movtery.zalithlauncher.ui.screens.content.rpl.RplHomeScreen
 import com.movtery.zalithlauncher.ui.screens.content.rpl.KzCharacterHubScreen
+import com.movtery.zalithlauncher.ui.screens.content.rpl.KzChatScreen
 import com.movtery.zalithlauncher.ui.screens.navigateTo
 import com.movtery.zalithlauncher.ui.screens.onBack
 import com.movtery.zalithlauncher.ui.screens.rememberTransitionSpec
@@ -649,7 +650,12 @@ private fun NavigationUI(
                     )
                 }
                 entry<NormalNavKey.CharacterHub> {
-                    KzCharacterHubScreen()
+                    KzCharacterHubScreen(
+                        onOpenCharacter = { id -> screenBackStackModel.mainScreen.navigateTo(NormalNavKey.CharacterChat(id)) }
+                    )
+                }
+                entry<NormalNavKey.CharacterChat> { key ->
+                    KzChatScreen(characterId = key.characterId)
                 }
                 entry<NormalNavKey.License> { key ->
                     LicenseScreen(

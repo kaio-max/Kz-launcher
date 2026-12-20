@@ -102,4 +102,16 @@
     <string name="rpl_char_itsuki">reservado e investigativo</string>
     <string name="rpl_char_kaori">prática e eficiente</string>
     <string name="rpl_char_hoshi">calma e confiável</string>
+    <string name="rpl_chat_greeting">Oi! Eu sou %1$s, responsável por %2$s. Em que posso te ajudar?</string>
+    <string name="rpl_chat_greeting_raiko">Oi! Eu sou %1$s. Você precisa de ajuda com otimização?</string>
+    <string name="rpl_chat_generic">Posso te ajudar com %1$s. As respostas detalhadas desta área ainda estão sendo preparadas.</string>
+    <string name="rpl_chat_raiko_res">Para baixar a resolução: 1) Abra Configurações. 2) Toque em Renderizador. 3) Ajuste a Resolução: 75% fica mais leve, 100% fica mais nítido. 4) Volte e inicie o jogo. Resolução menor dá menos trabalho para a GPU, mas a imagem fica mais suave.</string>
+    <string name="rpl_chat_raiko_fps">Para ver o FPS: 1) Abra o jogo. 2) Toque no botão flutuante e abra o menu flutuante. 3) Ative o contador de FPS. Ele aparece no canto da tela. Não tenho um número fixo para prometer: o resultado depende do aparelho e do shader.</string>
+    <string name="rpl_chat_raiko_profile">Os perfis de desempenho ficam em Configurações &gt; Renderizador &gt; Perfil. Desempenho usa o MobileGlues e resolução de 75%. Qualidade usa o Zink e 100%. Manual não muda nada. Depois, toque em Mods do perfil na tela inicial para instalar os mods.</string>
+    <string name="rpl_chat_raiko_ram">Para ajustar a memória: vá em Configurações &gt; Java e escolha a RAM. Em celular de 8 GB, dar memória demais ao jogo pode travar o sistema, então comece com um valor moderado e teste.</string>
+    <string name="rpl_chat_raiko_renderer">MobileGlues e Zink são renderers diferentes. O perfil Desempenho escolhe o MobileGlues e o Qualidade escolhe o Zink. Qual roda melhor depende do driver da sua GPU, então teste os dois.</string>
+    <string name="rpl_chat_raiko_fallback">Posso te ajudar com resolução, FPS, perfis, memória e renderers. Me diz o que você quer ajustar.</string>
+    <string name="rpl_chat_input_hint">Escreva uma mensagem</string>
+    <string name="rpl_chat_send">Enviar</string>
+    <string name="rpl_chat_you">Você</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.movtery.zalithlauncher.ui.screens.content.rpl
 
+import androidx.compose.foundation.clickable
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -62,7 +63,7 @@ val KzCharacters: List<KzCharacter> = listOf(
 
 /** Kz Launcher: the assistants hub. The grid is lazy, so only the visible cards load their avatar. */
 @Composable
-fun KzCharacterHubScreen(modifier: Modifier = Modifier) {
+fun KzCharacterHubScreen(onOpenCharacter: (String) -> Unit, modifier: Modifier = Modifier) {
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 150.dp),
         modifier = modifier.fillMaxSize(),
@@ -71,19 +72,20 @@ fun KzCharacterHubScreen(modifier: Modifier = Modifier) {
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         items(KzCharacters, key = { it.id }) { character ->
-            KzCharacterCard(character)
+            KzCharacterCard(character, onClick = { onOpenCharacter(character.id) })
         }
     }
 }
 
 @Composable
-private fun KzCharacterCard(character: KzCharacter) {
+private fun KzCharacterCard(character: KzCharacter, onClick: () -> Unit) {
     val shape = RoundedCornerShape(12.dp)
     Column(
         modifier = Modifier
             .clip(shape)
             .background(Color.Black.copy(alpha = 0.7f))
             .border(1.dp, Color.Gray.copy(alpha = 0.6f), shape)
+            .clickable(onClick = onClick)
             .padding(8.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {

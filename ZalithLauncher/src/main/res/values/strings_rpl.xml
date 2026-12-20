@@ -102,4 +102,16 @@
     <string name="rpl_char_itsuki">reserved and investigative</string>
     <string name="rpl_char_kaori">practical and efficient</string>
     <string name="rpl_char_hoshi">calm and reliable</string>
+    <string name="rpl_chat_greeting">Hi! I\'m %1$s, in charge of %2$s. How can I help?</string>
+    <string name="rpl_chat_greeting_raiko">Hi! I\'m %1$s. Do you need help with optimization?</string>
+    <string name="rpl_chat_generic">I can help with %1$s. Detailed answers for this area are still being prepared.</string>
+    <string name="rpl_chat_raiko_res">To lower the resolution: 1) Open Settings. 2) Tap Renderer. 3) Adjust Resolution: 75% is lighter, 100% is sharper. 4) Go back and start the game. A lower resolution means less work for the GPU, but a softer image.</string>
+    <string name="rpl_chat_raiko_fps">To see the FPS: 1) Open the game. 2) Tap the floating button and open the floating menu. 3) Turn on the FPS counter. It shows in the corner of the screen. I can\'t promise a fixed number: the result depends on the device and the shader.</string>
+    <string name="rpl_chat_raiko_profile">Performance profiles are in Settings &gt; Renderer &gt; Profile. Performance uses MobileGlues and 75% resolution. Quality uses Zink and 100%. Manual changes nothing. Then tap Profile mods on the home screen to install the mods.</string>
+    <string name="rpl_chat_raiko_ram">To change the memory: go to Settings &gt; Java and pick the RAM. On an 8 GB phone, giving the game too much memory can freeze the system, so start with a moderate value and test.</string>
+    <string name="rpl_chat_raiko_renderer">MobileGlues and Zink are different renderers. The Performance profile picks MobileGlues, Quality picks Zink. Which one runs better depends on your GPU driver, so test both.</string>
+    <string name="rpl_chat_raiko_fallback">I can help with resolution, FPS, profiles, memory and renderers. Tell me what you want to adjust.</string>
+    <string name="rpl_chat_input_hint">Write a message</string>
+    <string name="rpl_chat_send">Send</string>
+    <string name="rpl_chat_you">You</string>
 </resources>

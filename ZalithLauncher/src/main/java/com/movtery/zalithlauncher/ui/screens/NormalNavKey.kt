@@ -37,6 +37,10 @@ sealed interface NormalNavKey : TitledNavKey {
 
     /** 启动器主页屏幕 */
     @Serializable data object LauncherMain : NormalNavKey
+    /** Kz Launcher: conversa com um assistente */
+    @Serializable data class CharacterChat(val characterId: String) : NormalNavKey {
+        @Contextual override val title: AndroidStringText = androidText(R.string.rpl_characters)
+    }
     /** Kz Launcher: equipe de assistentes */
     @Serializable data object CharacterHub : NormalNavKey {
         @Contextual override val title: AndroidStringText = androidText(R.string.rpl_characters)

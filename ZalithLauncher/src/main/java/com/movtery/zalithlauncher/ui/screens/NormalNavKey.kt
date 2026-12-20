@@ -45,6 +45,10 @@ sealed interface NormalNavKey : TitledNavKey {
     @Serializable data object CharacterHub : NormalNavKey {
         @Contextual override val title: AndroidStringText = androidText(R.string.rpl_characters)
     }
+    /** KZ Graphics Engine: relatório de compatibilidade (só leitura) */
+    @Serializable data object GraphicsEngine : NormalNavKey {
+        @Contextual override val title: AndroidStringText = androidText(R.string.rpl_gfx_title)
+    }
     /** 账号管理屏幕 */
     @Serializable data class AccountManager(
         val loginMenu: FirstLoginMenu = FirstLoginMenu.NONE

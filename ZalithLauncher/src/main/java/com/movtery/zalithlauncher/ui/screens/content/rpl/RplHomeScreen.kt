@@ -174,6 +174,7 @@ fun RplHomeScreen(
         }
         val openInstall: () -> Unit = { backStackViewModel.navigateToDownload() }
         val openCharacters: () -> Unit = { backStackViewModel.mainScreen.navigateTo(NormalNavKey.CharacterHub) }
+        val openGraphics: () -> Unit = { backStackViewModel.mainScreen.navigateTo(NormalNavKey.GraphicsEngine) }
         val openMods: () -> Unit = {
             backStackViewModel.navigateToDownload(backStackViewModel.downloadModScreen)
         }
@@ -272,6 +273,7 @@ fun RplHomeScreen(
                     onSettings = openSettings,
                     onWeb = { onOpenLink(BuildKeys.URL_HOME) },
                     onCharacters = openCharacters,
+                    onGraphics = openGraphics,
                     onWallpaper = onOpenWallpaper
                 )
 
@@ -296,6 +298,7 @@ private fun Sidebar(
     onSettings: () -> Unit,
     onWeb: () -> Unit,
     onCharacters: () -> Unit,
+    onGraphics: () -> Unit,
     onWallpaper: () -> Unit
 ) {
     Column(
@@ -314,6 +317,7 @@ private fun Sidebar(
         SidebarItem(R.drawable.ic_person_filled, R.string.rpl_accounts, onAccounts)
         SidebarItem(R.drawable.ic_settings_filled, R.string.rpl_settings, onSettings)
         SidebarItem(R.drawable.ic_group_filled, R.string.rpl_characters, onCharacters)
+        SidebarItem(R.drawable.ic_dashboard_filled, R.string.rpl_gfx_title, onGraphics)
         SidebarItem(R.drawable.ic_photo_library_outlined, R.string.rpl_wallpaper_square, onWallpaper)
         SidebarItem(R.drawable.ic_public, R.string.rpl_web, onWeb)
     }

@@ -118,6 +118,7 @@ import com.movtery.zalithlauncher.ui.screens.content.rpl.RplBackgroundDialog
 import com.movtery.zalithlauncher.ui.screens.content.rpl.RplHomeScreen
 import com.movtery.zalithlauncher.ui.screens.content.rpl.table.CharacterTableScreen
 import com.movtery.zalithlauncher.ui.screens.content.rpl.KzChatScreen
+import com.movtery.zalithlauncher.ui.screens.content.rpl.KzGraphicsEngineScreen
 import com.movtery.zalithlauncher.ui.screens.navigateTo
 import com.movtery.zalithlauncher.ui.screens.onBack
 import com.movtery.zalithlauncher.ui.screens.rememberTransitionSpec
@@ -653,6 +654,9 @@ private fun NavigationUI(
                     CharacterTableScreen(
                         chatContent = { c -> KzChatScreen(characterId = c.id, modifier = Modifier.fillMaxSize()) }
                     )
+                }
+                entry<NormalNavKey.GraphicsEngine> {
+                    KzGraphicsEngineScreen()
                 }
                 entry<NormalNavKey.CharacterChat> { key ->
                     KzChatScreen(characterId = key.characterId, logPath = key.logPath)

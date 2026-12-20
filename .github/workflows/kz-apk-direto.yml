@@ -21,6 +21,13 @@ jobs:
           github-token: ${{ github.token }}
           path: apk
 
+      - uses: actions/download-artifact@v4
+        with:
+          name: kzgraphics-jar
+          run-id: 50691714554
+          github-token: ${{ github.token }}
+          path: modjar
+
       - name: Check the APK
         run: |
           set -euo pipefail
@@ -49,6 +56,13 @@ jobs:
             gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$REL" -f body="Versão 88 (versionCode 200088). Personagens: contas simples mesmo sem IA; aviso quando a IA não responder." >/dev/null
             gh api "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$REL/assets?name=KzLauncher-arm64.apk" \
               -H "Content-Type: application/vnd.android.package-archive" --input KzLauncher-arm64.apk >/dev/null
+            for A in $(gh api "repos/$GITHUB_REPOSITORY/releases/$REL/assets" -q '.[] | select(.name=="kzgraphics-0.1.0.jar") | .id'); do
+              gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$A"
+            done
+            MODJAR=$(find modjar -name 'kzgraphics-*.jar' ! -name '*sources*' | head -1)
+            test -n "$MODJAR"
+            gh api "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$REL/assets?name=kzgraphics-0.1.0.jar" \
+              -H "Content-Type: application/java-archive" --input "$MODJAR" >/dev/null
             echo "::notice title=release::atualizada (id $REL)"
           else
             gh release create kz-launcher-6 KzLauncher-arm64.apk --repo "$GITHUB_REPOSITORY" --draft \

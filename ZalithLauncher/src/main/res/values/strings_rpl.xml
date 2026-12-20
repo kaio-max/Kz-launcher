@@ -314,4 +314,7 @@
     <string name="rpl_gfx_d_ram">%1$s GB total memory</string>
     <string name="rpl_gfx_d_java">Not checked in this stage</string>
     <string name="rpl_gfx_d_android">The GGTU page does not mention Android. Not tested</string>
+    <string name="rpl_math_result">%1$s %2$s %3$s = %4$s</string>
+    <string name="rpl_math_zero">Can\'t divide by zero.</string>
+    <string name="rpl_ai_unavailable">The AI did not answer right now (free plan daily limit or no connection). Offline answer:</string>
 </resources>

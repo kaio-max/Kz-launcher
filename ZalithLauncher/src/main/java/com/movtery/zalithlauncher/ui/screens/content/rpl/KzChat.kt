@@ -1,5 +1,6 @@
 package com.movtery.zalithlauncher.ui.screens.content.rpl
 
+import java.util.Locale
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.foundation.layout.offset
 import androidx.compose.animation.core.tween
@@ -224,10 +225,34 @@ private object KzAssistantBrain {
         else -> null
     }
 
+    /** Contas simples com dois números (ex.: 59 vezes 4). Hífen e barra só com espaços, para não confundir com datas. */
+    private val mathRx = Regex("""(\d+(?:[.,]\d+)?)\s*(dividido por|vezes|mais|menos|x|\*|×|\+|/|-)\s*(\d+(?:[.,]\d+)?)""")
+
+    private fun mathAnswer(context: Context, t: String): String? {
+        val m = mathRx.find(t) ?: return null
+        val op = m.groupValues[2]
+        if ((op == "-" || op == "/") && !m.value.contains(' ')) return null
+        val a = m.groupValues[1].replace(',', '.').toDoubleOrNull() ?: return null
+        val b = m.groupValues[3].replace(',', '.').toDoubleOrNull() ?: return null
+        val result = when (op) {
+            "vezes", "x", "*", "×" -> a * b
+            "mais", "+" -> a + b
+            "menos", "-" -> a - b
+            else -> {
+                if (b == 0.0) return context.getString(R.string.rpl_math_zero)
+                a / b
+            }
+        }
+        val shown = if (result % 1.0 == 0.0) result.toLong().toString()
+        else String.format(Locale.US, "%.4f", result).trimEnd('0').trimEnd('.')
+        return context.getString(R.string.rpl_math_result, m.groupValues[1], op, m.groupValues[3], shown)
+    }
+
     fun reply(context: Context, character: KzCharacter, input: String): String {
         val t = input.lowercase()
         val say = KzSays[character.id]
         val parts = mutableListOf<String>()
+        mathAnswer(context, t)?.let { parts += it }
         if (say != null) {
             val greeting = greetings.firstOrNull { matches(t, it.first) }
             if (greeting != null) parts += context.getString(say.hello, greeting.second)
@@ -310,6 +335,9 @@ fun KzChatScreen(characterId: String, logPath: String? = null, modifier: Modifie
                 val first = if (key.isNotBlank()) KzAiClient.ask(key, character, messages.toList()) else null
                 val now = System.currentTimeMillis()
                 if (first == null) {
+                    if (key.isNotBlank()) {
+                        messages.add(KzChatMessage(true, context.getString(R.string.rpl_ai_unavailable), now, animate = false, note = true))
+                    }
                     delay(650)
                     messages.add(KzChatMessage(true, KzAssistantBrain.reply(context, character, text), now, animate = true))
                 } else if (first.handoffTo == null) {

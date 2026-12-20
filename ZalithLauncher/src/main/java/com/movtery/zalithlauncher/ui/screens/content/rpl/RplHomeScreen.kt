@@ -290,7 +290,7 @@ private fun Sidebar(
             .padding(start = 16.dp, top = 16.dp, end = 6.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        SidebarItem(R.drawable.ic_play_arrow_filled, R.string.rpl_play, onPlay, selected = true)
+        SidebarItem(R.drawable.ic_play_arrow_filled, R.string.rpl_play, onPlay, selected = true, compact = false)
         SidebarItem(R.drawable.ic_list_alt_check_outlined, R.string.rpl_versions, onVersions)
         SidebarItem(R.drawable.ic_download_2_filled, R.string.rpl_downloads, onDownloads)
         SidebarItem(R.drawable.ic_extension_outlined, R.string.rpl_mods, onMods)
@@ -346,26 +346,29 @@ private fun SidebarItem(
     @DrawableRes icon: Int,
     @StringRes label: Int,
     onClick: () -> Unit,
-    selected: Boolean = false
+    selected: Boolean = false,
+    //Kz Launcher: the items under "Jogar" are smaller
+    compact: Boolean = true
 ) {
     val color = if (selected) Color.White else Color.White.copy(alpha = 0.78f)
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
+            .padding(horizontal = 8.dp, vertical = if (compact) 4.dp else 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(if (compact) 10.dp else 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
-            modifier = Modifier.size(28.dp),
+            modifier = Modifier.size(if (compact) 22.dp else 28.dp),
             painter = painterResource(icon),
             contentDescription = null,
             tint = color
         )
         Text(
             text = stringResource(label),
-            style = MaterialTheme.typography.titleLarge.copy(shadow = ListShadow),
+            style = (if (compact) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge)
+                .copy(shadow = ListShadow),
             color = color,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis

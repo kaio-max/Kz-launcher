@@ -149,4 +149,12 @@
     <string name="rpl_log_sent">Sent the game log for analysis.</string>
     <string name="rpl_log_ask_senji">Analyze with Senji</string>
     <string name="rpl_chat_raiko_mods">Performance mods the profile installs: Sodium (faster rendering), Lithium (faster game logic), FerriteCore (less memory use), ImmediatelyFast (faster immediate rendering), Entity Culling (skips hidden entities) and Iris for shaders. Use Profile mods on the home screen to install them. Fabric 1.20.2 or 1.21.1 only.</string>
+    <string name="rpl_ai_on">Online AI (Gemini)</string>
+    <string name="rpl_ai_off">Offline answers</string>
+    <string name="rpl_ai_key_button">AI key</string>
+    <string name="rpl_ai_key_title">Gemini key</string>
+    <string name="rpl_ai_key_note">Paste a free Google Gemini API key (from Google AI Studio). Your messages are sent to Google. Keep billing off in your Google account so nothing is charged. Leave it empty to use offline answers.</string>
+    <string name="rpl_ai_key_hint">Paste the key</string>
+    <string name="rpl_ai_key_save">Save</string>
+    <string name="rpl_ai_key_cancel">Cancel</string>
 </resources>

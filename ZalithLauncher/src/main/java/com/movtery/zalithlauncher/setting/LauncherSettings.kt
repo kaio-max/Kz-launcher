@@ -59,6 +59,8 @@ object LauncherSettings : SettingsRegistry() {
      * Kz Launcher: id of the background preset in use, empty when the player picked an own image or video
      */
     val rplBackgroundPreset = stringSetting("rplBackgroundPreset", "")
+    /** Chave gratuita da API do Gemini para a conversa com os assistentes; vazia = respostas offline */
+    val rplGeminiKey = stringSetting("rplGeminiKey", "")
 
     /**
      * Kz Launcher: wallpaper slot (0..2) shown only behind the home screen, -1 for none

@@ -1,5 +1,7 @@
 package com.movtery.zalithlauncher.ui.screens.content.rpl
 
+import com.movtery.zalithlauncher.setting.LauncherSettings
+import androidx.compose.material3.AlertDialog
 import android.content.Context
 import android.text.format.DateFormat
 import androidx.compose.animation.AnimatedVisibility
@@ -164,6 +166,8 @@ fun KzChatScreen(characterId: String, logPath: String? = null, modifier: Modifie
     val listState = rememberLazyListState()
     var draft by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
+    var keySaved by remember { mutableStateOf(LauncherSettings.rplGeminiKey.getValue()) }
+    var showKeyDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(characterId) {
         if (messages.isEmpty()) {
@@ -196,10 +200,11 @@ fun KzChatScreen(characterId: String, logPath: String? = null, modifier: Modifie
             messages.add(KzChatMessage(false, text, System.currentTimeMillis(), animate = false))
             busy = true
             scope.launch {
-                delay(650)
-                messages.add(
-                    KzChatMessage(true, KzAssistantBrain.reply(context, character, text), System.currentTimeMillis(), animate = true)
-                )
+                val key = keySaved
+                val online = if (key.isNotBlank()) KzAiClient.ask(key, character, messages.toList()) else null
+                if (online == null) delay(650)
+                val reply = online ?: KzAssistantBrain.reply(context, character, text)
+                messages.add(KzChatMessage(true, reply, System.currentTimeMillis(), animate = true))
                 busy = false
             }
         }
@@ -219,7 +224,46 @@ fun KzChatScreen(characterId: String, logPath: String? = null, modifier: Modifie
             Column {
                 Text(text = character.name, style = MaterialTheme.typography.titleSmall, color = Color.White)
                 Text(text = character.role, style = MaterialTheme.typography.labelSmall, color = accent)
+                Text(
+                    text = if (keySaved.isNotBlank()) stringResource(R.string.rpl_ai_on) else stringResource(R.string.rpl_ai_off),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Color.White.copy(alpha = 0.5f)
+                )
             }
+            Spacer(modifier = Modifier.weight(1f))
+            TextButton(onClick = { showKeyDialog = true }) {
+                Text(text = stringResource(R.string.rpl_ai_key_button), color = accent)
+            }
+        }
+
+        if (showKeyDialog) {
+            var keyDraft by remember { mutableStateOf(keySaved) }
+            AlertDialog(
+                onDismissRequest = { showKeyDialog = false },
+                title = { Text(text = stringResource(R.string.rpl_ai_key_title)) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(text = stringResource(R.string.rpl_ai_key_note), style = MaterialTheme.typography.bodySmall)
+                        TextField(
+                            value = keyDraft,
+                            onValueChange = { keyDraft = it },
+                            singleLine = true,
+                            placeholder = { Text(text = stringResource(R.string.rpl_ai_key_hint), style = MaterialTheme.typography.bodySmall) }
+                        )
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        val value = keyDraft.trim()
+                        LauncherSettings.rplGeminiKey.save(value)
+                        keySaved = value
+                        showKeyDialog = false
+                    }) { Text(text = stringResource(R.string.rpl_ai_key_save)) }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showKeyDialog = false }) { Text(text = stringResource(R.string.rpl_ai_key_cancel)) }
+                }
+            )
         }
 
         LazyColumn(

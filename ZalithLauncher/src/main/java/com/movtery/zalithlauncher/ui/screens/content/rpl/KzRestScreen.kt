@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -64,8 +65,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.unit.sp
 import com.movtery.zalithlauncher.R
+import com.movtery.zalithlauncher.setting.LauncherSettings
 import com.movtery.zalithlauncher.ui.screens.content.rpl.table.CharacterCatalog
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -165,6 +168,42 @@ fun KzRestScreen(modifier: Modifier = Modifier) {
     }
     LaunchedEffect(state.music, player) { musicError = state.music != null && player == null }
 
+    // Conversa entre os personagens da mesa, usando a chave do Gemini salva no app.
+    val apiKey = remember { LauncherSettings.rplGeminiKey.getValue() }
+    var bubble by remember { mutableStateOf<Pair<String, String>?>(null) }
+    val placedIds = state.placed.map { it.id }
+    LaunchedEffect(placedIds.joinToString(), apiKey) {
+        if (placedIds.size < 2 || apiKey.isBlank()) return@LaunchedEffect
+        val recent = mutableListOf<String>()
+        var turn = 0
+        while (true) {
+            delay(25_000) // espaça as falas para não gastar a cota gratuita à toa
+            val speakerId = placedIds[turn % placedIds.size]
+            turn++
+            val speaker = KzCharacters.firstOrNull { it.id == speakerId } ?: continue
+            val others = placedIds.filter { it != speakerId }
+                .mapNotNull { id -> KzCharacters.firstOrNull { it.id == id }?.name }
+            val prompt = "Você é ${speaker.name} numa mesa com ${others.joinToString(", ")}. " +
+                "Diga UMA fala curta (até 2 frases), no seu jeito, para eles, sobre algo do dia a dia, " +
+                "como o trabalho ser difícil ou cansativo. Sem aspas, sem começar com o seu nome." +
+                (if (recent.isNotEmpty()) " Falas recentes: ${recent.takeLast(4).joinToString(" | ")}" else "")
+            val reply = KzAiClient.ask(
+                apiKey,
+                speaker,
+                listOf(KzChatMessage(false, prompt, System.currentTimeMillis(), animate = false)),
+                allowHandoff = false
+            )
+            val text = reply?.text?.trim().orEmpty()
+            if (text.isNotBlank()) {
+                val line = text.take(160)
+                recent += "${speaker.name}: $line"
+                bubble = speakerId to line
+                delay(7_000)
+                bubble = null
+            }
+        }
+    }
+
     // Tela inteira: fundo opaco (ou o wallpaper escolhido) cobrindo toda a área.
     Box(modifier = modifier.fillMaxSize().background(Color(0xFF0B0B12))) {
         state.wallpaper?.let { uriString ->
@@ -184,6 +223,7 @@ fun KzRestScreen(modifier: Modifier = Modifier) {
             state.placed.forEach { p ->
                 key(p.id) {
                     PlacedSquare(
+                        bubble = bubble?.takeIf { it.first == p.id }?.second,
                         placed = p,
                         freeW = freeW,
                         freeH = freeH,
@@ -293,6 +333,7 @@ private val DEFAULT_SPOTS = listOf(
 
 @Composable
 private fun PlacedSquare(
+    bubble: String?,
     placed: RestPlaced,
     freeW: Float,
     freeH: Float,
@@ -317,6 +358,20 @@ private fun PlacedSquare(
             }
     ) {
         AvatarImage(placed.id, Modifier.fillMaxSize())
+        // Balão da fala, acima do quadrado
+        bubble?.let { text ->
+            Box(
+                Modifier
+                    .align(Alignment.TopCenter)
+                    .offset(y = (-58).dp)
+                    .widthIn(max = 200.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(Color.Black.copy(alpha = 0.75f))
+                    .padding(horizontal = 8.dp, vertical = 5.dp)
+            ) {
+                Text(text, fontSize = 11.sp, color = Color.White, maxLines = 3)
+            }
+        }
         // Botão remover no canto superior direito (não arrasta)
         Box(
             Modifier

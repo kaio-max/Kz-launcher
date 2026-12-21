@@ -346,8 +346,18 @@ private fun PlacedSquare(
         animationSpec = infiniteRepeatable(tween(1300, easing = LinearEasing)),
         label = "kzRunStep"
     )
+    // Andar de um lado para o outro: vai da esquerda para a direita e volta, virando o sprite ao mudar de direção
+    val walkPhase by runTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 2f,
+        animationSpec = infiniteRepeatable(tween(3200, easing = LinearEasing)),
+        label = "kzWalkPhase"
+    )
     val density = LocalDensity.current.density
     val bobDp = KzRunBob[runStep.toInt().coerceIn(0, KzRunBob.size - 1)]
+    val goingRight = walkPhase < 1f
+    val walkX = if (goingRight) walkPhase * 2f - 1f else 1f - (walkPhase - 1f) * 2f
+    val walkDp = walkX * 10f
     Box(
         modifier = Modifier
             .offset { IntOffset((placed.fx * freeW).roundToInt(), (placed.fy * freeH).roundToInt()) }
@@ -362,7 +372,14 @@ private fun PlacedSquare(
                 }
             }
     ) {
-        AvatarImage(placed.id, Modifier.fillMaxSize().graphicsLayer { translationY = bobDp * density })
+        AvatarImage(
+            placed.id,
+            Modifier.fillMaxSize().graphicsLayer {
+                translationX = walkDp * density
+                translationY = bobDp * density
+                scaleX = if (goingRight) 1f else -1f
+            }
+        )
         // Balão da fala, acima do quadrado
         bubble?.let { text ->
             Box(

@@ -396,4 +396,10 @@
     <string name="rpl_rest_close">Fechar</string>
     <string name="rpl_rest_pick_title">Escolha um personagem</string>
     <string name="rpl_rest_remove">Remover</string>
+    <string name="rpl_web_title">Estúdio de música</string>
+    <string name="rpl_web_hint">Cole o endereço do site</string>
+    <string name="rpl_web_open">Abrir</string>
+    <string name="rpl_web_empty">Cole o endereço do site acima e toque em Abrir. O endereço fica salvo para a próxima vez.</string>
+    <string name="rpl_bg_fit">Encaixar foto inteira</string>
+    <string name="rpl_bg_fill">Preencher a tela</string>
 </resources>

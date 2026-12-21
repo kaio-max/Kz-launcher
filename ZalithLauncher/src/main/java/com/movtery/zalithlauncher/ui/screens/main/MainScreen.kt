@@ -115,12 +115,14 @@ import com.movtery.zalithlauncher.ui.screens.content.addoninfo.AddonInfoScreen
 import com.movtery.zalithlauncher.ui.screens.content.navigateToDownload
 import com.movtery.zalithlauncher.ui.screens.content.rpl.RplBackground
 import com.movtery.zalithlauncher.ui.screens.content.rpl.RplBackgroundDialog
+import com.movtery.zalithlauncher.ui.screens.content.rpl.RplFramedWallpaper
 import com.movtery.zalithlauncher.ui.screens.content.rpl.RplHomeScreen
 import com.movtery.zalithlauncher.ui.screens.content.rpl.table.CharacterTableScreen
 import com.movtery.zalithlauncher.ui.screens.content.rpl.KzChatScreen
 import com.movtery.zalithlauncher.ui.screens.content.rpl.KzGraphicsEngineScreen
 import com.movtery.zalithlauncher.ui.screens.content.rpl.KzHardwareScreen
 import com.movtery.zalithlauncher.ui.screens.content.rpl.KzRestScreen
+import com.movtery.zalithlauncher.ui.screens.content.rpl.KzWebAppScreen
 import com.movtery.zalithlauncher.ui.screens.navigateTo
 import com.movtery.zalithlauncher.ui.screens.onBack
 import com.movtery.zalithlauncher.ui.screens.rememberTransitionSpec
@@ -189,13 +191,18 @@ fun MainScreen(
     if (homeWallpaper != null) {
         //Kz Launcher: wallpaper chosen for the home screen only
         //Kz Launcher: full picture, sharp and more saturated, no border
-        Image(
-            bitmap = homeWallpaper,
-            contentDescription = null,
-            modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.Crop,
-            colorFilter = RplVividFilter
-        )
+        if (LauncherSettings.homeWallpaperFit.state) {
+            //Kz Launcher: foto inteira centralizada, sem cortar
+            RplFramedWallpaper(bitmap = homeWallpaper, modifier = Modifier.fillMaxSize())
+        } else {
+            Image(
+                bitmap = homeWallpaper,
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop,
+                colorFilter = RplVividFilter
+            )
+        }
         Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.15f)))
     } else if (rplHome) {
         //Kz Launcher: default wallpaper until the player picks one
@@ -665,6 +672,9 @@ private fun NavigationUI(
                 }
                 entry<NormalNavKey.RestMode> {
                     KzRestScreen()
+                }
+                entry<NormalNavKey.WebApp> {
+                    KzWebAppScreen()
                 }
                 entry<NormalNavKey.CharacterChat> { key ->
                     KzChatScreen(characterId = key.characterId, logPath = key.logPath)

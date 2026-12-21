@@ -273,34 +273,6 @@ private fun CharacterPage(
                 onClick = onPageClick,
             ),
     ) {
-        // Camada 3: brilho no chão
-        Canvas(
-            Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = (Motion.FLOOR_PADDING_DP - 14f).dp)
-                .fillMaxWidth(0.9f)
-                .height(28.dp)
-                .graphicsLayer {
-                    val p = chatProgress()
-                    val dist = abs(offset()).coerceAtMost(1f)
-                    translationX = tilt.x * Motion.TILT_DP.dp.toPx() * Motion.DEPTH_GLOW * (1f - p * focusFlag)
-                    alpha = (1f - dist * 0.5f) * (if (isFocus) 1f else 1f - p)
-                },
-        ) {
-            val r = size.width / 2f
-            scale(1f, size.height / size.width, pivot = center) {
-                drawCircle(
-                    brush = Brush.radialGradient(
-                        listOf(entry.accent.copy(alpha = 0.40f), Color.Transparent),
-                        center = center,
-                        radius = r,
-                    ),
-                    radius = r,
-                    center = center,
-                )
-            }
-        }
-
         // Camada 4: personagem
         Box(
             Modifier
@@ -550,17 +522,6 @@ private fun TableBackdrop(
         drawRect(
             Brush.verticalGradient(listOf(Color(0xFF050507), Color(0xFF121218)), startY = 0f, endY = deskTop),
             size = Size(w, deskTop),
-        )
-        val glowCenter = Offset(w / 2f + tilt.x * tiltPx * Motion.DEPTH_ROOM, deskTop * 0.55f)
-        val glowRadius = w * 0.45f
-        drawCircle(
-            brush = Brush.radialGradient(
-                listOf(glow.copy(alpha = 0.30f), Color.Transparent),
-                center = glowCenter,
-                radius = glowRadius,
-            ),
-            radius = glowRadius,
-            center = glowCenter,
         )
         val roomShift = wrap(-travel * 0.06f + tilt.x * tiltPx * Motion.DEPTH_ROOM, w)
         for (tile in -1..0) {

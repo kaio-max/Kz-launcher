@@ -396,4 +396,10 @@
     <string name="rpl_rest_close">Close</string>
     <string name="rpl_rest_pick_title">Choose a character</string>
     <string name="rpl_rest_remove">Remove</string>
+    <string name="rpl_web_title">Music studio</string>
+    <string name="rpl_web_hint">Paste the site address</string>
+    <string name="rpl_web_open">Open</string>
+    <string name="rpl_web_empty">Paste the site address above and tap Open. The address is saved for next time.</string>
+    <string name="rpl_bg_fit">Fit whole photo</string>
+    <string name="rpl_bg_fill">Fill screen</string>
 </resources>

@@ -177,6 +177,7 @@ fun RplHomeScreen(
         val openGraphics: () -> Unit = { backStackViewModel.mainScreen.navigateTo(NormalNavKey.GraphicsEngine) }
         val openHardware: () -> Unit = { backStackViewModel.mainScreen.navigateTo(NormalNavKey.HardwareMonitor) }
         val openRest: () -> Unit = { backStackViewModel.mainScreen.navigateTo(NormalNavKey.RestMode) }
+        val openWeb: () -> Unit = { backStackViewModel.mainScreen.navigateTo(NormalNavKey.WebApp) }
         val openMods: () -> Unit = {
             backStackViewModel.navigateToDownload(backStackViewModel.downloadModScreen)
         }
@@ -278,6 +279,7 @@ fun RplHomeScreen(
                     onGraphics = openGraphics,
                     onHardware = openHardware,
                     onRest = openRest,
+                    onWeb = openWeb,
                     onWallpaper = onOpenWallpaper
                 )
 
@@ -305,6 +307,7 @@ private fun Sidebar(
     onGraphics: () -> Unit,
     onHardware: () -> Unit,
     onRest: () -> Unit,
+    onWeb: () -> Unit,
     onWallpaper: () -> Unit
 ) {
     Column(
@@ -326,6 +329,7 @@ private fun Sidebar(
         SidebarItem(R.drawable.ic_dashboard_filled, R.string.rpl_gfx_title, onGraphics)
         SidebarItem(R.drawable.ic_dashboard_filled, R.string.rpl_hw_title, onHardware)
         SidebarItem(R.drawable.ic_coffee_filled, R.string.rpl_rest_title, onRest)
+        SidebarItem(R.drawable.ic_music_note, R.string.rpl_web_title, onWeb)
         SidebarItem(R.drawable.ic_photo_library_outlined, R.string.rpl_wallpaper_square, onWallpaper)
         SidebarItem(R.drawable.ic_public, R.string.rpl_web, onWeb)
     }

@@ -317,4 +317,8 @@
     <string name="rpl_math_result">%1$s %2$s %3$s = %4$s</string>
     <string name="rpl_math_zero">Can\'t divide by zero.</string>
     <string name="rpl_ai_unavailable">The AI did not answer right now (free plan daily limit or no connection). Offline answer:</string>
+    <string name="rpl_log_mods_intro">Mods involved:</string>
+    <string name="rpl_log_fix_missing">What to do: a mod that the others need is missing. Install the dependency shown after "requires" and try again.</string>
+    <string name="rpl_log_fix_conflict">What to do: two of these mods do not work together. Keep only one of them in the mods folder (remove the other) and test again. Start with the one that no other mod depends on.</string>
+    <string name="rpl_log_fix_generic">What to do: remove the mod you installed last and test again.</string>
 </resources>

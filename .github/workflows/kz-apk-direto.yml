@@ -17,7 +17,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: release apk (arm64)
-          run-id: 50723788133
+          run-id: 50732616567
           github-token: ${{ github.token }}
           path: apk
 
@@ -53,7 +53,7 @@ jobs:
             for A in $(gh api "repos/$GITHUB_REPOSITORY/releases/$REL/assets" -q '.[] | select(.name=="KzLauncher-arm64.apk") | .id'); do
               gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$A"
             done
-            gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$REL" -f body="Versão 89 (versionCode 200089). Análise de log: aponta os mods do conflito e diz o que fazer." >/dev/null
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$REL" -f body="Versão 90 (versionCode 200090). Temperatura e descanso na tela KZ Graphics Engine; 10 perguntas offline da Senji; auditoria do ULTIMATE UPDATE." >/dev/null
             gh api "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$REL/assets?name=KzLauncher-arm64.apk" \
               -H "Content-Type: application/vnd.android.package-archive" --input KzLauncher-arm64.apk >/dev/null
             for A in $(gh api "repos/$GITHUB_REPOSITORY/releases/$REL/assets" -q '.[] | select(.name=="kzgraphics-0.2.0.jar") | .id'); do

@@ -27,6 +27,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -124,6 +125,9 @@ fun RplBackgroundDialog(
     val musicVolume = LauncherSettings.rplMusicVolume.state
     val videoVolume = LauncherSettings.videoBackgroundVolume.state
     val hasMusic = musicRevision >= 0 && RplMusic.hasFile()
+    //Kz Launcher: biblioteca de músicas (lista atualizada quando muda)
+    val musicNames = remember(musicRevision) { RplMusic.names() }
+    val musicCurrent = remember(musicRevision) { RplMusic.currentIndex() }
     val musicFailedText = stringResource(R.string.rpl_music_failed)
     val musicPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
@@ -287,6 +291,22 @@ fun RplBackgroundDialog(
                                 RplMusic.apply()
                             }
                         )
+                    }
+                    //Kz Launcher: toque numa música para tocar; a atual vem marcada com ▶
+                    if (musicNames.isNotEmpty()) {
+                        Column {
+                            musicNames.forEachIndexed { i, name ->
+                                Text(
+                                    text = (if (i == musicCurrent) "▶  " else "") + name,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = if (i == musicCurrent) FontWeight.Bold else FontWeight.Normal,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable { RplMusic.select(i) }
+                                        .padding(vertical = 6.dp)
+                                )
+                            }
+                        }
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(

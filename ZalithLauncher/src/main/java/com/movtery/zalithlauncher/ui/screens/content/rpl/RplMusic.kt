@@ -34,29 +34,75 @@ import java.io.FileInputStream
 import java.io.IOException
 
 /**
- * Background music for the launcher screens.
- * The chosen audio file is copied to private storage and played in a loop while the launcher is on screen.
- * It pauses when the launcher goes to the background (for example when the game starts).
+ * Biblioteca de músicas de fundo do launcher.
+ * Cada música escolhida é copiada para o armazenamento privado e fica guardada na lista.
+ * Toca a música selecionada; quando ela acaba, passa para a próxima da lista (e volta ao início no fim).
+ * Pausa quando o launcher vai para o segundo plano (por exemplo, quando o jogo abre).
  */
 object RplMusic {
-    /** Bumped when the file changes so the dialog refreshes */
+    /** Muda quando a lista muda, para a tela se atualizar */
     val revision = mutableIntStateOf(0)
 
     private var player: MediaPlayer? = null
     private var foreground = false
 
-    private fun file(): File = File(File(PathManager.DIR_FILES_PRIVATE, "rpl_music").also { it.mkdirs() }, "background_music")
+    private class Track(val file: String, val name: String)
 
-    fun hasFile(): Boolean = file().let { it.isFile && it.length() > 0 }
+    private fun dir(): File = File(PathManager.DIR_FILES_PRIVATE, "rpl_music").also { it.mkdirs() }
 
-    /** Copies the picked audio file, checks that it can be played and starts playing it */
+    private fun libraryFile(): File = File(dir(), "library.txt")
+
+    /** Lê a lista. Primeira linha = índice da música atual; depois "arquivo<TAB>nome". */
+    private fun readLibrary(): Pair<List<Track>, Int> {
+        val lib = libraryFile()
+        if (!lib.isFile) {
+            // Migração: a música única de versões antigas
+            val old = File(dir(), "background_music")
+            if (old.isFile && old.length() > 0) {
+                val name = LauncherSettings.rplMusicName.getValue().ifBlank { "audio" }
+                return listOf(Track("background_music", name)) to 0
+            }
+            return emptyList<Track>() to 0
+        }
+        val lines = runCatching { lib.readLines() }.getOrDefault(emptyList())
+        val index = lines.firstOrNull()?.toIntOrNull() ?: 0
+        val tracks = lines.drop(1).mapNotNull { line ->
+            val parts = line.split('\t')
+            if (parts.size >= 2) Track(parts[0], parts.drop(1).joinToString(" ")) else null
+        }
+        return tracks to index
+    }
+
+    private fun writeLibrary(tracks: List<Track>, index: Int) {
+        val body = buildString {
+            appendLine(index)
+            tracks.forEach { appendLine("${it.file}\t${it.name.replace('\t', ' ').replace('\n', ' ')}") }
+        }
+        libraryFile().writeText(body)
+    }
+
+    private fun trackFile(track: Track): File = File(dir(), track.file)
+
+    /** Nomes das músicas, na ordem da lista */
+    fun names(): List<String> = readLibrary().first.map { it.name }
+
+    /** Índice da música que está tocando/selecionada */
+    fun currentIndex(): Int = readLibrary().second
+
+    fun hasFile(): Boolean {
+        val (tracks, index) = readLibrary()
+        return tracks.isNotEmpty() && trackFile(tracks[index.coerceIn(0, tracks.size - 1)]).let { it.isFile && it.length() > 0 }
+    }
+
+    /** Copia o arquivo escolhido, confere se toca, adiciona à lista e seleciona */
     suspend fun import(context: Context, uri: Uri): String = withContext(Dispatchers.IO) {
-        val tmp = File(file().parentFile, "background_music.tmp")
+        val target = File(dir(), "track_${System.currentTimeMillis()}.audio")
+        val tmp = File(dir(), "import.tmp")
         try {
             val input = context.contentResolver.openInputStream(uri) ?: throw IOException("cannot open $uri")
             input.use { source -> tmp.outputStream().use { out -> source.copyTo(out) } }
 
-            //refuses files that are not playable audio
+            //recusa arquivos que não são áudio tocável
             val probe = MediaPlayer()
             try {
                 FileInputStream(tmp).use { probe.setDataSource(it.fd) }
@@ -64,10 +110,6 @@ object RplMusic {
             } finally {
                 probe.release()
             }
-
-            release()
-            val target = file()
-            target.delete()
             if (!tmp.renameTo(target)) tmp.copyTo(target, overwrite = true)
         } finally {
             tmp.delete()
@@ -79,34 +121,70 @@ object RplMusic {
             }
         }.getOrNull() ?: uri.lastPathSegment ?: "audio"
 
+        val (tracks, _) = readLibrary()
+        // Se a lista veio da migração, grava a música antiga antes de acrescentar a nova
+        val list = tracks + Track(target.name, name)
+        writeLibrary(list, list.size - 1)
         LauncherSettings.rplMusicName.save(name)
         LauncherSettings.rplMusicEnabled.save(true)
         revision.intValue++
-        withContext(Dispatchers.Main) { apply() }
+        withContext(Dispatchers.Main) { restart() }
         name
     }
 
-    fun remove() {
-        release()
-        file().delete()
-        LauncherSettings.rplMusicName.save("")
+    /** Toca a música da posição escolhida */
+    fun select(position: Int) {
+        val (tracks, _) = readLibrary()
+        if (position !in tracks.indices) return
+        writeLibrary(tracks, position)
+        LauncherSettings.rplMusicName.save(tracks[position].name)
         revision.intValue++
+        restart()
     }
 
-    /** Called by the main activity when it appears and disappears */
+    /** Vai para a próxima música (volta ao início no fim da lista) */
+    fun next() {
+        val (tracks, index) = readLibrary()
+        if (tracks.isEmpty()) return
+        select((index + 1) % tracks.size)
+    }
+
+    /** Remove a música da posição (ou a atual) da lista */
+    fun remove(position: Int? = null) {
+        val (tracks, index) = readLibrary()
+        if (tracks.isEmpty()) return
+        val at = (position ?: index).coerceIn(0, tracks.size - 1)
+        release()
+        trackFile(tracks[at]).delete()
+        val rest = tracks.filterIndexed { i, _ -> i != at }
+        val newIndex = if (rest.isEmpty()) 0 else at.coerceAtMost(rest.size - 1)
+        writeLibrary(rest, newIndex)
+        LauncherSettings.rplMusicName.save(rest.getOrNull(newIndex)?.name ?: "")
+        revision.intValue++
+        restart()
+    }
+
+    /** Chamado pela activity quando ela aparece e some */
     fun setForeground(value: Boolean) {
         foreground = value
         apply()
     }
 
-    /** Makes the player match the settings and whether the launcher is on screen */
+    private fun restart() {
+        release()
+        apply()
+    }
+
+    /** Faz o player combinar com as configurações e com a tela visível */
     @Synchronized
     fun apply() {
-        val shouldPlay = foreground && LauncherSettings.rplMusicEnabled.getValue() && hasFile()
+        val (tracks, index) = readLibrary()
+        val shouldPlay = foreground && LauncherSettings.rplMusicEnabled.getValue() && tracks.isNotEmpty()
         if (!shouldPlay) {
             runCatching { player?.takeIf { it.isPlaying }?.pause() }
             return
         }
+        val track = tracks[index.coerceIn(0, tracks.size - 1)]
         try {
             val current = player ?: MediaPlayer().apply {
                 setAudioAttributes(
@@ -115,8 +193,10 @@ object RplMusic {
                         .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                         .build()
                 )
-                FileInputStream(file()).use { setDataSource(it.fd) }
-                isLooping = true
+                FileInputStream(trackFile(track)).use { setDataSource(it.fd) }
+                // Com uma música só, repete sozinha; com várias, passa para a próxima
+                isLooping = tracks.size == 1
+                setOnCompletionListener { next() }
                 prepare()
             }.also { player = it }
             val volume = LauncherSettings.rplMusicVolume.getValue() / 100f

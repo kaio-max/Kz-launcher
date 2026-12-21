@@ -354,10 +354,6 @@ private fun PlacedSquare(
         label = "kzWalkPhase"
     )
     val density = LocalDensity.current.density
-    val bobDp = KzRunBob[runStep.toInt().coerceIn(0, KzRunBob.size - 1)]
-    val goingRight = walkPhase < 1f
-    val walkX = if (goingRight) walkPhase * 2f - 1f else 1f - (walkPhase - 1f) * 2f
-    val walkDp = walkX * 10f
     Box(
         modifier = Modifier
             .offset { IntOffset((placed.fx * freeW).roundToInt(), (placed.fy * freeH).roundToInt()) }
@@ -375,8 +371,11 @@ private fun PlacedSquare(
         AvatarImage(
             placed.id,
             Modifier.fillMaxSize().graphicsLayer {
-                translationX = walkDp * density
-                translationY = bobDp * density
+                // Lido aqui dentro, para atualizar a cada quadro sem recompor a tela inteira
+                val goingRight = walkPhase < 1f
+                val walkX = if (goingRight) walkPhase * 2f - 1f else 1f - (walkPhase - 1f) * 2f
+                translationX = walkX * 24f * density
+                translationY = KzRunBob[runStep.toInt().coerceIn(0, KzRunBob.size - 1)] * density
                 scaleX = if (goingRight) 1f else -1f
             }
         )

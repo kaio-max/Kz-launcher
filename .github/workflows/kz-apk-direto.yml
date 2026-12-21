@@ -17,7 +17,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: release apk (arm64)
-          run-id: 50894666970
+          run-id: 50899926957
           github-token: ${{ github.token }}
           path: apk
 
@@ -53,7 +53,7 @@ jobs:
             for A in $(gh api "repos/$GITHUB_REPOSITORY/releases/$REL/assets" -q '.[] | select(.name=="KzLauncher-arm64.apk") | .id'); do
               gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$A"
             done
-            gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$REL" -f body="Versão 107 (versionCode 200108). Personagens do Kz Rest andam de um lado para o outro e viram ao mudar de direção. Personagens do Kz Rest agora usam a pixel art, balançando como se estivessem correndo. Biblioteca de músicas com busca por nome. Conversa simples entre os personagens, sem chave e sem internet." >/dev/null
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$REL" -f body="Versão 108 (versionCode 200109). Personagens do Kz Rest andam de um lado para o outro (mais amplo) e viram ao mudar de direção. Personagens do Kz Rest agora usam a pixel art, balançando como se estivessem correndo. Biblioteca de músicas com busca por nome. Conversa simples entre os personagens, sem chave e sem internet." >/dev/null
             gh api "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$REL/assets?name=KzLauncher-arm64.apk" \
               -H "Content-Type: application/vnd.android.package-archive" --input KzLauncher-arm64.apk >/dev/null
             for A in $(gh api "repos/$GITHUB_REPOSITORY/releases/$REL/assets" -q '.[] | select(.name=="kzgraphics-0.2.0.jar") | .id'); do

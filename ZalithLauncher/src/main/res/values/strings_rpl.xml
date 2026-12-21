@@ -321,4 +321,24 @@
     <string name="rpl_log_fix_missing">What to do: a mod that the others need is missing. Install the dependency shown after "requires" and try again.</string>
     <string name="rpl_log_fix_conflict">What to do: two of these mods do not work together. Keep only one of them in the mods folder (remove the other) and test again. Start with the one that no other mod depends on.</string>
     <string name="rpl_log_fix_generic">What to do: remove the mod you installed last and test again.</string>
+    <string name="rpl_kb_senji_2">If the game closes without warning, open the log with the game log button. When the crash creates a log, the app shows the Analyze with Senji button.</string>
+    <string name="rpl_kb_senji_3">If the log shows OutOfMemoryError, the game RAM is too small. Raise it a little in the version settings, not all of it, because Android also needs free memory.</string>
+    <string name="rpl_kb_senji_4">UnsupportedClassVersionError means the Java version is too old for this Minecraft. Change the Java in the version settings.</string>
+    <string name="rpl_kb_senji_5">A black screen is usually a renderer problem. Try switching between MobileGlues and Zink in the game settings.</string>
+    <string name="rpl_kb_senji_6">Mixin apply failed means two mods change the same part of the game. Remove one of them and test again.</string>
+    <string name="rpl_kb_senji_7">If the log says a dependency is missing, install the mod it asks for (usually Fabric API) and test again.</string>
+    <string name="rpl_kb_senji_8">The mod must match the Minecraft version and the loader. For this case, check that the version is 1.21.1 with Fabric.</string>
+    <string name="rpl_kb_senji_9">For low FPS, start with the Performance profile and watch the FPS counter. I cannot promise a number, because it depends on the game and the device.</string>
+    <string name="rpl_kb_senji_10">If the phone gets hot, close the game and let it cool down. On the KZ Graphics Engine screen you can see the temperature and the thermal state.</string>
+    <string name="rpl_therm_title">Temperature and rest</string>
+    <string name="rpl_therm_batt">Battery temperature: %1$s °C</string>
+    <string name="rpl_therm_unknown">Battery temperature unavailable</string>
+    <string name="rpl_therm_status">Thermal state: %1$s</string>
+    <string name="rpl_therm_s_none">Normal</string>
+    <string name="rpl_therm_s_light">Light</string>
+    <string name="rpl_therm_s_moderate">Moderate</string>
+    <string name="rpl_therm_s_severe">High</string>
+    <string name="rpl_therm_s_critical">Critical</string>
+    <string name="rpl_therm_s_unknown">not reported</string>
+    <string name="rpl_therm_rest">Rest recommended: close the game and let the phone cool down before playing again.</string>
 </resources>

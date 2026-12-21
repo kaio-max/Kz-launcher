@@ -321,4 +321,24 @@
     <string name="rpl_log_fix_missing">O que fazer: falta instalar um mod que os outros precisam. Instale a dependência que aparece depois de "requires" e teste de novo.</string>
     <string name="rpl_log_fix_conflict">O que fazer: dois desses mods não funcionam juntos. Deixe só um deles na pasta de mods (tire o outro) e teste de novo. Comece pelo que nenhum outro mod precisa.</string>
     <string name="rpl_log_fix_generic">O que fazer: tire da pasta de mods o último que você instalou e teste de novo.</string>
+    <string name="rpl_kb_senji_2">Se o jogo fecha sem aviso, abra o log pelo botão de log do jogo. Quando o crash gera log, o app mostra o botão Analisar com a Senji.</string>
+    <string name="rpl_kb_senji_3">Se o log mostra OutOfMemoryError, a RAM do jogo está pequena. Aumente um pouco nas configurações da versão, sem colocar tudo, porque o Android também precisa de memória livre.</string>
+    <string name="rpl_kb_senji_4">UnsupportedClassVersionError quer dizer que a versão do Java é antiga para esse Minecraft. Troque o Java nas configurações da versão.</string>
+    <string name="rpl_kb_senji_5">Tela preta costuma ser problema de renderizador. Tente trocar entre MobileGlues e Zink nas configurações do jogo.</string>
+    <string name="rpl_kb_senji_6">Mixin apply failed quer dizer que dois mods mexem na mesma parte do jogo. Tire um deles e teste de novo.</string>
+    <string name="rpl_kb_senji_7">Se o log diz que falta uma dependência, instale o mod que ele pede (geralmente a Fabric API) e teste de novo.</string>
+    <string name="rpl_kb_senji_8">O mod precisa ser da mesma versão do Minecraft e do loader. Nesse caso, confira se a versão é 1.21.1 com Fabric.</string>
+    <string name="rpl_kb_senji_9">Para FPS baixo, comece pelo perfil de Desempenho e acompanhe o contador de FPS. Não consigo prometer um número, porque depende do jogo e do aparelho.</string>
+    <string name="rpl_kb_senji_10">Se o aparelho esquentar, feche o jogo e deixe esfriar. Na tela KZ Graphics Engine você vê a temperatura e o estado térmico.</string>
+    <string name="rpl_therm_title">Temperatura e descanso</string>
+    <string name="rpl_therm_batt">Temperatura da bateria: %1$s °C</string>
+    <string name="rpl_therm_unknown">Temperatura da bateria indisponível</string>
+    <string name="rpl_therm_status">Estado térmico: %1$s</string>
+    <string name="rpl_therm_s_none">Normal</string>
+    <string name="rpl_therm_s_light">Leve</string>
+    <string name="rpl_therm_s_moderate">Moderado</string>
+    <string name="rpl_therm_s_severe">Alto</string>
+    <string name="rpl_therm_s_critical">Crítico</string>
+    <string name="rpl_therm_s_unknown">não informado</string>
+    <string name="rpl_therm_rest">Descanso recomendado: feche o jogo e deixe o celular esfriar antes de voltar a jogar.</string>
 </resources>

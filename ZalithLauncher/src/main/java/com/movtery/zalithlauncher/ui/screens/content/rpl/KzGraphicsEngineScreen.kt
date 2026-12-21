@@ -53,6 +53,7 @@ fun KzGraphicsEngineScreen(modifier: Modifier = Modifier) {
         item {
             Text(stringResource(R.string.rpl_gfx_note), fontSize = 13.sp, color = Color.Gray)
         }
+        item { ThermalCard() }
         if (versions.isEmpty()) {
             item { Text(stringResource(R.string.rpl_gfx_none)) }
         } else {
@@ -104,4 +105,18 @@ private fun statusColor(s: KzCompat): Color = when (s) {
     KzCompat.PARTIAL -> Color(0xFFFFB347)
     KzCompat.INCOMPATIBLE -> Color(0xFFFF4D6A)
     KzCompat.NOT_TESTED -> Color(0xFF9AA0A6)
+}
+
+@Composable
+private fun ThermalCard() {
+    val context = LocalContext.current
+    val reading = remember { KzThermal.read(context) }
+    Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+        Text(stringResource(R.string.rpl_therm_title), fontWeight = FontWeight.SemiBold)
+        Text(reading.battery, fontSize = 13.sp, color = Color.Gray)
+        Text(reading.status, fontSize = 13.sp, color = Color.Gray)
+        if (reading.rest) {
+            Text(stringResource(R.string.rpl_therm_rest), fontSize = 13.sp, color = Color(0xFFFFB347))
+        }
+    }
 }

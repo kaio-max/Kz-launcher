@@ -11,21 +11,23 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -35,9 +37,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,29 +49,45 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.ui.screens.content.rpl.table.CharacterCatalog
-import com.movtery.zalithlauncher.ui.screens.content.rpl.table.CharacterEntry
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.util.Locale
+import kotlin.math.roundToInt
 
-/** Estado salvo do Kz Rest. Tudo é gravado assim que muda, então continua salvo ao sair da tela. */
+/** Personagem colocado na tela. fx/fy: posição de 0 a 1 dentro da área livre (sem sair da tela). */
+data class RestPlaced(val id: String, val fx: Float, val fy: Float)
+
+/** Estado salvo do Kz Rest. Gravado assim que muda, então continua salvo ao sair da tela. */
 object KzRestStore {
     private const val PREFS = "kz_rest"
     const val MAX_CHARACTERS = 4 // limite para não pesar a RAM do Redmi 13C
 
-    data class State(val characters: List<String>, val music: String?, val wallpaper: String?)
+    data class State(val placed: List<RestPlaced>, val music: String?, val wallpaper: String?)
 
     fun load(context: Context): State = try {
         val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val placed = p.getString("placed", "").orEmpty().split(';')
+            .mapNotNull { item ->
+                val parts = item.split('|')
+                if (parts.size != 3) return@mapNotNull null
+                val fx = parts[1].toFloatOrNull() ?: return@mapNotNull null
+                val fy = parts[2].toFloatOrNull() ?: return@mapNotNull null
+                RestPlaced(parts[0], fx.coerceIn(0f, 1f), fy.coerceIn(0f, 1f))
+            }
+            .distinctBy { it.id }
+            .take(MAX_CHARACTERS)
         State(
-            characters = p.getString("chars", "").orEmpty()
-                .split(',').filter { it.isNotBlank() }.distinct().take(MAX_CHARACTERS),
+            placed = placed,
             music = p.getString("music", null),
             wallpaper = p.getString("wallpaper", null)
         )
@@ -77,8 +97,11 @@ object KzRestStore {
 
     fun save(context: Context, state: State) {
         try {
+            val encoded = state.placed.joinToString(";") {
+                String.format(Locale.US, "%s|%.4f|%.4f", it.id, it.fx, it.fy)
+            }
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-                .putString("chars", state.characters.joinToString(","))
+                .putString("placed", encoded)
                 .putString("music", state.music)
                 .putString("wallpaper", state.wallpaper)
                 .apply()
@@ -87,6 +110,8 @@ object KzRestStore {
         }
     }
 }
+
+private val SquareSize = 88.dp
 
 @Composable
 fun KzRestScreen(modifier: Modifier = Modifier) {
@@ -138,6 +163,7 @@ fun KzRestScreen(modifier: Modifier = Modifier) {
         value = state.wallpaper?.let { withContext(Dispatchers.IO) { decodeWallpaper(context, it) } }
     }
 
+    // Tela inteira: fundo opaco (ou o wallpaper escolhido) cobrindo toda a área.
     Box(modifier = modifier.fillMaxSize().background(Color(0xFF0B0B12))) {
         wallpaper?.let {
             Image(
@@ -149,9 +175,41 @@ fun KzRestScreen(modifier: Modifier = Modifier) {
             Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f)))
         }
 
-        Column(Modifier.fillMaxSize().padding(16.dp)) {
+        // Área onde os quadrados podem ser arrastados. Tudo fica dentro dos limites.
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            val density = LocalDensity.current
+            val areaW = with(density) { maxWidth.toPx() }
+            val areaH = with(density) { maxHeight.toPx() }
+            val squarePx = with(density) { SquareSize.toPx() }
+            val freeW = (areaW - squarePx).coerceAtLeast(1f)
+            val freeH = (areaH - squarePx).coerceAtLeast(1f)
+
+            state.placed.forEach { p ->
+                key(p.id) {
+                    PlacedSquare(
+                        placed = p,
+                        freeW = freeW,
+                        freeH = freeH,
+                        onDrag = { dx, dy ->
+                            val updated = state.placed.map { item ->
+                                if (item.id == p.id) {
+                                    item.copy(
+                                        fx = (item.fx + dx / freeW).coerceIn(0f, 1f),
+                                        fy = (item.fy + dy / freeH).coerceIn(0f, 1f)
+                                    )
+                                } else item
+                            }
+                            state = state.copy(placed = updated)
+                        },
+                        onDragEnd = { KzRestStore.save(context, state) },
+                        onRemove = { update(state.copy(placed = state.placed.filter { it.id != p.id })) }
+                    )
+                }
+            }
+
+            // Botões no topo: Música, Wallpaper e +
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().padding(16.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Button(onClick = { pickMusic.launch(arrayOf("audio/*")) }) {
@@ -166,45 +224,26 @@ fun KzRestScreen(modifier: Modifier = Modifier) {
                 }
             }
 
-            if (state.music != null && player != null) {
-                Spacer(Modifier.height(10.dp))
-                Button(onClick = {
-                    if (playing) player.pause() else player.start()
-                    playing = !playing
-                }) {
-                    Text(stringResource(if (playing) R.string.rpl_rest_pause else R.string.rpl_rest_play))
-                }
-            }
-            if (musicError) {
-                Text(stringResource(R.string.rpl_rest_music_error), fontSize = 12.sp, color = Color.White)
-            }
-
-            Spacer(Modifier.weight(1f))
-
-            Row(
-                modifier = Modifier.fillMaxWidth().height(260.dp),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-                verticalAlignment = Alignment.Bottom
-            ) {
-                for (i in 0 until KzRestStore.MAX_CHARACTERS) {
-                    val id = state.characters.getOrNull(i)
-                    val entry = id?.let { k -> CharacterCatalog.all.firstOrNull { it.id == k } }
-                    if (entry != null) {
-                        PlacedCharacter(entry, onRemove = {
-                            update(state.copy(characters = state.characters - entry.id))
-                        })
-                    } else {
-                        EmptySlot(onAdd = { fullNote = false; showPicker = true })
+            Column(Modifier.padding(start = 16.dp, top = 84.dp)) {
+                if (state.music != null && player != null) {
+                    Button(onClick = {
+                        if (playing) player.pause() else player.start()
+                        playing = !playing
+                    }) {
+                        Text(stringResource(if (playing) R.string.rpl_rest_pause else R.string.rpl_rest_play))
                     }
                 }
-            }
-            if (fullNote) {
-                Text(
-                    stringResource(R.string.rpl_rest_full, KzRestStore.MAX_CHARACTERS),
-                    fontSize = 12.sp,
-                    color = Color.White,
-                    modifier = Modifier.padding(top = 8.dp)
-                )
+                if (musicError) {
+                    Text(stringResource(R.string.rpl_rest_music_error), fontSize = 12.sp, color = Color.White)
+                }
+                if (fullNote) {
+                    Text(
+                        stringResource(R.string.rpl_rest_full, KzRestStore.MAX_CHARACTERS),
+                        fontSize = 12.sp,
+                        color = Color.White,
+                        modifier = Modifier.padding(top = 8.dp)
+                    )
+                }
             }
         }
     }
@@ -226,10 +265,11 @@ fun KzRestScreen(modifier: Modifier = Modifier) {
                                 .padding(4.dp)
                                 .clickable {
                                     when {
-                                        entry.id in state.characters -> Unit
-                                        state.characters.size >= KzRestStore.MAX_CHARACTERS -> fullNote = true
+                                        state.placed.any { it.id == entry.id } -> Unit
+                                        state.placed.size >= KzRestStore.MAX_CHARACTERS -> fullNote = true
                                         else -> {
-                                            update(state.copy(characters = state.characters + entry.id))
+                                            val spot = DEFAULT_SPOTS[state.placed.size % DEFAULT_SPOTS.size]
+                                            update(state.copy(placed = state.placed + RestPlaced(entry.id, spot.first, spot.second)))
                                             showPicker = false
                                         }
                                     }
@@ -246,29 +286,53 @@ fun KzRestScreen(modifier: Modifier = Modifier) {
     }
 }
 
-@Composable
-private fun PlacedCharacter(entry: CharacterEntry, onRemove: () -> Unit) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        AvatarImage(entry.id, Modifier.fillMaxHeight(0.75f).aspectRatio(1f))
-        Text(entry.name, fontSize = 12.sp, color = Color.White, modifier = Modifier.padding(top = 4.dp))
-        TextButton(onClick = onRemove) { Text(stringResource(R.string.rpl_rest_remove)) }
-    }
-}
+/** Posições iniciais (fração da área livre) para os primeiros quadrados. */
+private val DEFAULT_SPOTS = listOf(
+    0.10f to 0.55f,
+    0.60f to 0.55f,
+    0.10f to 0.25f,
+    0.60f to 0.25f,
+)
 
 @Composable
-private fun EmptySlot(onAdd: () -> Unit) {
-    val shape = RoundedCornerShape(20.dp)
+private fun PlacedSquare(
+    placed: RestPlaced,
+    freeW: Float,
+    freeH: Float,
+    onDrag: (Float, Float) -> Unit,
+    onDragEnd: () -> Unit,
+    onRemove: () -> Unit,
+) {
+    val dragState by rememberUpdatedState(onDrag)
+    val endState by rememberUpdatedState(onDragEnd)
     Box(
-        Modifier
-            .fillMaxHeight(0.6f)
-            .aspectRatio(0.7f)
-            .clip(shape)
-            .background(Color.White.copy(alpha = 0.06f))
-            .border(1.dp, Color.White.copy(alpha = 0.25f), shape)
-            .clickable(onClick = onAdd),
-        contentAlignment = Alignment.Center
+        modifier = Modifier
+            .offset { IntOffset((placed.fx * freeW).roundToInt(), (placed.fy * freeH).roundToInt()) }
+            .size(SquareSize)
+            .pointerInput(placed.id) {
+                detectDragGestures(
+                    onDragEnd = { endState() },
+                    onDragCancel = { endState() }
+                ) { change, drag ->
+                    change.consume()
+                    dragState(drag.x, drag.y)
+                }
+            }
     ) {
-        Text("+", fontSize = 28.sp, color = Color.White)
+        AvatarImage(placed.id, Modifier.fillMaxSize())
+        // Botão remover no canto superior direito (não arrasta)
+        Box(
+            Modifier
+                .align(Alignment.TopEnd)
+                .padding(2.dp)
+                .size(22.dp)
+                .clip(CircleShape)
+                .background(Color.Black.copy(alpha = 0.6f))
+                .clickable(onClick = onRemove),
+            contentAlignment = Alignment.Center
+        ) {
+            Text("×", fontSize = 14.sp, color = Color.White)
+        }
     }
 }
 

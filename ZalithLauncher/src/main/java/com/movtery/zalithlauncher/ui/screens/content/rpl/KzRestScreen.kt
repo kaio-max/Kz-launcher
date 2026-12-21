@@ -399,7 +399,8 @@ private fun AvatarImage(id: String, modifier: Modifier) {
     val bitmap by produceState<ImageBitmap?>(null, id) {
         value = withContext(Dispatchers.IO) {
             try {
-                context.assets.open("kz/characters/$id.webp").use { BitmapFactory.decodeStream(it)?.asImageBitmap() }
+                (runCatching { context.assets.open("kz/pixel/$id.webp") }.getOrNull()
+                    ?: context.assets.open("kz/characters/$id.webp")).use { BitmapFactory.decodeStream(it)?.asImageBitmap() }
             } catch (_: Exception) {
                 null
             }

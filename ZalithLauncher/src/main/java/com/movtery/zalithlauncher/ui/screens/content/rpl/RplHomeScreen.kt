@@ -279,7 +279,7 @@ fun RplHomeScreen(
                     onGraphics = openGraphics,
                     onHardware = openHardware,
                     onRest = openRest,
-                    onWeb = openWeb,
+                    onStudio = openWeb,
                     onWallpaper = onOpenWallpaper
                 )
 
@@ -307,7 +307,7 @@ private fun Sidebar(
     onGraphics: () -> Unit,
     onHardware: () -> Unit,
     onRest: () -> Unit,
-    onWeb: () -> Unit,
+    onStudio: () -> Unit,
     onWallpaper: () -> Unit
 ) {
     Column(
@@ -329,7 +329,7 @@ private fun Sidebar(
         SidebarItem(R.drawable.ic_dashboard_filled, R.string.rpl_gfx_title, onGraphics)
         SidebarItem(R.drawable.ic_dashboard_filled, R.string.rpl_hw_title, onHardware)
         SidebarItem(R.drawable.ic_coffee_filled, R.string.rpl_rest_title, onRest)
-        SidebarItem(R.drawable.ic_music_note, R.string.rpl_web_title, onWeb)
+        SidebarItem(R.drawable.ic_music_note, R.string.rpl_web_title, onStudio)
         SidebarItem(R.drawable.ic_photo_library_outlined, R.string.rpl_wallpaper_square, onWallpaper)
         SidebarItem(R.drawable.ic_public, R.string.rpl_web, onWeb)
     }

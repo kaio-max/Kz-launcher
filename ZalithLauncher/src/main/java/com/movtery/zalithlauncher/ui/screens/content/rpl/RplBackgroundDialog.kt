@@ -319,7 +319,7 @@ fun RplBackgroundDialog(
                     }
                     //Kz Launcher: alterna entre preencher a tela e encaixar a foto inteira
                     OutlinedButton(
-                        onClick = { LauncherSettings.homeWallpaperFit.save(!LauncherSettings.homeWallpaperFit.state) }
+                        onClick = { LauncherSettings.homeWallpaperFit.save(!LauncherSettings.homeWallpaperFit.getValue()) }
                     ) {
                         Text(
                             text = stringResource(

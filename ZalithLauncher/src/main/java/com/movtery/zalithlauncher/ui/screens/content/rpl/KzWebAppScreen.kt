@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.weight
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -34,10 +33,13 @@ import com.movtery.zalithlauncher.R
 object KzWebAppStore {
     private const val PREFS = "kz_web"
 
+    /** Endereço padrão do estúdio; a pessoa pode trocar no campo e o novo endereço fica salvo. */
+    const val DEFAULT_URL = "https://playmusictheory.net/play"
+
     fun load(context: Context): String = try {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("url", "").orEmpty()
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("url", null) ?: DEFAULT_URL
     } catch (_: Exception) {
-        ""
+        DEFAULT_URL
     }
 
     fun save(context: Context, url: String) {
@@ -59,7 +61,8 @@ object KzWebAppStore {
 fun KzWebAppScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     var address by remember { mutableStateOf(KzWebAppStore.load(context)) }
-    var openUrl by remember { mutableStateOf<String?>(null) }
+    //Abre direto o endereço salvo (ou o padrão) ao entrar na tela
+    var openUrl by remember { mutableStateOf(KzWebAppStore.normalize(address)) }
 
     Column(modifier.fillMaxSize()) {
         Row(

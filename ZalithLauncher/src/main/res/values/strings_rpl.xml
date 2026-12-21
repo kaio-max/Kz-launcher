@@ -370,4 +370,19 @@
     <string name="rpl_kb_mayu_28">I am Mayu, the intelligence assistant of Kz Launcher. Yes, I am an AI.</string>
     <string name="rpl_kb_mayu_29">The main features are the KZ Graphics Engine report, the KZ Graphics mod with presets, the log analysis and the characters.</string>
     <string name="rpl_kb_mayu_30">I cannot promise a fixed FPS, test on your device, or change game files without your confirmation.</string>
+    <string name="rpl_hw_title">Hardware monitor</string>
+    <string name="rpl_hw_section_hw">Device</string>
+    <string name="rpl_hw_ram">Memory: %1$d MB free of %2$d MB</string>
+    <string name="rpl_hw_cores">CPU cores: %1$d</string>
+    <string name="rpl_hw_freq">Max CPU frequency: %1$s MHz</string>
+    <string name="rpl_hw_unknown">not available on this device</string>
+    <string name="rpl_hw_heap">Memory reserved for Minecraft: %1$d MB</string>
+    <string name="rpl_hw_refresh">Refresh</string>
+    <string name="rpl_hw_section_advice">Notifications and recommendations</string>
+    <string name="rpl_hw_adv_ram_total">This device has less than 6 GB of RAM. Use the Performance preset and avoid shaders.</string>
+    <string name="rpl_hw_adv_ram_free">Less than 1 GB of RAM is free right now. Close background apps before playing.</string>
+    <string name="rpl_hw_adv_heap">The memory reserved for Minecraft is under 2 GB. Heavy modpacks may crash.</string>
+    <string name="rpl_hw_adv_hot">The device is hot. Stop the game and let it cool down before continuing.</string>
+    <string name="rpl_hw_adv_ok">No problems found in the current readings.</string>
+    <string name="rpl_hw_note">These are simple rules based on the readings above. They are not an FPS test and do not promise any frame rate.</string>
 </resources>

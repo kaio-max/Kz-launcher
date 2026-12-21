@@ -40,7 +40,7 @@ import com.movtery.zalithlauncher.R
 data class RplFrame(val scale: Float = 1f, val ox: Float = 0f, val oy: Float = 0f)
 
 object KzFrameStore {
-    private const val PREFS = "kz_wallpaper_frame"
+    private const val PREFS = "kz_wallpaper_frame_v2" //nova chave: enquadramentos antigos são ignorados
 
     /** Valor atual, lido pela Home e atualizado pelo editor. */
     val current = mutableStateOf(RplFrame())

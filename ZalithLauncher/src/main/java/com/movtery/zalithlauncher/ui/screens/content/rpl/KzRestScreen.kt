@@ -43,6 +43,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.EaseIn
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.tween
@@ -354,6 +356,9 @@ private fun PlacedSquare(
         label = "kzWalkPhase"
     )
     val density = LocalDensity.current.density
+    // Queda do alto da tela até a posição do personagem, ao ser colocado
+    val fall = remember(placed.id) { Animatable(0f) }
+    LaunchedEffect(placed.id) { fall.animateTo(1f, tween(900, easing = EaseIn)) }
     Box(
         modifier = Modifier
             .offset { IntOffset((placed.fx * freeW).roundToInt(), (placed.fy * freeH).roundToInt()) }
@@ -375,7 +380,8 @@ private fun PlacedSquare(
                 val goingRight = walkPhase < 1f
                 val walkX = if (goingRight) walkPhase * 2f - 1f else 1f - (walkPhase - 1f) * 2f
                 translationX = walkX * 24f * density
-                translationY = KzRunBob[runStep.toInt().coerceIn(0, KzRunBob.size - 1)] * density
+                translationY = -(placed.fy * freeH) * (1f - fall.value) +
+                    KzRunBob[runStep.toInt().coerceIn(0, KzRunBob.size - 1)] * density
                 scaleX = if (goingRight) 1f else -1f
             }
         )

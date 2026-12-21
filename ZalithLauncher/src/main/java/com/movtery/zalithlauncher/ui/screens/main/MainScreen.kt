@@ -206,7 +206,6 @@ fun MainScreen(
             contentScale = ContentScale.Crop,
             colorFilter = RplVividFilter
         )
-        Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.15f)))
     } else if (rplHome) {
         //Kz Launcher: default wallpaper until the player picks one
         RplDefaultWallpaper(modifier = Modifier.fillMaxSize())

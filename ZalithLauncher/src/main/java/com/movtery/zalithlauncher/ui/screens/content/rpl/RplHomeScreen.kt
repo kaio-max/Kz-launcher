@@ -255,7 +255,6 @@ fun RplHomeScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     //keeps white text readable over the player's own background
-                    .background(if (hasCustomBackground) Color.Black.copy(alpha = 0.35f) else Color.Transparent)
                     .padding(start = 8.dp, end = 8.dp, bottom = 8.dp)
             ) {
                 Sidebar(

@@ -20,6 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.ImageBitmap
@@ -82,9 +83,10 @@ fun Modifier.rplWallpaperAdjust(frame: RplFrame, brightness: Int): Modifier = th
     .drawWithContent {
         drawContent()
         if (brightness < 100) {
-            drawRect(Color.Black, alpha = ((100 - brightness) / 60f * 0.6f).coerceIn(0f, 0.6f))
+            drawRect(Color.Black, alpha = ((100 - brightness) / 100f).coerceIn(0f, 0.9f))
         } else if (brightness > 100) {
-            drawRect(Color.White, alpha = ((brightness - 100) / 60f * 0.5f).coerceIn(0f, 0.5f))
+            // Plus soma luz à imagem: deixa as cores mais claras sem apagar o contraste
+            drawRect(Color.White, alpha = ((brightness - 100) / 100f * 0.6f).coerceIn(0f, 0.6f), blendMode = BlendMode.Plus)
         }
     }
 

@@ -55,7 +55,7 @@ object LauncherSettings : SettingsRegistry() {
      */
     val rplBackgroundInit = boolSetting("rplBackgroundInit", false)
     //Kz Launcher: brilho do wallpaper da Home (100 = normal)
-    val homeWallpaperBrightness = intSetting("homeWallpaperBrightness", 100, 40..160)
+    val homeWallpaperBrightness = intSetting("homeWallpaperBrightness", 100, 20..180)
 
     /**
      * Kz Launcher: id of the background preset in use, empty when the player picked an own image or video

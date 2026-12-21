@@ -220,7 +220,7 @@ fun RplBackgroundDialog(
                     Slider(
                         value = brightness.toFloat(),
                         onValueChange = { LauncherSettings.homeWallpaperBrightness.save(it.roundToInt()) },
-                        valueRange = 40f..160f,
+                        valueRange = 20f..180f,
                         enabled = hasBackground || homeWallpaper != null
                     )
                 }

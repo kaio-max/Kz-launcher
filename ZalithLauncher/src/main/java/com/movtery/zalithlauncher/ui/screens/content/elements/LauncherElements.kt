@@ -623,13 +623,6 @@ fun Background(
             if (dim > 0) {
                 Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = dim / 100f)))
             }
-            Box(
-                modifier = Modifier.fillMaxSize().background(
-                    Brush.radialGradient(
-                        colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.35f))
-                    )
-                )
-            )
         }
     }
 }

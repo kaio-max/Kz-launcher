@@ -42,13 +42,45 @@ public final class KzConfig {
         return Boolean.parseBoolean(props.getProperty("menu", "true"));
     }
 
-    /** Perfil escrito pelo launcher (balanced, performance, quality...). */
-    public String profile() {
-        return props.getProperty("profile", "balanced");
-    }
-
     public void setMenuEnabled(boolean enabled) {
         props.setProperty("menu", Boolean.toString(enabled));
+        save();
+    }
+
+    /** Perfil que o jogo aplicou por último (performance, balanced, quality) ou vazio. */
+    public String preset() {
+        return props.getProperty("preset", "");
+    }
+
+    public void setPreset(String preset) {
+        props.setProperty("preset", preset);
+        save();
+    }
+
+    /** Perfil escrito pelo launcher (chave "profile"), só para exibir. */
+    public String launcherProfile() {
+        return props.getProperty("profile", "");
+    }
+
+    public boolean hasOriginals() {
+        return props.containsKey("orig.view");
+    }
+
+    public void putOriginal(String key, String value) {
+        props.setProperty("orig." + key, value);
+    }
+
+    public String original(String key, String fallback) {
+        return props.getProperty("orig." + key, fallback);
+    }
+
+    public void clearOriginals() {
+        props.keySet().removeIf(k -> ((String) k).startsWith("orig."));
+        save();
+    }
+
+    /** Grava tudo de uma vez (usado depois de guardar os valores originais). */
+    public void saveNow() {
         save();
     }
 

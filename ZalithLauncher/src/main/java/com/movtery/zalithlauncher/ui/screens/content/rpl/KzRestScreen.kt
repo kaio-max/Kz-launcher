@@ -42,6 +42,12 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -317,6 +323,9 @@ private val DEFAULT_SPOTS = listOf(
     0.60f to 0.25f,
 )
 
+// Deslocamento vertical (dp) por quadro, medido da animação de referência de corrida
+private val KzRunBob = floatArrayOf(1.25f, 1.25f, 1f, 4.25f, 5.25f, -2.5f, -3f, -3f, -3f, 0f)
+
 @Composable
 private fun PlacedSquare(
     bubble: String?,
@@ -329,6 +338,16 @@ private fun PlacedSquare(
 ) {
     val dragState by rememberUpdatedState(onDrag)
     val endState by rememberUpdatedState(onDragEnd)
+    // Balanço de corrida: ritmo medido na referência (10 quadros, 130 ms por quadro)
+    val runTransition = rememberInfiniteTransition(label = "kzRun")
+    val runStep by runTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 10f,
+        animationSpec = infiniteRepeatable(tween(1300, easing = LinearEasing)),
+        label = "kzRunStep"
+    )
+    val density = LocalDensity.current.density
+    val bobDp = KzRunBob[runStep.toInt().coerceIn(0, KzRunBob.size - 1)]
     Box(
         modifier = Modifier
             .offset { IntOffset((placed.fx * freeW).roundToInt(), (placed.fy * freeH).roundToInt()) }
@@ -343,7 +362,7 @@ private fun PlacedSquare(
                 }
             }
     ) {
-        AvatarImage(placed.id, Modifier.fillMaxSize())
+        AvatarImage(placed.id, Modifier.fillMaxSize().graphicsLayer { translationY = bobDp * density })
         // Balão da fala, acima do quadrado
         bubble?.let { text ->
             Box(

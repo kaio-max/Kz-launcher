@@ -17,7 +17,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: release apk (arm64)
-          run-id: 50770664387
+          run-id: 50775382237
           github-token: ${{ github.token }}
           path: apk
 
@@ -53,7 +53,7 @@ jobs:
             for A in $(gh api "repos/$GITHUB_REPOSITORY/releases/$REL/assets" -q '.[] | select(.name=="KzLauncher-arm64.apk") | .id'); do
               gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$A"
             done
-            gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$REL" -f body="Versão 99 (versionCode 200099). Removida a névoa escura sobre o fundo (vinheta e escurecimento da Home). Brilho com alcance maior: 20% a 180%, mais forte nos dois lados." >/dev/null
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$REL" -f body="Versão 100 (versionCode 200100). Brilho e enquadramento voltam ao padrão (sem escurecimento nem zoom salvos antigos). Ajuste novo só quando você mexer." >/dev/null
             gh api "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$REL/assets?name=KzLauncher-arm64.apk" \
               -H "Content-Type: application/vnd.android.package-archive" --input KzLauncher-arm64.apk >/dev/null
             for A in $(gh api "repos/$GITHUB_REPOSITORY/releases/$REL/assets" -q '.[] | select(.name=="kzgraphics-0.2.0.jar") | .id'); do

@@ -168,52 +168,25 @@ fun KzRestScreen(modifier: Modifier = Modifier) {
     }
     LaunchedEffect(state.music, player) { musicError = state.music != null && player == null }
 
-    // Conversa entre os personagens da mesa, usando a chave do Gemini salva no app.
-    val apiKey = remember { LauncherSettings.rplGeminiKey.getValue() }
+    // Conversa entre os personagens da mesa: frases simples, sem internet e sem chave.
     var bubble by remember { mutableStateOf<Pair<String, String>?>(null) }
-    // Aviso na tela quando a conversa não acontece (sem chave ou a IA não respondeu)
-    var aiStatus by remember { mutableStateOf<String?>(null) }
     val placedIds = state.placed.map { it.id }
-    LaunchedEffect(placedIds.joinToString(), apiKey) {
-        if (placedIds.size < 2) {
-            aiStatus = null
-            return@LaunchedEffect
-        }
-        if (apiKey.isBlank()) {
-            aiStatus = "Sem chave de IA. Abra um personagem em Personagens, toque em Chave de IA e cole a chave."
-            return@LaunchedEffect
-        }
-        val recent = mutableListOf<String>()
+    LaunchedEffect(placedIds.joinToString()) {
+        if (placedIds.size < 2) return@LaunchedEffect
         var turn = 0
-        delay(2_000) // primeira fala logo ao colocar os personagens
+        delay(2_000)
         while (true) {
             val speakerId = placedIds[turn % placedIds.size]
-            turn++
-            val speaker = KzCharacters.firstOrNull { it.id == speakerId } ?: continue
-            val others = placedIds.filter { it != speakerId }
-                .mapNotNull { id -> KzCharacters.firstOrNull { it.id == id }?.name }
-            val prompt = "Você é ${speaker.name} numa mesa com ${others.joinToString(", ")}. " +
-                "Diga UMA fala curta (até 2 frases), no seu jeito, para eles, sobre algo do dia a dia, " +
-                "como o trabalho ser difícil ou cansativo. Sem aspas, sem começar com o seu nome." +
-                (if (recent.isNotEmpty()) " Falas recentes: ${recent.takeLast(4).joinToString(" | ")}" else "")
-            val reply = KzAiClient.ask(
-                apiKey,
-                speaker,
-                listOf(KzChatMessage(false, prompt, System.currentTimeMillis(), animate = false)),
-                allowHandoff = false
-            )
-            val text = reply?.text?.trim().orEmpty()
-            if (text.isNotBlank()) {
-                val line = text.take(160)
-                recent += "${speaker.name}: $line"
-                aiStatus = null
-                bubble = speakerId to line
-                delay(10_000)
+            val speaker = KzCharacters.firstOrNull { it.id == speakerId }
+            if (speaker != null) {
+                val others = placedIds.filter { it != speakerId }
+                    .mapNotNull { id -> KzCharacters.firstOrNull { it.id == id }?.name }
+                bubble = speakerId to KzWeakTalk.line(speaker.name, others, turn)
+                delay(9_000)
                 bubble = null
-            } else {
-                aiStatus = "A IA não respondeu. Confira a chave em Personagens > Chave de IA, ou o limite diário do Gemini."
             }
-            delay(15_000) // espera antes da próxima fala
+            turn++
+            delay(12_000)
         }
     }
 
@@ -292,17 +265,6 @@ fun KzRestScreen(modifier: Modifier = Modifier) {
                         fontSize = 12.sp,
                         color = Color.White,
                         modifier = Modifier.padding(top = 8.dp)
-                    )
-                }
-                aiStatus?.let { msg ->
-                    Text(
-                        msg,
-                        fontSize = 12.sp,
-                        color = Color(0xFFFFB4AB),
-                        modifier = Modifier
-                            .padding(top = 8.dp)
-                            .background(Color.Black.copy(alpha = 0.6f))
-                            .padding(horizontal = 10.dp, vertical = 4.dp)
                     )
                 }
             }

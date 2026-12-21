@@ -1,6 +1,7 @@
 package com.movtery.zalithlauncher.ui.screens.content.rpl
 
 import android.content.Context
+import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTransformGestures
@@ -20,9 +21,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -45,10 +46,13 @@ object KzFrameStore {
 
     fun load(context: Context): RplFrame = try {
         val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        // Limita de novo ao carregar: nunca deixa uma borda descoberta
+        val scale = p.getFloat("scale", 1f).coerceIn(1f, 4f)
+        val maxOff = (scale - 1f) / 2f
         RplFrame(
-            scale = p.getFloat("scale", 1f).coerceIn(1f, 4f),
-            ox = p.getFloat("ox", 0f),
-            oy = p.getFloat("oy", 0f)
+            scale = scale,
+            ox = p.getFloat("ox", 0f).coerceIn(-maxOff, maxOff),
+            oy = p.getFloat("oy", 0f).coerceIn(-maxOff, maxOff)
         )
     } catch (_: Exception) {
         RplFrame()
@@ -67,21 +71,35 @@ object KzFrameStore {
     }
 }
 
-/** Saturação (como antes) combinada com o brilho escolhido. 100 = brilho normal. */
-fun rplHomeFilter(brightness: Int): ColorFilter {
-    val m = ColorMatrix().apply { setToSaturation(1.35f) }
-    val b = brightness / 100f
-    m.timesAssign(
-        ColorMatrix(
-            floatArrayOf(
-                b, 0f, 0f, 0f, 0f,
-                0f, b, 0f, 0f, 0f,
-                0f, 0f, b, 0f, 0f,
-                0f, 0f, 0f, 1f, 0f
-            )
-        )
-    )
-    return ColorFilter.colorMatrix(m)
+/** Aplica enquadramento (zoom e posição) e brilho ao fundo, seja a foto da Home ou o fundo da galeria. */
+fun Modifier.rplWallpaperAdjust(frame: RplFrame, brightness: Int): Modifier = this
+    .graphicsLayer {
+        scaleX = frame.scale
+        scaleY = frame.scale
+        translationX = frame.ox * size.width
+        translationY = frame.oy * size.height
+    }
+    .drawWithContent {
+        drawContent()
+        if (brightness < 100) {
+            drawRect(Color.Black, alpha = ((100 - brightness) / 60f * 0.6f).coerceIn(0f, 0.6f))
+        } else if (brightness > 100) {
+            drawRect(Color.White, alpha = ((brightness - 100) / 60f * 0.5f).coerceIn(0f, 0.5f))
+        }
+    }
+
+/** Decodifica a imagem da galeria reduzida, para o editor de enquadramento. */
+fun decodeSampledFile(path: String?): ImageBitmap? {
+    if (path == null) return null
+    return try {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(path, bounds)
+        var sample = 1
+        while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= 1080) sample *= 2
+        BitmapFactory.decodeFile(path, BitmapFactory.Options().apply { inSampleSize = sample })?.asImageBitmap()
+    } catch (_: Exception) {
+        null
+    }
 }
 
 /** Tela cheia: a foto aparece sem opções. Só dá para arrastar e aproximar, e tem Salvar e Redefinir padrão. */

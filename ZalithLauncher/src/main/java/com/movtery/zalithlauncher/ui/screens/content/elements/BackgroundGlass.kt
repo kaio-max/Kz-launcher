@@ -75,7 +75,8 @@ fun Modifier.backgroundGlass(
     color: Color,
     enabled: Boolean = true,
 ): Modifier {
-    if (LauncherSettings.backgroundBlurType.state == BackgroundBlur.Background) return this
+    //Kz Launcher: desfoque removido dos painéis
+    return this
     if (!enabled) return this
     val background = LocalBackgroundViewModel.current?.takeIf { it.isValid } ?: return this
     if (blur <= 0 || LauncherSettings.launcherBackgroundOpacity.state >= 100) return this

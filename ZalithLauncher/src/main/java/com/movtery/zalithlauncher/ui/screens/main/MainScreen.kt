@@ -118,7 +118,7 @@ import com.movtery.zalithlauncher.ui.screens.content.navigateToDownload
 import com.movtery.zalithlauncher.ui.screens.content.rpl.RplBackground
 import com.movtery.zalithlauncher.ui.screens.content.rpl.RplBackgroundDialog
 import com.movtery.zalithlauncher.ui.screens.content.rpl.KzFrameStore
-import com.movtery.zalithlauncher.ui.screens.content.rpl.rplHomeFilter
+import com.movtery.zalithlauncher.ui.screens.content.rpl.rplWallpaperAdjust
 import com.movtery.zalithlauncher.ui.screens.content.rpl.RplHomeScreen
 import com.movtery.zalithlauncher.ui.screens.content.rpl.table.CharacterTableScreen
 import com.movtery.zalithlauncher.ui.screens.content.rpl.KzChatScreen
@@ -202,16 +202,9 @@ fun MainScreen(
         Image(
             bitmap = homeWallpaper,
             contentDescription = null,
-            modifier = Modifier
-                .fillMaxSize()
-                .graphicsLayer {
-                    scaleX = frame.scale
-                    scaleY = frame.scale
-                    translationX = frame.ox * size.width
-                    translationY = frame.oy * size.height
-                },
+            modifier = Modifier.fillMaxSize().rplWallpaperAdjust(frame, brightness),
             contentScale = ContentScale.Crop,
-            colorFilter = rplHomeFilter(brightness)
+            colorFilter = RplVividFilter
         )
         Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.15f)))
     } else if (rplHome) {

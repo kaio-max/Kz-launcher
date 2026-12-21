@@ -78,6 +78,8 @@ import com.movtery.zalithlauncher.game.version.installed.Version
 import com.movtery.zalithlauncher.game.version.installed.utils.isBiggerVer
 import com.movtery.zalithlauncher.game.version.installed.utils.isLowerVer
 import com.movtery.zalithlauncher.setting.LauncherSettings
+import com.movtery.zalithlauncher.ui.screens.content.rpl.KzFrameStore
+import com.movtery.zalithlauncher.ui.screens.content.rpl.rplWallpaperAdjust
 import com.movtery.zalithlauncher.setting.enums.BackgroundBlur
 import com.movtery.zalithlauncher.ui.AndroidStringText
 import com.movtery.zalithlauncher.ui.androidText
@@ -570,24 +572,20 @@ fun Background(
         else -> BackgroundContentKind.NONE
     }
     val blurDecision = resolveBackgroundBlur(contentKind, blur, opacity)
-    val backgroundBlurEnabled = backgroundMode && blurDecision.enabled
+    val backgroundBlurEnabled = false //Kz Launcher: desfoque removido
     val backgroundFrame = viewModel.blurredBackgroundFrame
     val density = LocalDensity.current
 
     Box(
         modifier = modifier
+            //Kz Launcher: sem desfoque. Só o enquadramento e o brilho escolhidos pelo jogador.
+            .rplWallpaperAdjust(KzFrameStore.current.value, LauncherSettings.homeWallpaperBrightness.state)
             .backgroundCapture(
                 store = viewModel,
-                recordContent = blurDecision.captureFrames,
-                displayBlurred = backgroundBlurEnabled && blurDecision.captureFrames,
-                blurRadiusPx = blur * density.density,
-                whiteOverlayAlpha = if (
-                    backgroundBlurEnabled && backgroundFrame?.whiteOverlayApplied != true
-                ) {
-                    whiteOverlayAlpha(blur)
-                } else {
-                    0f
-                }
+                recordContent = false,
+                displayBlurred = false,
+                blurRadiusPx = 0f,
+                whiteOverlayAlpha = 0f
             )
     ) {
         if (viewModel.isValid) {

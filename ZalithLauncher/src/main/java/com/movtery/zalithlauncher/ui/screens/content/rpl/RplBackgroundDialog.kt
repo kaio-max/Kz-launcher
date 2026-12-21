@@ -52,6 +52,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -78,6 +80,7 @@ import com.movtery.zalithlauncher.utils.string.getMessageOrToString
 import com.movtery.zalithlauncher.viewmodel.BackgroundViewModel
 import com.movtery.zalithlauncher.viewmodel.ErrorViewModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -97,9 +100,17 @@ fun RplBackgroundDialog(
     //Kz Launcher: brilho e enquadramento do wallpaper da Home
     val brightness = LauncherSettings.homeWallpaperBrightness.state
     val homeWallpaper = rememberActiveHomeWallpaper()
+    //Fundo da galeria (imagem) usado no editor quando a Home não tem foto própria
+    val galleryFile = backgroundViewModel.backgroundFile
+    val galleryBitmap by produceState<ImageBitmap?>(null, galleryFile, backgroundViewModel.isImage) {
+        value = if (backgroundViewModel.isImage) {
+            withContext(Dispatchers.IO) { decodeSampledFile(galleryFile.path) }
+        } else null
+    }
+    val editBitmap = homeWallpaper ?: galleryBitmap
     var showFrameEditor by remember { mutableStateOf(false) }
-    if (showFrameEditor && homeWallpaper != null) {
-        RplFrameEditor(bitmap = homeWallpaper, onDismiss = { showFrameEditor = false })
+    if (showFrameEditor && editBitmap != null) {
+        RplFrameEditor(bitmap = editBitmap, onDismiss = { showFrameEditor = false })
     }
     val dim = LauncherSettings.launcherBackgroundDim.state
     val hasBackground = backgroundViewModel.isValid
@@ -210,7 +221,7 @@ fun RplBackgroundDialog(
                         value = brightness.toFloat(),
                         onValueChange = { LauncherSettings.homeWallpaperBrightness.save(it.roundToInt()) },
                         valueRange = 40f..160f,
-                        enabled = homeWallpaper != null
+                        enabled = hasBackground || homeWallpaper != null
                     )
                 }
 
@@ -330,7 +341,7 @@ fun RplBackgroundDialog(
                     }
                     //Kz Launcher: abre o editor de enquadramento (só arrastar e aproximar)
                     OutlinedButton(
-                        enabled = homeWallpaper != null,
+                        enabled = editBitmap != null,
                         onClick = { showFrameEditor = true }
                     ) {
                         Text(text = stringResource(R.string.rpl_bg_frame))

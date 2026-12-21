@@ -49,7 +49,6 @@ import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -546,12 +545,6 @@ private fun ChatBubble(message: KzChatMessage, characterName: String, avatarId: 
             Column(
                 modifier = Modifier
                     .widthIn(max = 260.dp)
-                    .shadow(
-                        elevation = if (message.fromAssistant) 8.dp else 0.dp,
-                        shape = shape,
-                        ambientColor = accent,
-                        spotColor = accent
-                    )
                     .clip(shape)
                     .background(Color.White.copy(alpha = 0.07f))
                     .border(

@@ -171,13 +171,22 @@ fun KzRestScreen(modifier: Modifier = Modifier) {
     // Conversa entre os personagens da mesa, usando a chave do Gemini salva no app.
     val apiKey = remember { LauncherSettings.rplGeminiKey.getValue() }
     var bubble by remember { mutableStateOf<Pair<String, String>?>(null) }
+    // Aviso na tela quando a conversa não acontece (sem chave ou a IA não respondeu)
+    var aiStatus by remember { mutableStateOf<String?>(null) }
     val placedIds = state.placed.map { it.id }
     LaunchedEffect(placedIds.joinToString(), apiKey) {
-        if (placedIds.size < 2 || apiKey.isBlank()) return@LaunchedEffect
+        if (placedIds.size < 2) {
+            aiStatus = null
+            return@LaunchedEffect
+        }
+        if (apiKey.isBlank()) {
+            aiStatus = "Sem chave de IA. Abra um personagem em Personagens, toque em Chave de IA e cole a chave."
+            return@LaunchedEffect
+        }
         val recent = mutableListOf<String>()
         var turn = 0
+        delay(2_000) // primeira fala logo ao colocar os personagens
         while (true) {
-            delay(25_000) // espaça as falas para não gastar a cota gratuita à toa
             val speakerId = placedIds[turn % placedIds.size]
             turn++
             val speaker = KzCharacters.firstOrNull { it.id == speakerId } ?: continue
@@ -197,10 +206,14 @@ fun KzRestScreen(modifier: Modifier = Modifier) {
             if (text.isNotBlank()) {
                 val line = text.take(160)
                 recent += "${speaker.name}: $line"
+                aiStatus = null
                 bubble = speakerId to line
-                delay(7_000)
+                delay(10_000)
                 bubble = null
+            } else {
+                aiStatus = "A IA não respondeu. Confira a chave em Personagens > Chave de IA, ou o limite diário do Gemini."
             }
+            delay(15_000) // espera antes da próxima fala
         }
     }
 
@@ -279,6 +292,17 @@ fun KzRestScreen(modifier: Modifier = Modifier) {
                         fontSize = 12.sp,
                         color = Color.White,
                         modifier = Modifier.padding(top = 8.dp)
+                    )
+                }
+                aiStatus?.let { msg ->
+                    Text(
+                        msg,
+                        fontSize = 12.sp,
+                        color = Color(0xFFFFB4AB),
+                        modifier = Modifier
+                            .padding(top = 8.dp)
+                            .background(Color.Black.copy(alpha = 0.6f))
+                            .padding(horizontal = 10.dp, vertical = 4.dp)
                     )
                 }
             }

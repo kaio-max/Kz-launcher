@@ -327,13 +327,17 @@ private fun CharacterPage(
         ) {
             val bmp = bitmap
             if (bmp != null) {
+                val cardShape = RoundedCornerShape(32.dp)
                 Image(
                     bitmap = bmp,
                     contentDescription = entry.name,
-                    contentScale = ContentScale.Fit,
-                    alignment = Alignment.BottomCenter,
+                    contentScale = ContentScale.Crop,
+                    alignment = Alignment.Center,
                     modifier = Modifier
-                        .fillMaxHeight()
+                        .fillMaxHeight(0.82f)
+                        .aspectRatio(1f)
+                        .clip(cardShape)
+                        .border(1.dp, entry.accent.copy(alpha = 0.5f), cardShape)
                         .graphicsLayer {
                             // Respiração: sobe e desce a partir dos pés, quase imperceptível.
                             transformOrigin = TransformOrigin(0.5f, 1f)

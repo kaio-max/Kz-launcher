@@ -15,7 +15,7 @@ data class CharacterEntry(
     val name: String,
     val role: String,
     val accent: Color,
-    val bodyAsset: String = "kz/bodies/$id.webp",
+    val bodyAsset: String = "kz/characters/$id.webp",
 )
 
 object CharacterCatalog {

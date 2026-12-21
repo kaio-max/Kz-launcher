@@ -385,4 +385,15 @@
     <string name="rpl_hw_adv_hot">O aparelho está quente. Pare o jogo e deixe esfriar antes de continuar.</string>
     <string name="rpl_hw_adv_ok">Nenhum problema nas leituras atuais.</string>
     <string name="rpl_hw_note">São regras simples sobre as leituras acima. Não é um teste de FPS e não promete taxa de quadros.</string>
+    <string name="rpl_rest_title">Kz Rest</string>
+    <string name="rpl_rest_music">Música</string>
+    <string name="rpl_rest_wallpaper">Wallpaper</string>
+    <string name="rpl_rest_add">+ Personagem</string>
+    <string name="rpl_rest_play">Tocar</string>
+    <string name="rpl_rest_pause">Pausar</string>
+    <string name="rpl_rest_music_error">Não consegui abrir este áudio. Escolha outro.</string>
+    <string name="rpl_rest_full">Já tem %1$d personagens. Remova um para adicionar outro.</string>
+    <string name="rpl_rest_close">Fechar</string>
+    <string name="rpl_rest_pick_title">Escolha um personagem</string>
+    <string name="rpl_rest_remove">Remover</string>
 </resources>

@@ -385,4 +385,15 @@
     <string name="rpl_hw_adv_hot">The device is hot. Stop the game and let it cool down before continuing.</string>
     <string name="rpl_hw_adv_ok">No problems found in the current readings.</string>
     <string name="rpl_hw_note">These are simple rules based on the readings above. They are not an FPS test and do not promise any frame rate.</string>
+    <string name="rpl_rest_title">Kz Rest</string>
+    <string name="rpl_rest_music">Music</string>
+    <string name="rpl_rest_wallpaper">Wallpaper</string>
+    <string name="rpl_rest_add">+ Character</string>
+    <string name="rpl_rest_play">Play</string>
+    <string name="rpl_rest_pause">Pause</string>
+    <string name="rpl_rest_music_error">Could not open this audio file. Pick another one.</string>
+    <string name="rpl_rest_full">You already have %1$d characters. Remove one to add another.</string>
+    <string name="rpl_rest_close">Close</string>
+    <string name="rpl_rest_pick_title">Choose a character</string>
+    <string name="rpl_rest_remove">Remove</string>
 </resources>

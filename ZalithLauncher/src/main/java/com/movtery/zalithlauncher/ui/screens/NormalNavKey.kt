@@ -53,6 +53,10 @@ sealed interface NormalNavKey : TitledNavKey {
     @Serializable data object HardwareMonitor : NormalNavKey {
         @Contextual override val title: AndroidStringText = androidText(R.string.rpl_hw_title)
     }
+
+    @Serializable data object RestMode : NormalNavKey {
+        @Contextual override val title: AndroidStringText = androidText(R.string.rpl_rest_title)
+    }
     /** 账号管理屏幕 */
     @Serializable data class AccountManager(
         val loginMenu: FirstLoginMenu = FirstLoginMenu.NONE

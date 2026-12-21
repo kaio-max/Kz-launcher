@@ -406,4 +406,5 @@
     <string name="rpl_bg_frame">Adjust framing</string>
     <string name="rpl_fr_save">Save</string>
     <string name="rpl_fr_reset">Reset to default</string>
+    <string name="rpl_music_search">Search music</string>
 </resources>

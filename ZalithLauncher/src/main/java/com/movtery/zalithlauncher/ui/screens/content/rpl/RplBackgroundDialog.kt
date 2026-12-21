@@ -294,17 +294,28 @@ fun RplBackgroundDialog(
                     }
                     //Kz Launcher: toque numa música para tocar; a atual vem marcada com ▶
                     if (musicNames.isNotEmpty()) {
+                        //Busca simples: filtra as músicas da biblioteca pelo nome
+                        var musicQuery by remember { mutableStateOf("") }
+                        androidx.compose.material3.OutlinedTextField(
+                            value = musicQuery,
+                            onValueChange = { musicQuery = it },
+                            singleLine = true,
+                            label = { Text(text = stringResource(R.string.rpl_music_search)) },
+                            modifier = Modifier.fillMaxWidth()
+                        )
                         Column {
                             musicNames.forEachIndexed { i, name ->
-                                Text(
-                                    text = (if (i == musicCurrent) "▶  " else "") + name,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    fontWeight = if (i == musicCurrent) FontWeight.Bold else FontWeight.Normal,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clickable { RplMusic.select(i) }
-                                        .padding(vertical = 6.dp)
-                                )
+                                if (musicQuery.isBlank() || name.contains(musicQuery.trim(), ignoreCase = true)) {
+                                    Text(
+                                        text = (if (i == musicCurrent) "▶  " else "") + name,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = if (i == musicCurrent) FontWeight.Bold else FontWeight.Normal,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clickable { RplMusic.select(i) }
+                                            .padding(vertical = 6.dp)
+                                    )
+                                }
                             }
                         }
                     }

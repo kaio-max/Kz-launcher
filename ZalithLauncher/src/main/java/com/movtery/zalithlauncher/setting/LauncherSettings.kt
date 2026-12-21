@@ -54,8 +54,8 @@ object LauncherSettings : SettingsRegistry() {
      * Kz Launcher: the default black background was already put in place on first run
      */
     val rplBackgroundInit = boolSetting("rplBackgroundInit", false)
-    //Kz Launcher: false = preencher a tela (corta a foto); true = encaixar a foto inteira
-    val homeWallpaperFit = boolSetting("homeWallpaperFit", false)
+    //Kz Launcher: brilho do wallpaper da Home (100 = normal)
+    val homeWallpaperBrightness = intSetting("homeWallpaperBrightness", 100, 40..160)
 
     /**
      * Kz Launcher: id of the background preset in use, empty when the player picked an own image or video

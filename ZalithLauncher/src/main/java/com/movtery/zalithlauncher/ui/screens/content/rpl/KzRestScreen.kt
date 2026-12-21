@@ -3,6 +3,11 @@ package com.movtery.zalithlauncher.ui.screens.content.rpl
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.ImageDecoder
+import android.graphics.drawable.AnimatedImageDrawable
+import android.os.Build
+import android.widget.ImageView
+import android.widget.VideoView
 import android.media.MediaPlayer
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -56,6 +61,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.unit.sp
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.ui.screens.content.rpl.table.CharacterCatalog
@@ -159,19 +165,10 @@ fun KzRestScreen(modifier: Modifier = Modifier) {
     }
     LaunchedEffect(state.music, player) { musicError = state.music != null && player == null }
 
-    val wallpaper by produceState<ImageBitmap?>(null, state.wallpaper) {
-        value = state.wallpaper?.let { withContext(Dispatchers.IO) { decodeWallpaper(context, it) } }
-    }
-
     // Tela inteira: fundo opaco (ou o wallpaper escolhido) cobrindo toda a área.
     Box(modifier = modifier.fillMaxSize().background(Color(0xFF0B0B12))) {
-        wallpaper?.let {
-            Image(
-                bitmap = it,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize()
-            )
+        state.wallpaper?.let { uriString ->
+            RestWallpaper(uriString, Modifier.fillMaxSize())
             Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f)))
         }
 
@@ -215,7 +212,7 @@ fun KzRestScreen(modifier: Modifier = Modifier) {
                 Button(onClick = { pickMusic.launch(arrayOf("audio/*")) }) {
                     Text(stringResource(R.string.rpl_rest_music))
                 }
-                Button(onClick = { pickWallpaper.launch(arrayOf("image/*")) }) {
+                Button(onClick = { pickWallpaper.launch(arrayOf("image/*", "video/*")) }) {
                     Text(stringResource(R.string.rpl_rest_wallpaper))
                 }
                 Spacer(Modifier.weight(1f))
@@ -383,4 +380,69 @@ private fun decodeWallpaper(context: Context, uriString: String): ImageBitmap? =
     context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) }?.asImageBitmap()
 } catch (_: Exception) {
     null
+}
+
+/** Fundo do Kz Rest: foto, GIF animado ou vídeo. Vídeo toca em loop e sem som. */
+@Composable
+private fun RestWallpaper(uriString: String, modifier: Modifier) {
+    val context = LocalContext.current
+    val mime by produceState<String?>(null, uriString) {
+        value = withContext(Dispatchers.IO) {
+            try { context.contentResolver.getType(Uri.parse(uriString)) } catch (_: Exception) { null }
+        }
+    }
+    val kind = mime
+    when {
+        kind == null -> Box(modifier)
+        kind.startsWith("video/") -> key(uriString) {
+            val holder = remember { arrayOfNulls<VideoView>(1) }
+            DisposableEffect(Unit) { onDispose { holder[0]?.stopPlayback() } }
+            AndroidView(
+                modifier = modifier,
+                factory = { ctx ->
+                    VideoView(ctx).apply {
+                        setVideoURI(Uri.parse(uriString))
+                        setOnPreparedListener { mp ->
+                            mp.isLooping = true
+                            mp.setVolume(0f, 0f)
+                            start()
+                        }
+                        holder[0] = this
+                    }
+                }
+            )
+        }
+        kind == "image/gif" && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P -> key(uriString) {
+            AndroidView(
+                modifier = modifier,
+                factory = { ctx ->
+                    ImageView(ctx).apply {
+                        scaleType = ImageView.ScaleType.CENTER_CROP
+                        try {
+                            val drawable = ImageDecoder.decodeDrawable(
+                                ImageDecoder.createSource(ctx.contentResolver, Uri.parse(uriString))
+                            )
+                            setImageDrawable(drawable)
+                            (drawable as? AnimatedImageDrawable)?.start()
+                        } catch (_: Exception) {
+                            // GIF que não abre: fica o fundo escuro
+                        }
+                    }
+                }
+            )
+        }
+        else -> {
+            val bitmap by produceState<ImageBitmap?>(null, uriString) {
+                value = withContext(Dispatchers.IO) { decodeWallpaper(context, uriString) }
+            }
+            bitmap?.let {
+                Image(
+                    bitmap = it,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = modifier
+                )
+            }
+        }
+    }
 }

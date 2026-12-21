@@ -402,4 +402,8 @@
     <string name="rpl_web_empty">Cole o endereço do site acima e toque em Abrir. O endereço fica salvo para a próxima vez.</string>
     <string name="rpl_bg_fit">Encaixar foto inteira</string>
     <string name="rpl_bg_fill">Preencher a tela</string>
+    <string name="rpl_bg_brightness">Brilho</string>
+    <string name="rpl_bg_frame">Ajustar enquadramento</string>
+    <string name="rpl_fr_save">Salvar</string>
+    <string name="rpl_fr_reset">Redefinir padrão</string>
 </resources>

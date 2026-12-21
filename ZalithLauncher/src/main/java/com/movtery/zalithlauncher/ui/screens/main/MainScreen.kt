@@ -63,6 +63,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -115,7 +117,8 @@ import com.movtery.zalithlauncher.ui.screens.content.addoninfo.AddonInfoScreen
 import com.movtery.zalithlauncher.ui.screens.content.navigateToDownload
 import com.movtery.zalithlauncher.ui.screens.content.rpl.RplBackground
 import com.movtery.zalithlauncher.ui.screens.content.rpl.RplBackgroundDialog
-import com.movtery.zalithlauncher.ui.screens.content.rpl.RplFramedWallpaper
+import com.movtery.zalithlauncher.ui.screens.content.rpl.KzFrameStore
+import com.movtery.zalithlauncher.ui.screens.content.rpl.rplHomeFilter
 import com.movtery.zalithlauncher.ui.screens.content.rpl.RplHomeScreen
 import com.movtery.zalithlauncher.ui.screens.content.rpl.table.CharacterTableScreen
 import com.movtery.zalithlauncher.ui.screens.content.rpl.KzChatScreen
@@ -188,21 +191,28 @@ fun MainScreen(
     val rplHome = inLauncherScreen && (!isBackgroundValid || homeWallpaper != null)
     val contentColor = if (rplHome) Color.White else onBackgroundColor()
 
+    val context = LocalContext.current
     if (homeWallpaper != null) {
         //Kz Launcher: wallpaper chosen for the home screen only
         //Kz Launcher: full picture, sharp and more saturated, no border
-        if (LauncherSettings.homeWallpaperFit.state) {
-            //Kz Launcher: foto inteira centralizada, sem cortar
-            RplFramedWallpaper(bitmap = homeWallpaper, modifier = Modifier.fillMaxSize())
-        } else {
-            Image(
-                bitmap = homeWallpaper,
-                contentDescription = null,
-                modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Crop,
-                colorFilter = RplVividFilter
-            )
-        }
+        //Kz Launcher: enquadramento (zoom e posição) salvo pelo editor, e brilho escolhido
+        val frame = KzFrameStore.current.value
+        val brightness = LauncherSettings.homeWallpaperBrightness.state
+        LaunchedEffect(Unit) { KzFrameStore.current.value = KzFrameStore.load(context) }
+        Image(
+            bitmap = homeWallpaper,
+            contentDescription = null,
+            modifier = Modifier
+                .fillMaxSize()
+                .graphicsLayer {
+                    scaleX = frame.scale
+                    scaleY = frame.scale
+                    translationX = frame.ox * size.width
+                    translationY = frame.oy * size.height
+                },
+            contentScale = ContentScale.Crop,
+            colorFilter = rplHomeFilter(brightness)
+        )
         Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.15f)))
     } else if (rplHome) {
         //Kz Launcher: default wallpaper until the player picks one

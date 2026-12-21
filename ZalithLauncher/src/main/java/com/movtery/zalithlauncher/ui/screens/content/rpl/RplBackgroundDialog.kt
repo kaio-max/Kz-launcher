@@ -51,6 +51,10 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -90,7 +94,13 @@ fun RplBackgroundDialog(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val selectedId = LauncherSettings.rplBackgroundPreset.state
-    val opacity = LauncherSettings.launcherBackgroundOpacity.state
+    //Kz Launcher: brilho e enquadramento do wallpaper da Home
+    val brightness = LauncherSettings.homeWallpaperBrightness.state
+    val homeWallpaper = rememberActiveHomeWallpaper()
+    var showFrameEditor by remember { mutableStateOf(false) }
+    if (showFrameEditor && homeWallpaper != null) {
+        RplFrameEditor(bitmap = homeWallpaper, onDismiss = { showFrameEditor = false })
+    }
     val dim = LauncherSettings.launcherBackgroundDim.state
     val hasBackground = backgroundViewModel.isValid
 
@@ -183,23 +193,24 @@ fun RplBackgroundDialog(
                     }
                 }
 
+                //Kz Launcher: brilho do wallpaper da Home (no lugar da transparência dos painéis)
                 Column {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             modifier = Modifier.weight(1f),
-                            text = stringResource(R.string.rpl_bg_opacity),
+                            text = stringResource(R.string.rpl_bg_brightness),
                             style = MaterialTheme.typography.labelLarge
                         )
                         Text(
-                            text = "$opacity%",
+                            text = "$brightness%",
                             style = MaterialTheme.typography.labelLarge
                         )
                     }
                     Slider(
-                        value = opacity.toFloat(),
-                        onValueChange = { LauncherSettings.launcherBackgroundOpacity.save(it.roundToInt()) },
-                        valueRange = 20f..100f,
-                        enabled = hasBackground
+                        value = brightness.toFloat(),
+                        onValueChange = { LauncherSettings.homeWallpaperBrightness.save(it.roundToInt()) },
+                        valueRange = 40f..160f,
+                        enabled = homeWallpaper != null
                     )
                 }
 
@@ -317,15 +328,12 @@ fun RplBackgroundDialog(
                     ) {
                         Text(text = stringResource(R.string.rpl_bg_remove))
                     }
-                    //Kz Launcher: alterna entre preencher a tela e encaixar a foto inteira
+                    //Kz Launcher: abre o editor de enquadramento (só arrastar e aproximar)
                     OutlinedButton(
-                        onClick = { LauncherSettings.homeWallpaperFit.save(!LauncherSettings.homeWallpaperFit.getValue()) }
+                        enabled = homeWallpaper != null,
+                        onClick = { showFrameEditor = true }
                     ) {
-                        Text(
-                            text = stringResource(
-                                if (LauncherSettings.homeWallpaperFit.state) R.string.rpl_bg_fill else R.string.rpl_bg_fit
-                            )
-                        )
+                        Text(text = stringResource(R.string.rpl_bg_frame))
                     }
                     //Kz Launcher: back to the first-run wallpaper and the default look
                     OutlinedButton(

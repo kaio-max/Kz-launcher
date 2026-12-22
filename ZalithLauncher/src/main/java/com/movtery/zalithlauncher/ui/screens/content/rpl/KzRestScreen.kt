@@ -45,19 +45,18 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.foundation.Canvas
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.EaseIn
 import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -305,28 +304,21 @@ private fun PlacedSquare(
 ) {
     val dragState by rememberUpdatedState(onDrag)
     val endState by rememberUpdatedState(onDragEnd)
+    // Relógio próprio, por quadro de tela. Não usa animações infinitas do Compose,
+    // que ficam paradas quando a escala de animação do sistema está desativada.
+    var clockMs by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(Unit) {
+        val start = withFrameNanos { it }
+        while (true) {
+            withFrameNanos { now -> clockMs = (now - start) / 1_000_000f }
+        }
+    }
     // Ciclo de 30 quadros da passada (~12 fps)
-    val runTransition = rememberInfiniteTransition(label = "kzRun")
-    val frameStep by runTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = 30f,
-        animationSpec = infiniteRepeatable(tween(2490, easing = LinearEasing)),
-        label = "kzFrameStep"
-    )
+    val frameStep = (clockMs % 2490f) / 2490f * 30f
     // Andar de um lado para o outro: vai da esquerda para a direita e volta, virando o sprite ao mudar de direção
-    val walkPhase by runTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = 2f,
-        animationSpec = infiniteRepeatable(tween(3200, easing = LinearEasing)),
-        label = "kzWalkPhase"
-    )
+    val walkPhase = (clockMs % 3200f) / 3200f * 2f
     // Roteiro de 10,8 s da Natsumi (andar, correr, pular, virar), em loop
-    val animTime by runTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = KzAnim.CYCLE_MS,
-        animationSpec = infiniteRepeatable(tween(KzAnim.CYCLE_MS.toInt(), easing = LinearEasing)),
-        label = "kzAnimTime"
-    )
+    val animTime = clockMs % KzAnim.CYCLE_MS
     val density = LocalDensity.current.density
     // Queda do alto da tela até a posição do personagem, ao ser colocado
     val fall = remember(placed.id) { Animatable(0f) }

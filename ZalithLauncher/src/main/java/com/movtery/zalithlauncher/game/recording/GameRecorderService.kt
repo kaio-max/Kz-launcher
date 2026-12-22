@@ -73,9 +73,11 @@ class GameRecorderService : Service() {
         outputFile = file
 
         val metrics = resources.displayMetrics
+        // Grava em até 720 de altura: pesa bem menos para o celular e o jogo travar menos
+        val scale = minOf(1f, TARGET_HEIGHT.toFloat() / metrics.heightPixels.toFloat())
         // Largura e altura pares, para o codificador aceitar sem reclamar
-        val width = metrics.widthPixels and 1.inv()
-        val height = metrics.heightPixels and 1.inv()
+        val width = (metrics.widthPixels * scale).toInt() and 1.inv()
+        val height = (metrics.heightPixels * scale).toInt() and 1.inv()
 
         val rec = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             MediaRecorder(this)
@@ -89,7 +91,7 @@ class GameRecorderService : Service() {
         rec.setVideoEncoder(MediaRecorder.VideoEncoder.H264)
         rec.setVideoSize(width, height)
         rec.setVideoFrameRate(30)
-        rec.setVideoEncodingBitRate(8_000_000)
+        rec.setVideoEncodingBitRate(5_000_000)
         rec.setOutputFile(file.absolutePath)
         rec.prepare()
 
@@ -171,6 +173,7 @@ class GameRecorderService : Service() {
         const val EXTRA_DATA = "data"
         private const val CHANNEL_ID = "kz_recording"
         private const val NOTIFICATION_ID = 4107
+        private const val TARGET_HEIGHT = 720
 
         private val _recording = MutableStateFlow(false)
         /** true enquanto a gravação está rodando */

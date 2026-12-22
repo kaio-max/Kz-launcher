@@ -51,13 +51,16 @@ object KzAnim {
         "natsumi" to mapOf("walk" to 8, "run" to 8, "jump" to 6, "turn" to 8),
         "hikari" to mapOf("walk" to 8, "run" to 8),
         "hayato" to mapOf("walk" to 8, "idle" to 6, "turn" to 6),
-        "reina" to mapOf("walk" to 8, "idle" to 6),
+        "reina" to mapOf("walk" to 8, "idle" to 6, "jump" to 6),
+        "ayame" to mapOf("walk" to 8, "idle" to 6),
         "hoshi" to mapOf("walk" to 6, "idle" to 6),
     )
 
     const val JUMP_MS = 2_000f
     const val TURN_MS = 1_300f
     const val IDLE_MS = 2_000f
+    /** Pausa de costas depois de virar */
+    const val HOLD_MS = 10_000f
 
     fun isAnimated(id: String): Boolean = frames.containsKey(id)
 
@@ -95,6 +98,7 @@ class KzWander(private val id: String, startX: Float) {
     var action by mutableStateOf("walk")
     var elapsedMs by mutableFloatStateOf(0f)
     private var targetX = startX
+    private var holding = false
     private var lastMs = -1f
     private val rnd = java.util.Random()
     private val available = KzAnim.actionsOf(id)
@@ -107,6 +111,7 @@ class KzWander(private val id: String, startX: Float) {
         var r = rnd.nextInt(total)
         action = options.firstOrNull { o -> (r - o.second).also { r = it } < 0 }?.first ?: "walk"
         elapsedMs = 0f
+        holding = false
         when (action) {
             "walk", "run" -> {
                 targetX = 0.03f + rnd.nextFloat() * 0.94f
@@ -139,13 +144,20 @@ class KzWander(private val id: String, startX: Float) {
                 }
             }
             "jump" -> if (elapsedMs >= KzAnim.JUMP_MS) choose()
-            "turn" -> if (elapsedMs >= KzAnim.TURN_MS) choose()
+            "turn" -> if (!holding && elapsedMs >= KzAnim.TURN_MS) {
+                // Terminou de virar: fica parado de costas por um tempo
+                holding = true
+                elapsedMs = 0f
+            } else if (holding && elapsedMs >= KzAnim.HOLD_MS) {
+                choose()
+            }
             "idle" -> if (elapsedMs >= KzAnim.IDLE_MS) choose()
         }
     }
 
     /** Ação e quadro atuais */
     fun pick(): Pair<String, Int> {
+        if (action == "turn" && holding) return "turn" to (KzAnim.framesOf(id, "turn") - 1)
         val n = KzAnim.framesOf(id, action)
         val frame = ((elapsedMs / 1000f) * KzAnim.fpsOf(action)).toInt() % n
         return action to frame

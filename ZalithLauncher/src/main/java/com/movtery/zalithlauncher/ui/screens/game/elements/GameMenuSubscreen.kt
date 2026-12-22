@@ -49,6 +49,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -78,6 +80,7 @@ import com.movtery.zalithlauncher.ui.components.MenuListLayout
 import com.movtery.zalithlauncher.ui.components.MenuSliderLayout
 import com.movtery.zalithlauncher.ui.components.MenuState
 import com.movtery.zalithlauncher.ui.components.MenuSwitchButton
+import com.movtery.zalithlauncher.game.version.installed.Version
 import com.movtery.zalithlauncher.ui.components.MenuTextButton
 import com.movtery.zalithlauncher.ui.components.lazyScrollWithBar
 import com.movtery.zalithlauncher.ui.control.HotbarRule
@@ -123,7 +126,10 @@ fun GameMenuSubscreen(
     onSendKeycode: () -> Unit,
     onReplacementControl: () -> Unit,
     onEditLayout: () -> Unit,
-    onShowToast: (AndroidStringText, Int) -> Unit
+    onShowToast: (AndroidStringText, Int) -> Unit,
+    gameVersion: Version,
+    isRecording: Boolean,
+    onToggleRecord: () -> Unit
 ) {
     CompositionLocalProvider(LocalKzInGameMenu provides true) {
     DualMenuSubscreen(
@@ -206,7 +212,10 @@ fun GameMenuSubscreen(
                 enableTerracotta = enableTerracotta,
                 onOpenTerracottaMenu = onOpenTerracottaMenu,
                 onRefreshWindowSize = onRefreshWindowSize,
-                onShowToast = onShowToast
+                onShowToast = onShowToast,
+                gameVersion = gameVersion,
+                isRecording = isRecording,
+                onToggleRecord = onToggleRecord
             )
         }
     )
@@ -215,6 +224,9 @@ fun GameMenuSubscreen(
 
 @Composable
 private fun GameActionContent(
+    gameVersion: Version,
+    isRecording: Boolean,
+    onToggleRecord: () -> Unit,
     onForceClose: () -> Unit,
     onSwitchLog: () -> Unit,
     onOpenNoteWeaver: () -> Unit,
@@ -253,6 +265,32 @@ private fun GameActionContent(
                 color = color,
                 contentColor = contentColor,
             )
+        }
+
+        //Kz Launcher: gravar a tela do jogo
+        item {
+            MenuTextButton(
+                modifier = Modifier.fillMaxWidth(),
+                text = if (isRecording) "Parar gravação" else "Gravar tela",
+                onClick = onToggleRecord,
+                color = color,
+                contentColor = contentColor,
+            )
+        }
+
+        //Kz Launcher: texturas da versão, ligar e desligar daqui de dentro
+        item {
+            var showTextures by remember { mutableStateOf(false) }
+            MenuTextButton(
+                modifier = Modifier.fillMaxWidth(),
+                text = if (showTextures) "Fechar texturas" else "Texturas",
+                onClick = { showTextures = !showTextures },
+                color = color,
+                contentColor = contentColor,
+            )
+            if (showTextures) {
+                GameQuickTextures(version = gameVersion, modifier = Modifier.fillMaxWidth())
+            }
         }
 
         item {

@@ -56,6 +56,11 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import android.app.Activity
+import android.media.projection.MediaProjectionManager
+import com.movtery.zalithlauncher.game.recording.GameRecorderService
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.movtery.inputmap.keycodes.ControlEventKeycode
@@ -585,6 +590,16 @@ fun GameScreen(
     gamepadViewModel: GamepadViewModel,
 ) {
     val context = LocalContext.current
+    //Kz Launcher: gravação de tela pelo menu do jogo
+    val recordLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val data = result.data
+        if (result.resultCode == Activity.RESULT_OK && data != null) {
+            GameRecorderService.start(context, result.resultCode, data)
+        }
+    }
+    val isRecording by GameRecorderService.recording.collectAsStateWithLifecycle()
     val viewModel = rememberGameViewModel(version) { mode ->
         eventViewModel.sendEvent(EventViewModel.Event.Game.SwitchIme(mode))
     }
@@ -792,6 +807,16 @@ fun GameScreen(
             },
             onShowToast = { text, duration ->
                 eventViewModel.sendToast(text, duration)
+            },
+            gameVersion = version,
+            isRecording = isRecording,
+            onToggleRecord = {
+                if (isRecording) {
+                    GameRecorderService.stop(context)
+                } else {
+                    val mpm = context.getSystemService(MediaProjectionManager::class.java)
+                    recordLauncher.launch(mpm.createScreenCaptureIntent())
+                }
             }
         )
 

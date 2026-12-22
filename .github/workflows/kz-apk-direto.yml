@@ -24,7 +24,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: kzgraphics-jar
-          run-id: 51000040427
+          run-id: 50699546115
           github-token: ${{ github.token }}
           path: modjar
 

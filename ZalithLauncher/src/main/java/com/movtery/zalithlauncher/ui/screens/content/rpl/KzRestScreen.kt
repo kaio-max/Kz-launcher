@@ -42,6 +42,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.foundation.Canvas
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.EaseIn
@@ -290,9 +293,6 @@ private val DEFAULT_SPOTS = listOf(
     0.60f to 0.25f,
 )
 
-// Deslocamento vertical (dp) por quadro, medido da animação de referência de corrida
-private val KzRunBob = floatArrayOf(1.25f, 1.25f, 1f, 4.25f, 5.25f, -2.5f, -3f, -3f, -3f, 0f)
-
 @Composable
 private fun PlacedSquare(
     bubble: String?,
@@ -305,13 +305,13 @@ private fun PlacedSquare(
 ) {
     val dragState by rememberUpdatedState(onDrag)
     val endState by rememberUpdatedState(onDragEnd)
-    // Balanço de corrida: ritmo medido na referência (10 quadros, 130 ms por quadro)
+    // Ciclo de 30 quadros da passada (~12 fps)
     val runTransition = rememberInfiniteTransition(label = "kzRun")
-    val runStep by runTransition.animateFloat(
+    val frameStep by runTransition.animateFloat(
         initialValue = 0f,
-        targetValue = 10f,
-        animationSpec = infiniteRepeatable(tween(1300, easing = LinearEasing)),
-        label = "kzRunStep"
+        targetValue = 30f,
+        animationSpec = infiniteRepeatable(tween(2490, easing = LinearEasing)),
+        label = "kzFrameStep"
     )
     // Andar de um lado para o outro: vai da esquerda para a direita e volta, virando o sprite ao mudar de direção
     val walkPhase by runTransition.animateFloat(
@@ -338,15 +338,15 @@ private fun PlacedSquare(
                 }
             }
     ) {
-        AvatarImage(
-            placed.id,
-            Modifier.fillMaxSize().graphicsLayer {
+        KzWalkSprite(
+            id = placed.id,
+            frame = { frameStep.toInt().coerceIn(0, 29) },
+            modifier = Modifier.fillMaxSize().graphicsLayer {
                 // Lido aqui dentro, para atualizar a cada quadro sem recompor a tela inteira
                 val goingRight = walkPhase < 1f
                 val walkX = if (goingRight) walkPhase * 2f - 1f else 1f - (walkPhase - 1f) * 2f
                 translationX = walkX * 24f * density
-                translationY = -(placed.fy * freeH) * (1f - fall.value) +
-                    KzRunBob[runStep.toInt().coerceIn(0, KzRunBob.size - 1)] * density
+                translationY = -(placed.fy * freeH) * (1f - fall.value)
                 scaleX = if (goingRight) 1f else -1f
             }
         )
@@ -377,6 +377,40 @@ private fun PlacedSquare(
         ) {
             Text("×", fontSize = 14.sp, color = Color.White)
         }
+    }
+}
+
+/** Desenha o quadro atual da passada (folha de 6x5 quadros). Sem o arquivo, usa o busto antigo. */
+@Composable
+private fun KzWalkSprite(id: String, frame: () -> Int, modifier: Modifier) {
+    val context = LocalContext.current
+    val sheet by produceState<ImageBitmap?>(null, id) {
+        value = withContext(Dispatchers.IO) {
+            runCatching {
+                context.assets.open("kz/walk/$id.webp").use { BitmapFactory.decodeStream(it)?.asImageBitmap() }
+            }.getOrNull()
+        }
+    }
+    val bmp = sheet
+    if (bmp == null) {
+        AvatarImage(id, modifier)
+        return
+    }
+    Canvas(modifier) {
+        val fw = bmp.width / 6
+        val fh = bmp.height / 5
+        val f = frame()
+        val scale = minOf(size.width / fw, size.height / fh)
+        val dw = (fw * scale).roundToInt()
+        val dh = (fh * scale).roundToInt()
+        drawImage(
+            image = bmp,
+            srcOffset = IntOffset((f % 6) * fw, (f / 6) * fh),
+            srcSize = IntSize(fw, fh),
+            dstOffset = IntOffset(((size.width - dw) / 2f).roundToInt(), ((size.height - dh) / 2f).roundToInt()),
+            dstSize = IntSize(dw, dh),
+            filterQuality = FilterQuality.None
+        )
     }
 }
 

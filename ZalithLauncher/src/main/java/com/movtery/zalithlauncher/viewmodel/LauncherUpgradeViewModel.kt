@@ -40,7 +40,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.movtery.zalithlauncher.BuildConfig
 import com.movtery.zalithlauncher.R
-import com.movtery.zalithlauncher.projectInfoSources
+import com.movtery.zalithlauncher.path.GLOBAL_CLIENT
+import io.ktor.client.request.get
+import io.ktor.client.statement.bodyAsText
 import com.movtery.zalithlauncher.ui.components.MarqueeText
 import com.movtery.zalithlauncher.ui.components.SimpleListDialog
 import com.movtery.zalithlauncher.ui.screens.content.elements.DisabledAlpha
@@ -50,7 +52,6 @@ import com.movtery.zalithlauncher.upgrade.RemoteData
 import com.movtery.zalithlauncher.upgrade.TooFrequentOperationException
 import com.movtery.zalithlauncher.upgrade.UpgradePrefs
 import com.movtery.zalithlauncher.utils.logging.Logger
-import com.movtery.zalithlauncher.utils.network.fetchJsonFromSources
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -177,12 +178,40 @@ class LauncherUpgradeViewModel: ViewModel() {
      * 从远端获取最新的启动器信息
      */
     private suspend fun fetchRemoteData(): RemoteData? {
+        //Kz Launcher: a versão vem das releases do próprio repositório, não do servidor do Zalith
         return withContext(Dispatchers.IO) {
             runCatching {
-                fetchJsonFromSources(
-                    sources = projectInfoSources("v2/latest_version_md.json"),
-                    deserializer = RemoteData.serializer()
-                )
+                val text = GLOBAL_CLIENT.get(KZ_RELEASES_API).bodyAsText()
+                val releases = org.json.JSONArray(text)
+                for (i in 0 until releases.length()) {
+                    val release = releases.getJSONObject(i)
+                    if (release.optBoolean("draft")) continue
+                    val assets = release.optJSONArray("assets") ?: continue
+                    for (j in 0 until assets.length()) {
+                        val asset = assets.getJSONObject(j)
+                        if (asset.optString("name") != KZ_APK_NAME) continue
+                        val body = release.optString("body")
+                        val code = Regex("versionCode (\\d+)").find(body)?.groupValues?.get(1)?.toIntOrNull()
+                            ?: return@runCatching null
+                        val versionName = Regex("Versão (\\d+)").find(body)?.groupValues?.get(1) ?: code.toString()
+                        return@runCatching RemoteData(
+                            code = code,
+                            version = versionName,
+                            createdAt = release.optString("published_at"),
+                            files = listOf(
+                                RemoteData.RemoteFile(
+                                    fileName = KZ_APK_NAME,
+                                    uri = asset.optString("browser_download_url"),
+                                    arch = RemoteData.RemoteFile.Arch.ARM64,
+                                    size = asset.optLong("size", 0L)
+                                )
+                            ),
+                            defaultBody = RemoteData.RemoteBody(language = "default", markdown = body),
+                            bodies = emptyList()
+                        )
+                    }
+                }
+                null
             }.getOrElse { e ->
                 if (e is CancellationException) throw e
                 Logger.warning(TAG, "Failed to check for launcher upgrade!", e)
@@ -336,3 +365,6 @@ private fun CloudDriveLayout(
         }
     }
 }
+
+private const val KZ_RELEASES_API = "https://api.github.com/repos/kaio-max/Kz-launcher/releases?per_page=5"
+private const val KZ_APK_NAME = "KzLauncher-arm64.apk"

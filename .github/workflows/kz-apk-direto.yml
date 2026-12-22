@@ -17,7 +17,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: release apk (arm64)
-          run-id: 50953288466
+          run-id: 50956601440
           github-token: ${{ github.token }}
           path: apk
 
@@ -53,7 +53,7 @@ jobs:
             for A in $(gh api "repos/$GITHUB_REPOSITORY/releases/$REL/assets" -q '.[] | select(.name=="KzLauncher-arm64.apk") | .id'); do
               gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$A"
             done
-            gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$REL" -f body="Versão 115 (versionCode 200116). Personagens do Kz Rest com passada de 30 quadros (pernas e corpo). Potato troca texturas por cores sólidas. Perfil Potato (gráficos mais leves). Perfis Desempenho e Qualidade agora guardam as opções originais e o Manual volta a elas. Menu do jogo mais transparente. Biblioteca de músicas com tocar e pausar por música, menu de três pontos (colocar no wallpaper e remover) e controle de velocidade. Sprites da pixel art com fundo recortado. Personagens do Kz Rest caem do alto e andam de um lado para o outro. Personagens do Kz Rest agora usam a pixel art, balançando como se estivessem correndo. Biblioteca de músicas com busca por nome. Conversa simples entre os personagens, sem chave e sem internet." >/dev/null
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$REL" -f body="Versão 116 (versionCode 200118). Kz Rest: Natsumi anda, corre, pula e vira em loop de 8 quadros (10,8 s por ciclo). Personagens do Kz Rest com passada de 30 quadros (pernas e corpo). Potato troca texturas por cores sólidas. Perfil Potato (gráficos mais leves). Perfis Desempenho e Qualidade agora guardam as opções originais e o Manual volta a elas. Menu do jogo mais transparente. Biblioteca de músicas com tocar e pausar por música, menu de três pontos (colocar no wallpaper e remover) e controle de velocidade. Sprites da pixel art com fundo recortado. Personagens do Kz Rest caem do alto e andam de um lado para o outro. Personagens do Kz Rest agora usam a pixel art, balançando como se estivessem correndo. Biblioteca de músicas com busca por nome. Conversa simples entre os personagens, sem chave e sem internet." >/dev/null
             gh api "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$REL/assets?name=KzLauncher-arm64.apk" \
               -H "Content-Type: application/vnd.android.package-archive" --input KzLauncher-arm64.apk >/dev/null
             for A in $(gh api "repos/$GITHUB_REPOSITORY/releases/$REL/assets" -q '.[] | select(.name=="kzgraphics-0.2.0.jar") | .id'); do

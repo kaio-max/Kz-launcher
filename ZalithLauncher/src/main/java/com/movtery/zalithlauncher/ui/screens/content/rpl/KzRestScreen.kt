@@ -363,6 +363,19 @@ private fun PlacedSquare(
                 modifier = spriteModifier
             )
         }
+        // Contador de teste da animação da Natsumi (ação e quadro atual)
+        if (placed.id == "natsumi") {
+            val (dbgAction, dbgFrame) = KzAnim.at(animTime)
+            Text(
+                "$dbgAction ${dbgFrame + 1}/${KzAnim.framesOf(dbgAction)}",
+                fontSize = 9.sp,
+                color = Color.White,
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .background(Color.Black.copy(alpha = 0.6f))
+                    .padding(horizontal = 3.dp, vertical = 1.dp)
+            )
+        }
         // Balão da fala, acima do quadrado
         bubble?.let { text ->
             Box(

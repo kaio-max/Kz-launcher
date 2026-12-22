@@ -17,6 +17,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/gpl-3.0.txt>.
  */
 
+
 package com.movtery.zalithlauncher.ui.screens.content.rpl
 
 import android.graphics.BitmapFactory
@@ -36,52 +37,59 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /**
- * Roteiro em loop (12 s) para a Natsumi: andar, correr, pular e virar.
- * Cada ação repete seus quadros sem parar, na velocidade (fps) indicada.
+ * Ações animadas por personagem, com a quantidade de quadros de cada folha.
+ * Os strips ficam em assets/kz/anim/<id>_<ação>.webp, quadros lado a lado.
+ * O Hoshi só tem uma folha: a mesma serve para andar e para ficar parada.
  */
 object KzAnim {
-    const val CYCLE_MS = 10_800f
-
-    private class Clip(val name: String, val frames: Int, val fps: Float, val start: Float, val end: Float)
-
-    private val plan = listOf(
-        Clip("walk", 8, 10f, 0f, 5_000f),
-        Clip("run", 8, 12f, 5_000f, 7_500f),
-        Clip("jump", 6, 6f, 7_500f, 9_500f),
-        Clip("turn", 8, 10f, 9_500f, 10_800f),
+    private val frames: Map<String, Map<String, Int>> = mapOf(
+        "natsumi" to mapOf("walk" to 8, "run" to 8, "jump" to 6, "turn" to 8),
+        "hikari" to mapOf("walk" to 8, "run" to 8),
+        "hayato" to mapOf("walk" to 8, "idle" to 6, "turn" to 6),
+        "reina" to mapOf("walk" to 8, "idle" to 6),
+        "hoshi" to mapOf("walk" to 6, "idle" to 6),
     )
-
-    /** Ação atual e índice do quadro, para o tempo (ms) dentro do ciclo */
-    fun at(ms: Float): Pair<String, Int> {
-        val t = ms % CYCLE_MS
-        val clip = plan.firstOrNull { t >= it.start && t < it.end } ?: plan.first()
-        val frame = (((t - clip.start) / 1000f) * clip.fps).toInt() % clip.frames
-        return clip.name to frame
-    }
-
-    /** Quantos quadros a ação tem na folha */
-    fun framesOf(name: String): Int = plan.firstOrNull { it.name == name }?.frames ?: 1
-
-    /** Velocidade (quadros por segundo) de cada ação */
-    fun fpsOf(name: String): Float = plan.firstOrNull { it.name == name }?.fps ?: 10f
-
-    /** Altura do pulo (em dp) no ponto p (0..1) da ação de pular */
-    fun jumpLiftAt(p: Float): Float = 26f * sin(p.coerceIn(0f, 1f) * Math.PI.toFloat())
 
     const val JUMP_MS = 2_000f
     const val TURN_MS = 1_300f
+    const val IDLE_MS = 2_000f
+
+    fun isAnimated(id: String): Boolean = frames.containsKey(id)
+
+    fun actionsOf(id: String): Set<String> = frames[id]?.keys ?: emptySet()
+
+    /** Quantos quadros a ação tem na folha do personagem */
+    fun framesOf(id: String, action: String): Int = frames[id]?.get(action) ?: 1
+
+    /** Velocidade (quadros por segundo) de cada ação */
+    fun fpsOf(action: String): Float = when (action) {
+        "walk" -> 10f
+        "run" -> 12f
+        "jump" -> 6f
+        "turn" -> 10f
+        "idle" -> 6f
+        else -> 8f
+    }
+
+    /** Arquivo da folha usado por cada ação (o Hoshi usa a mesma folha para andar e parar) */
+    fun sheetOf(id: String, action: String): String = if (id == "hoshi") "walk" else action
+
+    /** Altura do pulo (em dp) no ponto p (0..1) da ação de pular */
+    fun jumpLiftAt(p: Float): Float = 26f * sin(p.coerceIn(0f, 1f) * Math.PI.toFloat())
 }
 
 /**
- * Movimentos aleatórios da Natsumi pela tela: andar, correr, pular ou virar.
- * Andar e correr vão até um ponto sorteado da tela inteira ([x] de 0 a 1).
- * Avança a cada quadro com [step], usando o mesmo relógio da tela.
+ * Movimentos aleatórios de um personagem animado pela tela inteira.
+ * Só sorteia as ações que a folha dele tem: andar e correr vão até um ponto sorteado
+ * da tela ([x] de 0 a 1); pular, virar e parado acontecem no lugar.
+ * Avança a cada quadro com [step], usando o relógio da tela.
  */
-class KzWander(startX: Float) {
+class KzWander(private val id: String, startX: Float) {
     var x by mutableFloatStateOf(startX)
     var dir by mutableFloatStateOf(1f)
     var action by mutableStateOf("walk")
@@ -89,15 +97,15 @@ class KzWander(startX: Float) {
     private var targetX = startX
     private var lastMs = -1f
     private val rnd = java.util.Random()
+    private val available = KzAnim.actionsOf(id)
 
     private fun choose() {
-        val r = rnd.nextFloat()
-        action = when {
-            r < 0.35f -> "walk"
-            r < 0.6f -> "run"
-            r < 0.8f -> "jump"
-            else -> "turn"
-        }
+        val options = listOf(
+            "walk" to 35, "run" to 25, "jump" to 20, "turn" to 20, "idle" to 20
+        ).filter { it.first in available }
+        val total = options.sumOf { it.second }.coerceAtLeast(1)
+        var r = rnd.nextInt(total)
+        action = options.firstOrNull { o -> (r - o.second).also { r = it } < 0 }?.first ?: "walk"
         elapsedMs = 0f
         when (action) {
             "walk", "run" -> {
@@ -122,7 +130,7 @@ class KzWander(startX: Float) {
                 val speed = if (action == "run") 0.22f else 0.12f // fração da tela por segundo
                 val move = speed * dt / 1000f
                 val dist = targetX - x
-                if (kotlin.math.abs(dist) <= move) {
+                if (abs(dist) <= move) {
                     x = targetX
                     choose()
                 } else {
@@ -132,12 +140,13 @@ class KzWander(startX: Float) {
             }
             "jump" -> if (elapsedMs >= KzAnim.JUMP_MS) choose()
             "turn" -> if (elapsedMs >= KzAnim.TURN_MS) choose()
+            "idle" -> if (elapsedMs >= KzAnim.IDLE_MS) choose()
         }
     }
 
-    /** Quadro atual da ação em andamento */
+    /** Ação e quadro atuais */
     fun pick(): Pair<String, Int> {
-        val n = KzAnim.framesOf(action)
+        val n = KzAnim.framesOf(id, action)
         val frame = ((elapsedMs / 1000f) * KzAnim.fpsOf(action)).toInt() % n
         return action to frame
     }
@@ -148,7 +157,7 @@ class KzWander(startX: Float) {
 }
 
 /**
- * Desenha a ação atual da Natsumi a partir das folhas de quadros (strip horizontal).
+ * Desenha a ação atual do personagem a partir das folhas de quadros (strip horizontal).
  * [pick] devolve a ação e o quadro atuais, lidos na hora de desenhar para não recompor a tela.
  */
 @Composable
@@ -156,9 +165,10 @@ fun KzStripSprite(id: String, pick: () -> Pair<String, Int>, modifier: Modifier)
     val context = LocalContext.current
     val sheets by produceState<Map<String, ImageBitmap>>(emptyMap(), id) {
         value = withContext(Dispatchers.IO) {
-            listOf("walk", "run", "jump", "turn").mapNotNull { action ->
+            KzAnim.actionsOf(id).mapNotNull { action ->
+                val file = KzAnim.sheetOf(id, action)
                 runCatching {
-                    context.assets.open("kz/anim/${id}_$action.webp").use { input ->
+                    context.assets.open("kz/anim/${id}_$file.webp").use { input ->
                         BitmapFactory.decodeStream(input)?.asImageBitmap()
                     }
                 }.getOrNull()?.let { action to it }
@@ -168,7 +178,7 @@ fun KzStripSprite(id: String, pick: () -> Pair<String, Int>, modifier: Modifier)
     Canvas(modifier) {
         val (action, frame) = pick()
         val bmp = sheets[action] ?: return@Canvas
-        val count = KzAnim.framesOf(action)
+        val count = KzAnim.framesOf(id, action)
         val fw = bmp.width / count
         val fh = bmp.height
         val scale = minOf(size.width / fw, size.height / fh)

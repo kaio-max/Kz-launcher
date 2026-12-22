@@ -306,10 +306,10 @@ private fun PlacedSquare(
     val endState by rememberUpdatedState(onDragEnd)
     // Relógio próprio, por quadro de tela. Não usa animações infinitas do Compose,
     // que ficam paradas quando a escala de animação do sistema está desativada.
-    val isNat = placed.id == "natsumi"
-    // Natsumi: movimentos aleatórios pela tela inteira (andar, correr, pular, virar)
-    val wander = remember(placed.id) { KzWander(placed.fx) }
-    LaunchedEffect(placed.fx) { if (isNat) wander.x = placed.fx }
+    val animated = KzAnim.isAnimated(placed.id)
+    // Personagens com animação: movimentos aleatórios pela tela inteira, com as ações da folha de cada um
+    val wander = remember(placed.id) { KzWander(placed.id, placed.fx) }
+    LaunchedEffect(placed.fx) { if (animated) wander.x = placed.fx }
     var clockMs by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(Unit) {
         val start = withFrameNanos { it }
@@ -317,7 +317,7 @@ private fun PlacedSquare(
             withFrameNanos { now ->
                 val ms = (now - start) / 1_000_000f
                 clockMs = ms
-                if (isNat) wander.step(ms)
+                if (animated) wander.step(ms)
             }
         }
     }
@@ -331,7 +331,7 @@ private fun PlacedSquare(
     LaunchedEffect(placed.id) { fall.animateTo(1f, tween(900, easing = EaseIn)) }
     Box(
         modifier = Modifier
-            .offset { IntOffset(((if (isNat) wander.x else placed.fx) * freeW).roundToInt(), (placed.fy * freeH).roundToInt()) }
+            .offset { IntOffset(((if (animated) wander.x else placed.fx) * freeW).roundToInt(), (placed.fy * freeH).roundToInt()) }
             .size(SquareSize)
             .pointerInput(placed.id) {
                 detectDragGestures(
@@ -345,7 +345,7 @@ private fun PlacedSquare(
     ) {
         val spriteModifier = Modifier.fillMaxSize().graphicsLayer {
             // Lido aqui dentro, para atualizar a cada quadro sem recompor a tela inteira
-            if (isNat) {
+            if (animated) {
                 translationX = 0f
                 translationY = -(placed.fy * freeH) * (1f - fall.value) -
                     wander.jumpLift() * density
@@ -358,7 +358,7 @@ private fun PlacedSquare(
                 scaleX = if (goingRight) 1f else -1f
             }
         }
-        if (isNat) {
+        if (animated) {
             KzStripSprite(id = placed.id, pick = { wander.pick() }, modifier = spriteModifier)
         } else {
             KzWalkSprite(
@@ -368,10 +368,10 @@ private fun PlacedSquare(
             )
         }
         // Contador de teste da animação da Natsumi (ação e quadro atual)
-        if (isNat) {
+        if (placed.id == "natsumi") {
             val (dbgAction, dbgFrame) = wander.pick()
             Text(
-                "$dbgAction ${dbgFrame + 1}/${KzAnim.framesOf(dbgAction)}",
+                "$dbgAction ${dbgFrame + 1}/${KzAnim.framesOf(placed.id, dbgAction)}",
                 fontSize = 9.sp,
                 color = Color.White,
                 modifier = Modifier

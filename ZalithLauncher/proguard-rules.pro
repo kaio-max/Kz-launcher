@@ -59,3 +59,5 @@
 
 # SoraEditor language-textmate
 -keep class org.jcodings.** { *; }
+# Kz Launcher: a IA do celular é chamada pelo código nativo pelos nomes das classes
+-keep class com.google.ai.edge.litertlm.** { *; }

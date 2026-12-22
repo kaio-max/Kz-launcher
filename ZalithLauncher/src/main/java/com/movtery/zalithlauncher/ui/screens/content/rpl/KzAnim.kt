@@ -54,7 +54,7 @@ object KzAnim {
         "reina" to mapOf("walk" to 8, "idle" to 6, "jump" to 6),
         "ayame" to mapOf("walk" to 8, "idle" to 6),
         "hoshi" to mapOf("walk" to 6, "idle" to 6),
-        "kohaku" to mapOf("walk" to 8),
+        "kohaku" to mapOf("walk" to 8, "stun" to 3),
         "koharu" to mapOf("walk" to 8, "idle" to 6),
         "shiori" to mapOf("walk" to 8, "idle" to 6),
     )
@@ -79,6 +79,7 @@ object KzAnim {
         "jump" -> 6f
         "turn" -> 10f
         "idle" -> 6f
+        "stun" -> 4f
         else -> 8f
     }
 
@@ -108,7 +109,7 @@ class KzWander(private val id: String, startX: Float) {
 
     private fun choose() {
         val options = listOf(
-            "walk" to 35, "run" to 25, "jump" to 20, "turn" to 20, "idle" to 20
+            "walk" to 35, "run" to 25, "jump" to 20, "turn" to 20, "idle" to 20, "stun" to 12
         ).filter { it.first in available }
         val total = options.sumOf { it.second }.coerceAtLeast(1)
         var r = rnd.nextInt(total)
@@ -154,7 +155,7 @@ class KzWander(private val id: String, startX: Float) {
             } else if (holding && elapsedMs >= KzAnim.HOLD_MS) {
                 choose()
             }
-            "idle" -> if (elapsedMs >= KzAnim.IDLE_MS) choose()
+            "idle", "stun" -> if (elapsedMs >= KzAnim.IDLE_MS) choose()
         }
     }
 

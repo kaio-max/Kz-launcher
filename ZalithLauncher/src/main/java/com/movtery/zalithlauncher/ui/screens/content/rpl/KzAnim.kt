@@ -74,13 +74,13 @@ object KzAnim {
 
     /** Velocidade (quadros por segundo) de cada ação */
     fun fpsOf(action: String): Float = when (action) {
-        "walk" -> 10f
-        "run" -> 12f
-        "jump" -> 6f
-        "turn" -> 10f
-        "idle" -> 6f
-        "stun" -> 4f
-        else -> 8f
+        "walk" -> 6f
+        "run" -> 8f
+        "jump" -> 4f
+        "turn" -> 6f
+        "idle" -> 4f
+        "stun" -> 3f
+        else -> 5f
     }
 
     /** Arquivo da folha usado por cada ação (o Hoshi usa a mesma folha para andar e parar) */

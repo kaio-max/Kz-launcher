@@ -306,26 +306,32 @@ private fun PlacedSquare(
     val endState by rememberUpdatedState(onDragEnd)
     // Relógio próprio, por quadro de tela. Não usa animações infinitas do Compose,
     // que ficam paradas quando a escala de animação do sistema está desativada.
+    val isNat = placed.id == "natsumi"
+    // Natsumi: movimentos aleatórios pela tela inteira (andar, correr, pular, virar)
+    val wander = remember(placed.id) { KzWander(placed.fx) }
+    LaunchedEffect(placed.fx) { if (isNat) wander.x = placed.fx }
     var clockMs by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(Unit) {
         val start = withFrameNanos { it }
         while (true) {
-            withFrameNanos { now -> clockMs = (now - start) / 1_000_000f }
+            withFrameNanos { now ->
+                val ms = (now - start) / 1_000_000f
+                clockMs = ms
+                if (isNat) wander.step(ms)
+            }
         }
     }
     // Ciclo de 30 quadros da passada (~12 fps)
     val frameStep = (clockMs % 2490f) / 2490f * 30f
     // Andar de um lado para o outro: vai da esquerda para a direita e volta, virando o sprite ao mudar de direção
     val walkPhase = (clockMs % 3200f) / 3200f * 2f
-    // Roteiro de 10,8 s da Natsumi (andar, correr, pular, virar), em loop
-    val animTime = clockMs % KzAnim.CYCLE_MS
     val density = LocalDensity.current.density
     // Queda do alto da tela até a posição do personagem, ao ser colocado
     val fall = remember(placed.id) { Animatable(0f) }
     LaunchedEffect(placed.id) { fall.animateTo(1f, tween(900, easing = EaseIn)) }
     Box(
         modifier = Modifier
-            .offset { IntOffset((placed.fx * freeW).roundToInt(), (placed.fy * freeH).roundToInt()) }
+            .offset { IntOffset(((if (isNat) wander.x else placed.fx) * freeW).roundToInt(), (placed.fy * freeH).roundToInt()) }
             .size(SquareSize)
             .pointerInput(placed.id) {
                 detectDragGestures(
@@ -339,15 +345,21 @@ private fun PlacedSquare(
     ) {
         val spriteModifier = Modifier.fillMaxSize().graphicsLayer {
             // Lido aqui dentro, para atualizar a cada quadro sem recompor a tela inteira
-            val goingRight = walkPhase < 1f
-            val walkX = if (goingRight) walkPhase * 2f - 1f else 1f - (walkPhase - 1f) * 2f
-            translationX = walkX * 24f * density
-            translationY = -(placed.fy * freeH) * (1f - fall.value) -
-                KzAnim.jumpLiftDp(animTime) * density
-            scaleX = if (goingRight) 1f else -1f
+            if (isNat) {
+                translationX = 0f
+                translationY = -(placed.fy * freeH) * (1f - fall.value) -
+                    wander.jumpLift() * density
+                scaleX = wander.dir
+            } else {
+                val goingRight = walkPhase < 1f
+                val walkX = if (goingRight) walkPhase * 2f - 1f else 1f - (walkPhase - 1f) * 2f
+                translationX = walkX * 24f * density
+                translationY = -(placed.fy * freeH) * (1f - fall.value)
+                scaleX = if (goingRight) 1f else -1f
+            }
         }
-        if (placed.id == "natsumi") {
-            KzStripSprite(id = placed.id, timeMs = { animTime }, modifier = spriteModifier)
+        if (isNat) {
+            KzStripSprite(id = placed.id, pick = { wander.pick() }, modifier = spriteModifier)
         } else {
             KzWalkSprite(
                 id = placed.id,
@@ -356,8 +368,8 @@ private fun PlacedSquare(
             )
         }
         // Contador de teste da animação da Natsumi (ação e quadro atual)
-        if (placed.id == "natsumi") {
-            val (dbgAction, dbgFrame) = KzAnim.at(animTime)
+        if (isNat) {
+            val (dbgAction, dbgFrame) = wander.pick()
             Text(
                 "$dbgAction ${dbgFrame + 1}/${KzAnim.framesOf(dbgAction)}",
                 fontSize = 9.sp,

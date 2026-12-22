@@ -23,7 +23,10 @@ import android.graphics.BitmapFactory
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
@@ -63,22 +66,93 @@ object KzAnim {
     /** Quantos quadros a ação tem na folha */
     fun framesOf(name: String): Int = plan.firstOrNull { it.name == name }?.frames ?: 1
 
-    /** Pulo: sobe e desce durante a ação de pular (em dp) */
-    fun jumpLiftDp(ms: Float): Float {
-        val t = ms % CYCLE_MS
-        val jump = plan.first { it.name == "jump" }
-        if (t < jump.start || t >= jump.end) return 0f
-        val p = (t - jump.start) / (jump.end - jump.start)
-        return 26f * sin(p * Math.PI.toFloat())
+    /** Velocidade (quadros por segundo) de cada ação */
+    fun fpsOf(name: String): Float = plan.firstOrNull { it.name == name }?.fps ?: 10f
+
+    /** Altura do pulo (em dp) no ponto p (0..1) da ação de pular */
+    fun jumpLiftAt(p: Float): Float = 26f * sin(p.coerceIn(0f, 1f) * Math.PI.toFloat())
+
+    const val JUMP_MS = 2_000f
+    const val TURN_MS = 1_300f
+}
+
+/**
+ * Movimentos aleatórios da Natsumi pela tela: andar, correr, pular ou virar.
+ * Andar e correr vão até um ponto sorteado da tela inteira ([x] de 0 a 1).
+ * Avança a cada quadro com [step], usando o mesmo relógio da tela.
+ */
+class KzWander(startX: Float) {
+    var x by mutableFloatStateOf(startX)
+    var dir by mutableFloatStateOf(1f)
+    var action by mutableStateOf("walk")
+    var elapsedMs by mutableFloatStateOf(0f)
+    private var targetX = startX
+    private var lastMs = -1f
+    private val rnd = java.util.Random()
+
+    private fun choose() {
+        val r = rnd.nextFloat()
+        action = when {
+            r < 0.35f -> "walk"
+            r < 0.6f -> "run"
+            r < 0.8f -> "jump"
+            else -> "turn"
+        }
+        elapsedMs = 0f
+        when (action) {
+            "walk", "run" -> {
+                targetX = 0.03f + rnd.nextFloat() * 0.94f
+                dir = if (targetX >= x) 1f else -1f
+            }
+            "turn" -> dir = -dir
+        }
     }
+
+    fun step(nowMs: Float) {
+        if (lastMs < 0f) {
+            lastMs = nowMs
+            choose()
+            return
+        }
+        val dt = (nowMs - lastMs).coerceAtMost(100f)
+        lastMs = nowMs
+        elapsedMs += dt
+        when (action) {
+            "walk", "run" -> {
+                val speed = if (action == "run") 0.22f else 0.12f // fração da tela por segundo
+                val move = speed * dt / 1000f
+                val dist = targetX - x
+                if (kotlin.math.abs(dist) <= move) {
+                    x = targetX
+                    choose()
+                } else {
+                    dir = if (dist > 0f) 1f else -1f
+                    x += dir * move
+                }
+            }
+            "jump" -> if (elapsedMs >= KzAnim.JUMP_MS) choose()
+            "turn" -> if (elapsedMs >= KzAnim.TURN_MS) choose()
+        }
+    }
+
+    /** Quadro atual da ação em andamento */
+    fun pick(): Pair<String, Int> {
+        val n = KzAnim.framesOf(action)
+        val frame = ((elapsedMs / 1000f) * KzAnim.fpsOf(action)).toInt() % n
+        return action to frame
+    }
+
+    /** Altura do pulo agora (em dp) */
+    fun jumpLift(): Float =
+        if (action == "jump") KzAnim.jumpLiftAt(elapsedMs / KzAnim.JUMP_MS) else 0f
 }
 
 /**
  * Desenha a ação atual da Natsumi a partir das folhas de quadros (strip horizontal).
- * [timeMs] é o tempo dentro do ciclo, lido na hora de desenhar para não recompor a tela.
+ * [pick] devolve a ação e o quadro atuais, lidos na hora de desenhar para não recompor a tela.
  */
 @Composable
-fun KzStripSprite(id: String, timeMs: () -> Float, modifier: Modifier) {
+fun KzStripSprite(id: String, pick: () -> Pair<String, Int>, modifier: Modifier) {
     val context = LocalContext.current
     val sheets by produceState<Map<String, ImageBitmap>>(emptyMap(), id) {
         value = withContext(Dispatchers.IO) {
@@ -92,7 +166,7 @@ fun KzStripSprite(id: String, timeMs: () -> Float, modifier: Modifier) {
         }
     }
     Canvas(modifier) {
-        val (action, frame) = KzAnim.at(timeMs())
+        val (action, frame) = pick()
         val bmp = sheets[action] ?: return@Canvas
         val count = KzAnim.framesOf(action)
         val fw = bmp.width / count

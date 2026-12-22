@@ -407,4 +407,12 @@
     <string name="rpl_fr_save">Salvar</string>
     <string name="rpl_fr_reset">Redefinir padrão</string>
     <string name="rpl_music_search">Buscar música</string>
+    <string name="rpl_lib_title">Biblioteca de músicas</string>
+    <string name="rpl_lib_add">Adicionar música</string>
+    <string name="rpl_lib_empty">Nenhuma música salva ainda</string>
+    <string name="rpl_lib_speed">Velocidade</string>
+    <string name="rpl_lib_to_wallpaper">Colocar no wallpaper</string>
+    <string name="rpl_lib_remove">Remover</string>
+    <string name="rpl_lib_close">Fechar</string>
+    <string name="rpl_music_error_file">Esse arquivo não pode ser tocado</string>
 </resources>

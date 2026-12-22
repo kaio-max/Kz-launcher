@@ -407,4 +407,12 @@
     <string name="rpl_fr_save">Save</string>
     <string name="rpl_fr_reset">Reset to default</string>
     <string name="rpl_music_search">Search music</string>
+    <string name="rpl_lib_title">Music library</string>
+    <string name="rpl_lib_add">Add music</string>
+    <string name="rpl_lib_empty">No music saved yet</string>
+    <string name="rpl_lib_speed">Speed</string>
+    <string name="rpl_lib_to_wallpaper">Set as wallpaper music</string>
+    <string name="rpl_lib_remove">Remove</string>
+    <string name="rpl_lib_close">Close</string>
+    <string name="rpl_music_error_file">This file cannot be played</string>
 </resources>

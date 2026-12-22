@@ -136,45 +136,19 @@ fun KzRestScreen(modifier: Modifier = Modifier) {
     var state by remember { mutableStateOf(KzRestStore.load(context)) }
     var showPicker by remember { mutableStateOf(false) }
     var fullNote by remember { mutableStateOf(false) }
-    var musicError by remember { mutableStateOf(false) }
 
     fun update(new: KzRestStore.State) {
         state = new
         KzRestStore.save(context, new)
     }
 
-    val pickMusic = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) {
-            persistAccess(context, uri)
-            update(state.copy(music = uri.toString()))
-        }
-    }
+    var showLibrary by remember { mutableStateOf(false) }
     val pickWallpaper = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             persistAccess(context, uri)
             update(state.copy(wallpaper = uri.toString()))
         }
     }
-
-    // Um player só para a música escolhida; liberado ao sair da tela.
-    val player = remember(state.music) {
-        state.music?.let { m ->
-            try {
-                MediaPlayer().apply {
-                    setDataSource(context, Uri.parse(m))
-                    isLooping = true
-                    prepare()
-                }
-            } catch (_: Exception) {
-                null
-            }
-        }
-    }
-    var playing by remember(state.music) { mutableStateOf(false) }
-    DisposableEffect(player) {
-        onDispose { try { player?.release() } catch (_: Exception) {} }
-    }
-    LaunchedEffect(state.music, player) { musicError = state.music != null && player == null }
 
     // Conversa entre os personagens da mesa: frases simples, sem internet e sem chave.
     var bubble by remember { mutableStateOf<Pair<String, String>?>(null) }
@@ -243,7 +217,7 @@ fun KzRestScreen(modifier: Modifier = Modifier) {
                 modifier = Modifier.fillMaxWidth().padding(16.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Button(onClick = { pickMusic.launch(arrayOf("audio/*")) }) {
+                Button(onClick = { showLibrary = true }) {
                     Text(stringResource(R.string.rpl_rest_music))
                 }
                 Button(onClick = { pickWallpaper.launch(arrayOf("image/*", "video/*")) }) {
@@ -255,18 +229,9 @@ fun KzRestScreen(modifier: Modifier = Modifier) {
                 }
             }
 
+            if (showLibrary) RplMusicLibraryDialog(onDismiss = { showLibrary = false })
+
             Column(Modifier.padding(start = 16.dp, top = 84.dp)) {
-                if (state.music != null && player != null) {
-                    Button(onClick = {
-                        if (playing) player.pause() else player.start()
-                        playing = !playing
-                    }) {
-                        Text(stringResource(if (playing) R.string.rpl_rest_pause else R.string.rpl_rest_play))
-                    }
-                }
-                if (musicError) {
-                    Text(stringResource(R.string.rpl_rest_music_error), fontSize = 12.sp, color = Color.White)
-                }
                 if (fullNote) {
                     Text(
                         stringResource(R.string.rpl_rest_full, KzRestStore.MAX_CHARACTERS),

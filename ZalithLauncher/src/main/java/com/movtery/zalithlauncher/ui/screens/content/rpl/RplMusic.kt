@@ -22,6 +22,7 @@ package com.movtery.zalithlauncher.ui.screens.content.rpl
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.MediaPlayer
+import android.media.PlaybackParams
 import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.compose.runtime.mutableIntStateOf
@@ -164,6 +165,40 @@ object RplMusic {
         restart()
     }
 
+    /** Velocidade de reprodução (0.5x a 2x), guardada no próprio armazenamento do app */
+    private fun speedFile(): File = File(dir(), "speed.txt")
+
+    fun speed(): Float = runCatching { speedFile().readText().trim().toFloat() }
+        .getOrDefault(1f).coerceIn(0.5f, 2f)
+
+    fun setSpeed(value: Float) {
+        val v = value.coerceIn(0.5f, 2f)
+        runCatching { speedFile().writeText(v.toString()) }
+        runCatching { player?.playbackParams = PlaybackParams().setSpeed(v) }
+        revision.intValue++
+    }
+
+    /** Se alguma música está tocando agora */
+    fun isPlaying(): Boolean = runCatching { player?.isPlaying == true }.getOrDefault(false)
+
+    /** Toca ou pausa a música atual (da posição selecionada) */
+    fun togglePlay() {
+        val p = player
+        if (p != null && runCatching { p.isPlaying }.getOrDefault(false)) {
+            runCatching { p.pause() }
+        } else {
+            LauncherSettings.rplMusicEnabled.save(true)
+            apply()
+        }
+        revision.intValue++
+    }
+
+    /** Coloca a música da posição como a música do wallpaper e toca */
+    fun setAsWallpaperMusic(position: Int) {
+        LauncherSettings.rplMusicEnabled.save(true)
+        select(position)
+    }
+
     /** Chamado pela activity quando ela aparece e some */
     fun setForeground(value: Boolean) {
         foreground = value
@@ -201,7 +236,9 @@ object RplMusic {
             }.also { player = it }
             val volume = LauncherSettings.rplMusicVolume.getValue() / 100f
             current.setVolume(volume, volume)
+            runCatching { current.playbackParams = PlaybackParams().setSpeed(speed()) }
             if (!current.isPlaying) current.start()
+            revision.intValue++
         } catch (_: Exception) {
             release()
         }

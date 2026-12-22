@@ -417,4 +417,15 @@
     <string name="rpl_music_error_file">Esse arquivo não pode ser tocado</string>
     <string name="rpl_profile_potato">Potato</string>
     <string name="rpl_profile_potato_desc">O mais feio e o mais leve. Texturas de cor sólida, sem sombras, partículas nem nuvens. Distância menor. Vale na próxima abertura do jogo.</string>
+    <string name="kz_local_ai_button">IA no celular</string>
+    <string name="kz_local_ai_on">IA no celular</string>
+    <string name="kz_local_ai_confirm_title">Ativar IA no celular?</string>
+    <string name="kz_local_ai_warning">Essa IA pode deixar o jogo lagado e o celular pesado e quente. Ela baixa cerca de 330 MB (use Wi-Fi) e é um modelo pequeno: pode errar mais que a IA online. As conversas ficam no seu aparelho.</string>
+    <string name="kz_local_ai_enable">Ativar mesmo assim</string>
+    <string name="kz_local_ai_disable">Desativar</string>
+    <string name="kz_local_ai_delete">Apagar modelo</string>
+    <string name="kz_local_ai_downloading">Baixando IA… %1$d%%</string>
+    <string name="kz_local_ai_download_failed">O download falhou. Toque em Ativar para continuar de onde parou.</string>
+    <string name="kz_local_ai_unsupported">Este celular não aguenta a IA local: ela precisa de Android 64 bits e pelo menos 4 GB de RAM.</string>
+    <string name="kz_local_ai_failed">A IA do celular não respondeu agora. Resposta sem IA:</string>
 </resources>

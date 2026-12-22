@@ -63,6 +63,8 @@ object LauncherSettings : SettingsRegistry() {
     val rplBackgroundPreset = stringSetting("rplBackgroundPreset", "")
     /** Chave gratuita da API do Gemini para a conversa com os assistentes; vazia = respostas offline */
     val rplGeminiKey = stringSetting("rplGeminiKey", "")
+    /** Kz Launcher: IA rodando no próprio celular; começa desativada */
+    val kzLocalAi = boolSetting("kzLocalAi", false)
 
     /**
      * Kz Launcher: wallpaper slot (0..2) shown only behind the home screen, -1 for none

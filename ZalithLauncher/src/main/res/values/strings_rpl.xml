@@ -417,4 +417,15 @@
     <string name="rpl_music_error_file">This file cannot be played</string>
     <string name="rpl_profile_potato">Potato</string>
     <string name="rpl_profile_potato_desc">Ugliest and lightest. Solid-color textures, no shadows, no particles, no clouds. Lower draw distance. Applied when the game opens.</string>
+    <string name="kz_local_ai_button">On-device AI</string>
+    <string name="kz_local_ai_on">On-device AI</string>
+    <string name="kz_local_ai_confirm_title">Turn on on-device AI?</string>
+    <string name="kz_local_ai_warning">This AI can make the game lag and the phone heavy and hot. It downloads about 330 MB (use Wi-Fi) and is a small model: it may be wrong more often than the online AI. Chats stay on your device.</string>
+    <string name="kz_local_ai_enable">Turn on anyway</string>
+    <string name="kz_local_ai_disable">Turn off</string>
+    <string name="kz_local_ai_delete">Delete model</string>
+    <string name="kz_local_ai_downloading">Downloading AI… %1$d%%</string>
+    <string name="kz_local_ai_download_failed">The download failed. Tap Turn on to resume.</string>
+    <string name="kz_local_ai_unsupported">This phone can\'t run the local AI: it needs 64-bit Android and at least 4 GB of RAM.</string>
+    <string name="kz_local_ai_failed">The on-device AI did not answer. Offline answer:</string>
 </resources>

@@ -414,6 +414,8 @@ buildKeys {
 
 dependencies {
     implementation(libs.androidx.core.ktx)
+    //Kz Launcher: IA rodando no próprio celular
+    implementation("com.google.ai.edge.litertlm:litertlm-android:0.18.1")
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)

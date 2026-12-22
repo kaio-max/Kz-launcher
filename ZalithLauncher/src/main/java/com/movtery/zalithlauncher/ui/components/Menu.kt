@@ -330,7 +330,7 @@ fun MenuTextButton(
 ) {
     MenuButtonLayout(
         modifier = modifier,
-        shape = shape,
+        shape = if (LocalKzInGameMenu.current) RoundedCornerShape(50) else shape,
         color = color,
         contentColor = contentColor,
         enabled = enabled,

@@ -17,7 +17,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: release apk (arm64)
-          run-id: 50937038912
+          run-id: 50947633205
           github-token: ${{ github.token }}
           path: apk
 
@@ -53,7 +53,7 @@ jobs:
             for A in $(gh api "repos/$GITHUB_REPOSITORY/releases/$REL/assets" -q '.[] | select(.name=="KzLauncher-arm64.apk") | .id'); do
               gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$A"
             done
-            gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$REL" -f body="Versão 113 (versionCode 200114). Perfil Potato (gráficos mais leves). Perfis Desempenho e Qualidade agora guardam as opções originais e o Manual volta a elas. Menu do jogo mais transparente. Biblioteca de músicas com tocar e pausar por música, menu de três pontos (colocar no wallpaper e remover) e controle de velocidade. Sprites da pixel art com fundo recortado. Personagens do Kz Rest caem do alto e andam de um lado para o outro. Personagens do Kz Rest agora usam a pixel art, balançando como se estivessem correndo. Biblioteca de músicas com busca por nome. Conversa simples entre os personagens, sem chave e sem internet." >/dev/null
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$REL" -f body="Versão 114 (versionCode 200115). Potato agora troca as texturas por cores sólidas (o mais leve e mais feio). Escolha de perfil movida para o menu do jogo. Perfil Potato (gráficos mais leves). Perfis Desempenho e Qualidade agora guardam as opções originais e o Manual volta a elas. Menu do jogo mais transparente. Biblioteca de músicas com tocar e pausar por música, menu de três pontos (colocar no wallpaper e remover) e controle de velocidade. Sprites da pixel art com fundo recortado. Personagens do Kz Rest caem do alto e andam de um lado para o outro. Personagens do Kz Rest agora usam a pixel art, balançando como se estivessem correndo. Biblioteca de músicas com busca por nome. Conversa simples entre os personagens, sem chave e sem internet." >/dev/null
             gh api "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$REL/assets?name=KzLauncher-arm64.apk" \
               -H "Content-Type: application/vnd.android.package-archive" --input KzLauncher-arm64.apk >/dev/null
             for A in $(gh api "repos/$GITHUB_REPOSITORY/releases/$REL/assets" -q '.[] | select(.name=="kzgraphics-0.2.0.jar") | .id'); do

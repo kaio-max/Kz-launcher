@@ -320,6 +320,13 @@ private fun PlacedSquare(
         animationSpec = infiniteRepeatable(tween(3200, easing = LinearEasing)),
         label = "kzWalkPhase"
     )
+    // Roteiro de 10,8 s da Natsumi (andar, correr, pular, virar), em loop
+    val animTime by runTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = KzAnim.CYCLE_MS,
+        animationSpec = infiniteRepeatable(tween(KzAnim.CYCLE_MS.toInt(), easing = LinearEasing)),
+        label = "kzAnimTime"
+    )
     val density = LocalDensity.current.density
     // Queda do alto da tela até a posição do personagem, ao ser colocado
     val fall = remember(placed.id) { Animatable(0f) }
@@ -338,18 +345,24 @@ private fun PlacedSquare(
                 }
             }
     ) {
-        KzWalkSprite(
-            id = placed.id,
-            frame = { frameStep.toInt().coerceIn(0, 29) },
-            modifier = Modifier.fillMaxSize().graphicsLayer {
-                // Lido aqui dentro, para atualizar a cada quadro sem recompor a tela inteira
-                val goingRight = walkPhase < 1f
-                val walkX = if (goingRight) walkPhase * 2f - 1f else 1f - (walkPhase - 1f) * 2f
-                translationX = walkX * 24f * density
-                translationY = -(placed.fy * freeH) * (1f - fall.value)
-                scaleX = if (goingRight) 1f else -1f
-            }
-        )
+        val spriteModifier = Modifier.fillMaxSize().graphicsLayer {
+            // Lido aqui dentro, para atualizar a cada quadro sem recompor a tela inteira
+            val goingRight = walkPhase < 1f
+            val walkX = if (goingRight) walkPhase * 2f - 1f else 1f - (walkPhase - 1f) * 2f
+            translationX = walkX * 24f * density
+            translationY = -(placed.fy * freeH) * (1f - fall.value) -
+                KzAnim.jumpLiftDp(animTime) * density
+            scaleX = if (goingRight) 1f else -1f
+        }
+        if (placed.id == "natsumi") {
+            KzStripSprite(id = placed.id, timeMs = { animTime }, modifier = spriteModifier)
+        } else {
+            KzWalkSprite(
+                id = placed.id,
+                frame = { frameStep.toInt().coerceIn(0, 29) },
+                modifier = spriteModifier
+            )
+        }
         // Balão da fala, acima do quadrado
         bubble?.let { text ->
             Box(

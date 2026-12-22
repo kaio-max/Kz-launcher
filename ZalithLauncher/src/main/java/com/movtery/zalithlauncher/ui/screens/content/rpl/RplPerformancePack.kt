@@ -58,6 +58,7 @@ object RplPerformancePack {
         RplProfile.MANUAL -> emptyList()
         RplProfile.PERFORMANCE -> performance
         RplProfile.QUALITY -> quality
+        RplProfile.POTATO -> emptyList()
     }
 
     /** Only Fabric instances of the chosen game versions get the button, and only when the profile has mods */

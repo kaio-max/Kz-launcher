@@ -27,5 +27,7 @@ enum class RplProfile {
     /** Leave the player's options untouched */
     MANUAL,
     PERFORMANCE,
-    QUALITY
+    QUALITY,
+    /** Lightest preset: simplified graphics, shorter draw distance; LOD needs an external mod */
+    POTATO
 }

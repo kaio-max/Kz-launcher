@@ -115,6 +115,11 @@ object MCOptions {
 
     fun containsKey(key: String): Boolean = parameterMap.containsKey(key)
 
+    fun remove(key: String) { parameterMap.remove(key) }
+
+    /** Arquivo com as opções originais, guardado antes de um perfil do Kz mudar alguma coisa */
+    fun rplBackupFile(): File = File(version.getGameDir(), "options.rpl-backup.txt")
+
     fun save() {
         synchronized(lock) {
             getOptionsFile().takeIf { it.exists() }?.let { file ->

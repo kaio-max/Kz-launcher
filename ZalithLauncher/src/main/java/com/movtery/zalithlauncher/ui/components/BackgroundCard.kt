@@ -56,7 +56,7 @@ private fun kzGlassColors(colors: CardColors): CardColors {
 
 @Composable
 private fun kzGlassBorder(colors: CardColors, border: BorderStroke?): BorderStroke? {
-    if (LocalKzInGameMenu.current) return border ?: BorderStroke(1.dp, Color.Gray.copy(alpha = 0.7f))
+    if (LocalKzInGameMenu.current) return border ?: BorderStroke(0.8.dp, Color.White.copy(alpha = 0.14f))
     if (!LocalKzGlassCards.current) return border
     return border ?: BorderStroke(1.dp, colors.contentColor.copy(alpha = 0.22f))
 }

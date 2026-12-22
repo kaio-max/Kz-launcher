@@ -25,8 +25,14 @@ import com.movtery.zalithlauncher.setting.enums.RplProfile
 /**
  * Writes the chosen preset into the loaded options. Keys follow Minecraft 1.20+;
  * the game ignores keys it does not know.
+ * Before the first change, the original values are saved to a backup file;
+ * choosing Manual restores them.
  */
 fun MCOptions.applyRplProfile(profile: RplProfile) {
+    if (profile == RplProfile.MANUAL) {
+        restoreRplOriginals()
+        return
+    }
     val values: Map<String, String> = when (profile) {
         RplProfile.MANUAL -> return
         RplProfile.PERFORMANCE -> mapOf(
@@ -57,6 +63,47 @@ fun MCOptions.applyRplProfile(profile: RplProfile) {
             "biomeBlendRadius" to "2",
             "entityDistanceScaling" to "1.0"
         )
+        RplProfile.POTATO -> mapOf(
+            "enableVsync" to "false",
+            "maxFps" to "120",
+            "renderDistance" to "10",
+            "simulationDistance" to "5",
+            "graphicsMode" to "0",
+            "renderClouds" to "\"false\"",
+            "particles" to "2",
+            "entityShadows" to "false",
+            "ao" to "false",
+            "mipmapLevels" to "0",
+            "biomeBlendRadius" to "0",
+            "entityDistanceScaling" to "0.5"
+        )
     }
+    rememberRplOriginals(values.keys)
     values.forEach { (key, value) -> set(key, value) }
+}
+
+private const val ABSENT = "__absent__"
+
+/** Salva o valor original de cada chave, só na primeira vez (não sobrescreve um backup existente) */
+private fun MCOptions.rememberRplOriginals(keys: Set<String>) {
+    val file = rplBackupFile()
+    if (file.exists()) return
+    val lines = keys.map { key -> "$key:${get(key) ?: ABSENT}" }
+    runCatching { file.writeText(lines.joinToString("\n")) }
+}
+
+/** Devolve as opções originais guardadas e apaga o backup */
+private fun MCOptions.restoreRplOriginals() {
+    val file = rplBackupFile()
+    if (!file.exists()) return
+    runCatching {
+        file.readLines().forEach { line ->
+            val idx = line.indexOf(':')
+            if (idx <= 0) return@forEach
+            val key = line.take(idx)
+            val value = line.substring(idx + 1)
+            if (value == ABSENT) remove(key) else set(key, value)
+        }
+    }
+    file.delete()
 }

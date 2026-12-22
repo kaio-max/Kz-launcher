@@ -415,4 +415,6 @@
     <string name="rpl_lib_remove">Remover</string>
     <string name="rpl_lib_close">Fechar</string>
     <string name="rpl_music_error_file">Esse arquivo não pode ser tocado</string>
+    <string name="rpl_profile_potato">Potato</string>
+    <string name="rpl_profile_potato_desc">Gráficos mais leves para celulares fracos. Menos partículas e sem sombras. O LOD de longa distância precisa de um mod extra, que este perfil não instala.</string>
 </resources>

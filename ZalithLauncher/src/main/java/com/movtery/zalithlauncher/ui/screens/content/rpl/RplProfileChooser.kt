@@ -46,6 +46,7 @@ import com.movtery.zalithlauncher.setting.enums.RplProfile
 /** Resolution (%) the Performance profile sets in the renderer, and the Quality profile restores */
 private const val PERFORMANCE_RESOLUTION = 75
 private const val QUALITY_RESOLUTION = 100
+private const val POTATO_RESOLUTION = 60
 
 /**
  * Picks a profile everywhere it is shown. The game options part is still written at launch;
@@ -63,6 +64,10 @@ fun chooseRplProfile(profile: RplProfile) {
         RplProfile.QUALITY -> {
             RendererSettings.resolutionRatio.save(QUALITY_RESOLUTION)
             RendererSettings.renderer.save(KopperZinkRenderer.getUniqueIdentifier())
+        }
+        RplProfile.POTATO -> {
+            RendererSettings.resolutionRatio.save(POTATO_RESOLUTION)
+            RendererSettings.renderer.save(MobileGluesRenderer.getUniqueIdentifier())
         }
     }
 }
@@ -98,6 +103,7 @@ fun RplProfileChooser(
                             RplProfile.MANUAL -> R.string.rpl_profile_manual
                             RplProfile.PERFORMANCE -> R.string.rpl_profile_performance
                             RplProfile.QUALITY -> R.string.rpl_profile_quality
+                            RplProfile.POTATO -> R.string.rpl_profile_potato
                         }
                     ),
                     style = MaterialTheme.typography.labelLarge,
@@ -114,6 +120,7 @@ fun RplProfileChooser(
                         RplProfile.MANUAL -> R.string.rpl_profile_manual_desc
                         RplProfile.PERFORMANCE -> R.string.rpl_profile_performance_desc
                         RplProfile.QUALITY -> R.string.rpl_profile_quality_desc
+                        RplProfile.POTATO -> R.string.rpl_profile_potato_desc
                     }
                 ),
                 style = MaterialTheme.typography.labelSmall

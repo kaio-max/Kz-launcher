@@ -416,5 +416,5 @@
     <string name="rpl_lib_close">Close</string>
     <string name="rpl_music_error_file">This file cannot be played</string>
     <string name="rpl_profile_potato">Potato</string>
-    <string name="rpl_profile_potato_desc">Lightest graphics for weak phones. Simpler textures, fewer particles and no shadows. Real far-distance LOD needs an extra mod, which is not installed by this profile.</string>
+    <string name="rpl_profile_potato_desc">Ugliest and lightest. Solid-color textures, no shadows, no particles, no clouds. Lower draw distance. Applied when the game opens.</string>
 </resources>

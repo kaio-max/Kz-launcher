@@ -20,7 +20,10 @@
 
 package com.movtery.zalithlauncher.game.launch
 
+import android.content.Context
+import com.movtery.zalithlauncher.context.copyAssetFile
 import com.movtery.zalithlauncher.setting.enums.RplProfile
+import java.io.File
 
 /**
  * Writes the chosen preset into the loaded options. Keys follow Minecraft 1.20+;
@@ -28,7 +31,7 @@ import com.movtery.zalithlauncher.setting.enums.RplProfile
  * Before the first change, the original values are saved to a backup file;
  * choosing Manual restores them.
  */
-fun MCOptions.applyRplProfile(profile: RplProfile) {
+fun MCOptions.applyRplProfile(profile: RplProfile, context: Context) {
     if (profile == RplProfile.MANUAL) {
         restoreRplOriginals()
         return
@@ -78,8 +81,29 @@ fun MCOptions.applyRplProfile(profile: RplProfile) {
             "entityDistanceScaling" to "0.5"
         )
     }
-    rememberRplOriginals(values.keys)
+    rememberRplOriginals(values.keys + "resourcePacks")
     values.forEach { (key, value) -> set(key, value) }
+    syncPotatoPack(context, enable = profile == RplProfile.POTATO)
+}
+
+private const val POTATO_PACK = "file/KzPotato.zip"
+
+/** Liga o pacote de cores sólidas só no perfil Potato; nos outros perfis ele é removido */
+private fun MCOptions.syncPotatoPack(context: Context, enable: Boolean) {
+    val packFile = File(gameDirectory(), "resourcepacks/KzPotato.zip")
+    val others = getAsList("resourcePacks").map { it.removeSurrounding("\"") }.filter { it != POTATO_PACK }
+    if (enable) {
+        packFile.parentFile?.mkdirs()
+        runCatching {
+            context.assets.open("game/kz_potato.zip").use { input ->
+                packFile.outputStream().use { input.copyTo(it) }
+            }
+        }
+        set("resourcePacks", others + POTATO_PACK)
+    } else {
+        packFile.delete()
+        if (getAsList("resourcePacks").any { it.contains("KzPotato") }) set("resourcePacks", others)
+    }
 }
 
 private const val ABSENT = "__absent__"
@@ -106,4 +130,5 @@ private fun MCOptions.restoreRplOriginals() {
         }
     }
     file.delete()
+    File(gameDirectory(), "resourcepacks/KzPotato.zip").delete()
 }

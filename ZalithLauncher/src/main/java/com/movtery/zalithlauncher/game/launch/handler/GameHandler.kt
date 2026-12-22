@@ -130,7 +130,7 @@ class GameHandler(
             }
 
             loadLanguage(version.getVersionInfo()!!.minecraftVersion)
-            applyRplProfile(LauncherSettings.rplProfile.getValue())
+            applyRplProfile(LauncherSettings.rplProfile.getValue(), activity)
             save()
         }
 

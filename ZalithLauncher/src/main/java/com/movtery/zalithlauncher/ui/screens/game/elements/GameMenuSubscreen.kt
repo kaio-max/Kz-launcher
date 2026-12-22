@@ -259,6 +259,11 @@ private fun GameActionContent(
             Spacer(modifier = Modifier.height(8.dp))
         }
 
+        //Kz Launcher: perfil de gráficos (aplicado na próxima abertura do jogo)
+        item {
+            com.movtery.zalithlauncher.ui.screens.content.rpl.RplProfileChooser(showDescription = true)
+        }
+
         //如果开启多人联机，则展示这个按钮
         if (enableTerracotta) {
             //打开联机菜单

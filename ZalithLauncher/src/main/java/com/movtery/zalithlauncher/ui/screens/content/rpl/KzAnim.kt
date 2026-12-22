@@ -54,6 +54,9 @@ object KzAnim {
         "reina" to mapOf("walk" to 8, "idle" to 6, "jump" to 6),
         "ayame" to mapOf("walk" to 8, "idle" to 6),
         "hoshi" to mapOf("walk" to 6, "idle" to 6),
+        "kohaku" to mapOf("walk" to 8),
+        "koharu" to mapOf("walk" to 8, "idle" to 6),
+        "shiori" to mapOf("walk" to 8, "idle" to 6),
     )
 
     const val JUMP_MS = 2_000f

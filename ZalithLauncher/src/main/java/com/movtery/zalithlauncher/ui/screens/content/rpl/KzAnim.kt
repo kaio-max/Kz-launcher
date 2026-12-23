@@ -225,7 +225,7 @@ fun KzStripSprite(id: String, pick: () -> Pair<String, Int>, modifier: Modifier)
             image = bmp,
             srcOffset = IntOffset(frame * fw, 0),
             srcSize = IntSize(fw, fh),
-            dstOffset = IntOffset(((size.width - dw) / 2f).roundToInt(), (size.height - dh)),
+            dstOffset = IntOffset(((size.width - dw) / 2f).roundToInt(), (size.height - dh).roundToInt()),
             dstSize = IntSize(dw, dh),
             filterQuality = FilterQuality.None
         )

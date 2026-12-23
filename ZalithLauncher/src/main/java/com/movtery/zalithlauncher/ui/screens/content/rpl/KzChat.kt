@@ -38,9 +38,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -336,12 +333,6 @@ fun KzChatScreen(characterId: String, logPath: String? = null, modifier: Modifie
     var busy by remember { mutableStateOf(false) }
     var keySaved by remember { mutableStateOf(LauncherSettings.rplGeminiKey.getValue()) }
     var showKeyDialog by remember { mutableStateOf(false) }
-    var localOn by remember { mutableStateOf(LauncherSettings.kzLocalAi.getValue()) }
-    var showLocalDialog by remember { mutableStateOf(false) }
-    val localReady = remember(KzLocalAi.revision) { KzLocalAi.isDownloaded(context) }
-    //a IA do celular sai da memória quando o chat fecha ou quando outra tela (o jogo) toma o lugar
-    DisposableEffect(Unit) { onDispose { KzLocalAi.release() } }
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { KzLocalAi.release() }
     var avatarAnim by remember { mutableStateOf(LauncherSettings.kzAvatarAnimation.getValue()) }
     val bob by rememberInfiniteTransition(label = "avatarBob").animateFloat(
         initialValue = 0f,
@@ -382,18 +373,11 @@ fun KzChatScreen(characterId: String, logPath: String? = null, modifier: Modifie
             busy = true
             scope.launch {
                 val key = keySaved
-                val useLocal = localOn && KzLocalAi.isDownloaded(context)
-                val local = if (useLocal) KzLocalAi.ask(context, character, messages.toList()) else null
-                val first = when {
-                    local != null -> KzAiReply(local, null)
-                    !useLocal && key.isNotBlank() -> KzAiClient.ask(key, character, messages.toList())
-                    else -> null
-                }
+                val first = if (key.isNotBlank()) KzAiClient.ask(key, character, messages.toList()) else null
                 val now = System.currentTimeMillis()
                 if (first == null) {
-                    if (useLocal || key.isNotBlank()) {
-                        val notice = if (useLocal) R.string.kz_local_ai_failed else R.string.rpl_ai_unavailable
-                        messages.add(KzChatMessage(true, context.getString(notice), now, animate = false, note = true))
+                    if (key.isNotBlank()) {
+                        messages.add(KzChatMessage(true, context.getString(R.string.rpl_ai_unavailable), now, animate = false, note = true))
                     }
                     delay(650)
                     messages.add(KzChatMessage(true, KzAssistantBrain.reply(context, character, text), now, animate = true))
@@ -431,7 +415,6 @@ fun KzChatScreen(characterId: String, logPath: String? = null, modifier: Modifie
                 Text(text = character.role, style = MaterialTheme.typography.labelSmall, color = accent)
                 Text(
                     text = when {
-                        localOn && localReady -> stringResource(R.string.kz_local_ai_on)
                         keySaved.isNotBlank() -> stringResource(R.string.rpl_ai_on)
                         else -> stringResource(R.string.rpl_ai_off)
                     },
@@ -450,69 +433,9 @@ fun KzChatScreen(characterId: String, logPath: String? = null, modifier: Modifie
                     style = MaterialTheme.typography.labelSmall
                 )
             }
-            TextButton(onClick = { showLocalDialog = true }) {
-                val percent = KzLocalAi.progress
-                Text(
-                    text = if (percent != null) stringResource(R.string.kz_local_ai_downloading, percent)
-                    else stringResource(R.string.kz_local_ai_button),
-                    color = accent
-                )
-            }
             TextButton(onClick = { showKeyDialog = true }) {
                 Text(text = stringResource(R.string.rpl_ai_key_button), color = accent)
             }
-        }
-
-        if (showLocalDialog) {
-            val supported = KzLocalAi.isSupported(context)
-            val percent = KzLocalAi.progress
-            fun setLocal(on: Boolean) {
-                LauncherSettings.kzLocalAi.save(on)
-                localOn = on
-            }
-            AlertDialog(
-                onDismissRequest = { showLocalDialog = false },
-                title = { Text(text = stringResource(if (localOn) R.string.kz_local_ai_button else R.string.kz_local_ai_confirm_title)) },
-                text = {
-                    Text(
-                        text = when {
-                            !supported -> stringResource(R.string.kz_local_ai_unsupported)
-                            percent != null -> stringResource(R.string.kz_local_ai_downloading, percent)
-                            KzLocalAi.downloadFailed -> stringResource(R.string.kz_local_ai_download_failed)
-                            else -> stringResource(R.string.kz_local_ai_warning)
-                        },
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                },
-                confirmButton = {
-                    if (supported) {
-                        if (localOn && (localReady || percent != null)) {
-                            TextButton(onClick = {
-                                setLocal(false)
-                                showLocalDialog = false
-                            }) { Text(text = stringResource(R.string.kz_local_ai_disable)) }
-                        } else {
-                            TextButton(onClick = {
-                                setLocal(true)
-                                if (!localReady) KzLocalAi.download(context)
-                                showLocalDialog = false
-                            }) { Text(text = stringResource(R.string.kz_local_ai_enable)) }
-                        }
-                    }
-                },
-                dismissButton = {
-                    Row {
-                        if (localReady) {
-                            TextButton(onClick = {
-                                setLocal(false)
-                                KzLocalAi.delete(context)
-                                showLocalDialog = false
-                            }) { Text(text = stringResource(R.string.kz_local_ai_delete)) }
-                        }
-                        TextButton(onClick = { showLocalDialog = false }) { Text(text = stringResource(R.string.rpl_ai_key_cancel)) }
-                    }
-                }
-            )
         }
 
         if (showKeyDialog) {

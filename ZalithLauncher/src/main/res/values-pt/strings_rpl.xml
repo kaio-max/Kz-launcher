@@ -316,7 +316,7 @@
     <string name="rpl_gfx_d_android">A página do GGTU não menciona Android. Não testado</string>
     <string name="rpl_math_result">%1$s %2$s %3$s = %4$s</string>
     <string name="rpl_math_zero">Não dá para dividir por zero.</string>
-    <string name="rpl_ai_unavailable">A IA não respondeu agora (limite diário do plano gratuito ou sem conexão). Resposta sem IA:</string>
+    <string name="rpl_ai_unavailable">A IA não respondeu (%1$s). Tente de novo daqui a pouco.</string>
     <string name="rpl_log_mods_intro">Mods envolvidos:</string>
     <string name="rpl_log_fix_missing">O que fazer: falta instalar um mod que os outros precisam. Instale a dependência que aparece depois de "requires" e teste de novo.</string>
     <string name="rpl_log_fix_conflict">O que fazer: dois desses mods não funcionam juntos. Deixe só um deles na pasta de mods (tire o outro) e teste de novo. Comece pelo que nenhum outro mod precisa.</string>

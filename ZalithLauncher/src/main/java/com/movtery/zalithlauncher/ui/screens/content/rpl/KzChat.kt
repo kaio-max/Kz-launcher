@@ -185,7 +185,7 @@ fun KzChatScreen(characterId: String, logPath: String? = null, modifier: Modifie
                 val now = System.currentTimeMillis()
                 if (first == null) {
                     val notice = if (key.isBlank()) R.string.rpl_ai_needs_key else R.string.rpl_ai_unavailable
-                    messages.add(KzChatMessage(true, context.getString(notice), now, animate = false, note = true))
+                    messages.add(KzChatMessage(true, context.getString(notice, KzAiClient.lastError ?: "sem detalhe"), now, animate = false, note = true))
                 } else if (first.handoffTo == null) {
                     messages.add(KzChatMessage(true, first.text, now, animate = true))
                 } else {
@@ -196,7 +196,7 @@ fun KzChatScreen(characterId: String, logPath: String? = null, modifier: Modifie
                     delay(900)
                     val second = KzAiClient.ask(key, model, target, messages.toList(), allowHandoff = false, previousSpeaker = character.name)
                     messages.add(KzChatMessage(true, context.getString(R.string.rpl_chat_handoff_joined, target.name), System.currentTimeMillis(), animate = false, note = true))
-                    val answer = second?.text ?: context.getString(R.string.rpl_ai_unavailable)
+                    val answer = second?.text ?: context.getString(R.string.rpl_ai_unavailable, KzAiClient.lastError ?: "sem detalhe")
                     messages.add(KzChatMessage(true, answer, System.currentTimeMillis(), animate = true, speakerId = target.id))
                 }
                 busy = false

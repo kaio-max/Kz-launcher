@@ -28,6 +28,9 @@ object KzAiClient {
     )
 
     /** Modelo recomendado pela memória do aparelho. Só escolhe o padrão: a resposta vem do servidor. */
+    /** Motivo da última falha (código HTTP ou erro de conexão), para mostrar no chat. */
+    @Volatile var lastError: String? = null
+
     fun recommendedFor(ramTotalMb: Long): KzGemma = GEMMAS.last { ramTotalMb >= it.minRamMb }
 
     /** Modelo escolhido pelo usuário, ou o recomendado se ainda não escolheu. */
@@ -105,6 +108,7 @@ Funções que AINDA NÃO existem: recomendação automática, benchmark, sincron
         allowHandoff: Boolean = true,
         previousSpeaker: String? = null
     ): KzAiReply? = withContext(Dispatchers.IO) {
+        lastError = null
         try {
             val contents = JSONArray()
             var started = false
@@ -142,7 +146,10 @@ Funções que AINDA NÃO existem: recomendação automática, benchmark, sincron
             }
             try {
                 conn.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
-                if (conn.responseCode !in 200..299) return@withContext null
+                if (conn.responseCode !in 200..299) {
+                    lastError = "HTTP ${conn.responseCode}"
+                    return@withContext null
+                }
                 val raw = conn.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
                 val text = JSONObject(raw).getJSONArray("candidates").getJSONObject(0)
                     .getJSONObject("content").getJSONArray("parts").getJSONObject(0)
@@ -157,6 +164,7 @@ Funções que AINDA NÃO existem: recomendação automática, benchmark, sincron
                 conn.disconnect()
             }
         } catch (e: Exception) {
+            lastError = e.javaClass.simpleName
             null
         }
     }

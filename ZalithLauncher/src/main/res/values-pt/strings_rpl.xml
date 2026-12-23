@@ -149,11 +149,11 @@
     <string name="rpl_log_sent">Enviei o log do jogo para análise.</string>
     <string name="rpl_log_ask_senji">Analisar com a Senji</string>
     <string name="rpl_chat_raiko_mods">Mods que melhoram o desempenho, que o perfil instala: Sodium (renderização mais rápida), Lithium (lógica do jogo mais rápida), FerriteCore (usa menos memória), ImmediatelyFast (renderização imediata mais rápida), Entity Culling (ignora entidades escondidas) e Iris para shaders. Use Mods do perfil na tela inicial para instalar. Só para Fabric 1.20.2 ou 1.21.1.</string>
-    <string name="rpl_ai_on">IA online (Gemini)</string>
+    <string name="rpl_ai_on">IA online (Gemma)</string>
     <string name="rpl_ai_off">Respostas offline</string>
     <string name="rpl_ai_key_button">Chave de IA</string>
-    <string name="rpl_ai_key_title">Chave do Gemini</string>
-    <string name="rpl_ai_key_note">Cole uma chave gratuita da API do Gemini (feita no Google AI Studio). Suas mensagens são enviadas ao Google. Deixe o faturamento desligado na sua conta Google para não ser cobrado. Deixe vazio para usar as respostas offline.</string>
+    <string name="rpl_ai_key_title">Chave do Gemma</string>
+    <string name="rpl_ai_key_note">Cole uma chave gratuita da API do Google AI Studio. Suas mensagens são enviadas ao Google. Deixe o faturamento desligado na sua conta Google para não ser cobrado. A conversa precisa de chave e internet.</string>
     <string name="rpl_ai_key_hint">Cole a chave</string>
     <string name="rpl_ai_key_save">Salvar</string>
     <string name="rpl_ai_key_cancel">Cancelar</string>
@@ -244,7 +244,7 @@
 <string name="rpl_theme_reina_2">Antes de baixar, confira a versão do jogo e o loader (Fabric, Forge). Um item de outra versão pode não funcionar ou causar erro.</string>
 <string name="rpl_theme_reina_3">Para baixar com segurança: escolha a versão do jogo primeiro, depois filtre pelo loader, leia as dependências que o item pede e instale uma coisa de cada vez. Assim, se algo der errado, você sabe o que causou.</string>
 <string name="rpl_theme_azuki_1">Os assistentes são personagens que respondem dúvidas sobre o launcher. Cada um cuida de uma área.</string>
-<string name="rpl_theme_azuki_2">Com a chave do Gemini, eles entendem perguntas escritas de outros jeitos e conversam mais naturalmente. Sem a chave, as respostas são fixas e cobrem os temas principais.</string>
+<string name="rpl_theme_azuki_2">Com a chave do Gemma, eles entendem perguntas escritas de outros jeitos e conversam mais naturalmente. Sem a chave, as respostas são fixas e cobrem os temas principais.</string>
 <string name="rpl_theme_azuki_3">Para ter a melhor conversa: pergunte com suas palavras, sem medo de errar. Se o assistente falar de outro assunto, ele pode passar para o colega certo, ou você abre o chat dele direto.</string>
 <string name="rpl_theme_hayato_1">Segurança aqui significa não perder o que você configurou nem deixar o jogo quebrar sem volta.</string>
 <string name="rpl_theme_hayato_2">Hoje o app não tem modo seguro. As proteções que existem são o botão Restaurar padrão do fundo e a possibilidade de voltar uma configuração sem apagar seus mundos.</string>
@@ -364,7 +364,7 @@
     <string name="rpl_kb_mayu_22">Sincronização na nuvem ainda não existe.</string>
     <string name="rpl_kb_mayu_23">Benchmark automático ainda não existe. Por enquanto, compare o FPS antes e depois com o contador.</string>
     <string name="rpl_kb_mayu_24">Crash é com a Senji: abra o log pelo botão de log do jogo.</string>
-    <string name="rpl_kb_mayu_25">O launcher é gratuito. A IA do Gemini tem limite diário no plano gratuito.</string>
+    <string name="rpl_kb_mayu_25">O launcher é gratuito. A IA do Gemma tem limite diário no plano gratuito.</string>
     <string name="rpl_kb_mayu_26">Para as conversas com IA, cole a chave no botão Chave de IA. Ela fica só no seu aparelho.</string>
     <string name="rpl_kb_mayu_27">Os downloads de mods vêm do Modrinth. O CurseForge precisa de uma chave de API que ainda não está no build.</string>
     <string name="rpl_kb_mayu_28">Sou a Mayu, assistente de inteligência do Kz Launcher. Sim, sou uma IA.</string>
@@ -428,4 +428,6 @@
     <string name="kz_local_ai_download_failed">O download falhou. Toque em Ativar para continuar de onde parou.</string>
     <string name="kz_local_ai_unsupported">Este celular não aguenta a IA local: ela precisa de Android 64 bits e pelo menos 4 GB de RAM.</string>
     <string name="kz_local_ai_failed">A IA do celular não respondeu agora. Resposta sem IA:</string>
+    <string name="rpl_ai_needs_key">Esta conversa precisa de chave e internet. Toque em &quot;Chave de IA&quot; para colar a sua.</string>
+    <string name="rpl_ai_recommended">recomendado</string>
 </resources>

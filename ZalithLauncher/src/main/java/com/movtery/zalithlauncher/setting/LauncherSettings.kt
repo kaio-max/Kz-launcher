@@ -61,8 +61,10 @@ object LauncherSettings : SettingsRegistry() {
      * Kz Launcher: id of the background preset in use, empty when the player picked an own image or video
      */
     val rplBackgroundPreset = stringSetting("rplBackgroundPreset", "")
-    /** Chave gratuita da API do Gemini para a conversa com os assistentes; vazia = respostas offline */
+    /** Chave gratuita da API do Google AI Studio para a conversa com os assistentes (usada com o Gemma); vazia = conversa desligada */
     val rplGeminiKey = stringSetting("rplGeminiKey", "")
+    /** Modelo Gemma escolhido no diálogo da chave; vazio = o recomendado pela memória do aparelho */
+    val kzGemmaModel = stringSetting("kzGemmaModel", "")
     /** Kz Launcher: IA rodando no próprio celular; começa desativada */
 
     /**

@@ -149,11 +149,11 @@
     <string name="rpl_log_sent">Sent the game log for analysis.</string>
     <string name="rpl_log_ask_senji">Analyze with Senji</string>
     <string name="rpl_chat_raiko_mods">Performance mods the profile installs: Sodium (faster rendering), Lithium (faster game logic), FerriteCore (less memory use), ImmediatelyFast (faster immediate rendering), Entity Culling (skips hidden entities) and Iris for shaders. Use Profile mods on the home screen to install them. Fabric 1.20.2 or 1.21.1 only.</string>
-    <string name="rpl_ai_on">Online AI (Gemini)</string>
+    <string name="rpl_ai_on">Online AI (Gemma)</string>
     <string name="rpl_ai_off">Offline answers</string>
     <string name="rpl_ai_key_button">AI key</string>
-    <string name="rpl_ai_key_title">Gemini key</string>
-    <string name="rpl_ai_key_note">Paste a free Google Gemini API key (from Google AI Studio). Your messages are sent to Google. Keep billing off in your Google account so nothing is charged. Leave it empty to use offline answers.</string>
+    <string name="rpl_ai_key_title">Gemma key</string>
+    <string name="rpl_ai_key_note">Paste a free Google AI Studio API key. Your messages are sent to Google. Keep billing off in your Google account so nothing is charged. The chat needs a key and internet.</string>
     <string name="rpl_ai_key_hint">Paste the key</string>
     <string name="rpl_ai_key_save">Save</string>
     <string name="rpl_ai_key_cancel">Cancel</string>
@@ -244,7 +244,7 @@
 <string name="rpl_theme_reina_2">Before downloading, check the game version and the loader (Fabric, Forge). An item from another version may not work or may cause errors.</string>
 <string name="rpl_theme_reina_3">To download safely: pick the game version first, then filter by loader, read the dependencies the item asks for and install one thing at a time. That way, if something breaks, you know what caused it.</string>
 <string name="rpl_theme_azuki_1">Assistants are characters who answer launcher questions. Each one looks after an area.</string>
-<string name="rpl_theme_azuki_2">With the Gemini key, they understand questions written in other ways and talk more naturally. Without the key, answers are fixed and cover the main topics.</string>
+<string name="rpl_theme_azuki_2">With the Gemma key, they understand questions written in other ways and talk more naturally. Without the key, answers are fixed and cover the main topics.</string>
 <string name="rpl_theme_azuki_3">For the best conversation: ask in your own words, without fear of getting it wrong. If the assistant talks about another topic, it may pass you to the right teammate, or you can open that chat directly.</string>
 <string name="rpl_theme_hayato_1">Safety here means not losing what you set up and not letting the game break beyond repair.</string>
 <string name="rpl_theme_hayato_2">Right now the app has no safe mode. The protections that exist are the Restore default button in the background and the ability to undo a setting without deleting your worlds.</string>
@@ -364,7 +364,7 @@
     <string name="rpl_kb_mayu_22">Cloud sync does not exist yet.</string>
     <string name="rpl_kb_mayu_23">Automatic benchmark does not exist yet. For now, compare the FPS before and after with the counter.</string>
     <string name="rpl_kb_mayu_24">Crashes are handled by Senji: open the log with the game log button.</string>
-    <string name="rpl_kb_mayu_25">The launcher is free. The Gemini AI has a daily limit on the free plan.</string>
+    <string name="rpl_kb_mayu_25">The launcher is free. The Gemma AI has a daily limit on the free plan.</string>
     <string name="rpl_kb_mayu_26">For the AI chats, paste the key in the AI Key button. It stays only on your device.</string>
     <string name="rpl_kb_mayu_27">Mod downloads come from Modrinth. CurseForge needs an API key that is not in the build yet.</string>
     <string name="rpl_kb_mayu_28">I am Mayu, the intelligence assistant of Kz Launcher. Yes, I am an AI.</string>
@@ -428,4 +428,6 @@
     <string name="kz_local_ai_download_failed">The download failed. Tap Turn on to resume.</string>
     <string name="kz_local_ai_unsupported">This phone can\'t run the local AI: it needs 64-bit Android and at least 4 GB of RAM.</string>
     <string name="kz_local_ai_failed">The on-device AI did not answer. Offline answer:</string>
+    <string name="rpl_ai_needs_key">This chat needs a key and internet. Tap &quot;AI key&quot; to paste yours.</string>
+    <string name="rpl_ai_recommended">recommended</string>
 </resources>

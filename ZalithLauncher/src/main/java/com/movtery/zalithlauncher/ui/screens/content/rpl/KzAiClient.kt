@@ -1,5 +1,6 @@
 package com.movtery.zalithlauncher.ui.screens.content.rpl
 
+import com.movtery.zalithlauncher.setting.LauncherSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -11,13 +12,31 @@ import java.net.URL
 class KzAiReply(val text: String, val handoffTo: String?)
 
 /**
- * Kz Launcher: cérebro compartilhado da equipe, com a API do Gemini (plano gratuito).
+ * Kz Launcher: cérebro compartilhado da equipe, com a API do Gemma (plano gratuito, mesma chave do Google AI Studio).
  * É chamado só quando o usuário faz uma pergunta. Devolve null quando não consegue responder
- * (sem chave, sem internet, limite atingido), e o chat usa as respostas offline.
+ * (sem chave, sem internet, limite atingido). Não há resposta offline: a conversa precisa de IA e internet.
  */
 object KzAiClient {
-    private const val MODEL = "gemini-2.5-flash-lite"
-    private const val ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/$MODEL:generateContent"
+    /** Modelos Gemma oferecidos no diálogo da chave. [minRamMb] é a memória a partir da qual o app recomenda cada um. */
+    class KzGemma(val id: String, val label: String, val minRamMb: Long)
+
+    val GEMMAS = listOf(
+        KzGemma("gemma-3-1b-it", "Gemma 3 1B (leve e rápida)", 0),
+        KzGemma("gemma-3-4b-it", "Gemma 3 4B (equilibrada)", 6144),
+        KzGemma("gemma-3-12b-it", "Gemma 3 12B (inteligente)", 10240),
+        KzGemma("gemma-3-27b-it", "Gemma 3 27B (mais inteligente)", 14336)
+    )
+
+    /** Modelo recomendado pela memória do aparelho. Só escolhe o padrão: a resposta vem do servidor. */
+    fun recommendedFor(ramTotalMb: Long): KzGemma = GEMMAS.last { ramTotalMb >= it.minRamMb }
+
+    /** Modelo escolhido pelo usuário, ou o recomendado se ainda não escolheu. */
+    fun currentModel(ramTotalMb: Long): String {
+        val saved = LauncherSettings.kzGemmaModel.getValue()
+        return if (GEMMAS.any { it.id == saved }) saved else recommendedFor(ramTotalMb).id
+    }
+
+    private fun endpoint(model: String) = "https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent"
     private val handoffTag = Regex("^\\[\\[encaminhar:([a-z]+)]]\\s*")
 
     private val personality = mapOf(
@@ -80,6 +99,7 @@ Funções que AINDA NÃO existem: recomendação automática, benchmark, sincron
      */
     suspend fun ask(
         apiKey: String,
+        model: String,
         character: KzCharacter,
         history: List<KzChatMessage>,
         allowHandoff: Boolean = true,
@@ -99,12 +119,20 @@ Funções que AINDA NÃO existem: recomendação automática, benchmark, sincron
             }
             if (contents.length() == 0) return@withContext null
 
+            val system = systemPrompt(character, allowHandoff, previousSpeaker)
             val body = JSONObject()
-                .put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", systemPrompt(character, allowHandoff, previousSpeaker)))))
                 .put("contents", contents)
                 .put("generationConfig", JSONObject().put("maxOutputTokens", 400).put("temperature", 0.6))
 
-            val conn = (URL(ENDPOINT).openConnection() as HttpURLConnection).apply {
+            //o Gemini aceita instrução de sistema separada; para o Gemma o texto vai junto da primeira mensagem
+            if (model.startsWith("gemini")) {
+                body.put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", system))))
+            } else {
+                val first = contents.getJSONObject(0).getJSONArray("parts").getJSONObject(0)
+                first.put("text", system + "\n\nMensagem da pessoa:\n" + first.getString("text"))
+            }
+
+            val conn = (URL(endpoint(model)).openConnection() as HttpURLConnection).apply {
                 requestMethod = "POST"
                 connectTimeout = 15000
                 readTimeout = 30000

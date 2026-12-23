@@ -204,7 +204,10 @@ fun KzStripSprite(id: String, pick: () -> Pair<String, Int>, modifier: Modifier)
         val count = KzAnim.framesOf(id, action)
         val fw = bmp.width / count
         val fh = bmp.height
-        val scale = minOf(size.width / fw, size.height / fh)
+        // Escala única do personagem, medida pela caminhada: ação com célula mais larga (tiro, magia) não encolhe
+        val refBmp = sheets["walk"] ?: bmp
+        val refFw = refBmp.width / KzAnim.framesOf(id, if (sheets.containsKey("walk")) "walk" else action)
+        val scale = minOf(size.width / refFw, size.height / refBmp.height)
         val dw = (fw * scale).roundToInt()
         val dh = (fh * scale).roundToInt()
         drawImage(

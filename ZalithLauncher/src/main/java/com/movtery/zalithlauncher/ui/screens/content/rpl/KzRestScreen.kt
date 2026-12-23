@@ -225,11 +225,17 @@ fun KzRestScreen(modifier: Modifier = Modifier) {
                 Button(onClick = { pickWallpaper.launch(arrayOf("image/*", "video/*")) }) {
                     Text(stringResource(R.string.rpl_rest_wallpaper))
                 }
+                Button(onClick = { KzEffects.cycle() }) {
+                    Text(KzEffects.label())
+                }
                 Spacer(Modifier.weight(1f))
                 Button(onClick = { fullNote = false; showPicker = true }) {
                     Text(stringResource(R.string.rpl_rest_add))
                 }
             }
+
+            // Kz Rest: vento e chuva por cima da tela (não bloqueia o toque)
+            KzWeatherOverlay(Modifier.fillMaxSize())
 
             if (showLibrary) RplMusicLibraryDialog(onDismiss = { showLibrary = false })
 
@@ -343,6 +349,13 @@ private fun PlacedSquare(
                 }
             }
     ) {
+        // Poeira dos pés enquanto anda ou corre (atrás do sprite)
+        if (animated) {
+            KzDust(
+                active = (wander.action == "walk" || wander.action == "run") && (KzEffects.mask and KzEffects.WALK) != 0,
+                modifier = Modifier.fillMaxSize()
+            )
+        }
         val spriteModifier = Modifier.fillMaxSize().graphicsLayer {
             // Lido aqui dentro, para atualizar a cada quadro sem recompor a tela inteira
             if (animated) {

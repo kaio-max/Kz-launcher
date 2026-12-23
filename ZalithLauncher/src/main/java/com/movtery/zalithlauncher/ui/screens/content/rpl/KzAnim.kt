@@ -63,6 +63,8 @@ object KzAnim {
         "itsuki" to mapOf("walk" to 8),
         "mizuki" to mapOf("walk" to 8),
         "raiko" to mapOf("walk" to 8, "magic" to 8),
+        "mayu" to mapOf("walk" to 8, "magic" to 8),
+        "senji" to mapOf("walk" to 8, "idle" to 8),
     )
 
     const val JUMP_MS = 2_000f

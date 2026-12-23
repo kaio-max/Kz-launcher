@@ -48,9 +48,9 @@ import kotlin.math.sin
  */
 object KzAnim {
     private val frames: Map<String, Map<String, Int>> = mapOf(
-        "natsumi" to mapOf("walk" to 8, "run" to 8, "jump" to 6, "turn" to 8),
+        "natsumi" to mapOf("walk" to 11, "run" to 8, "jump" to 6, "turn" to 8),
         "hikari" to mapOf("walk" to 8, "run" to 8),
-        "ryota" to mapOf("walk" to 8, "trick" to 8),
+        "ryota" to mapOf("walk" to 11, "trick" to 8),
         "kaori" to mapOf("walk" to 8, "magic" to 8),
         "kiyoshi" to mapOf("walk" to 8, "run" to 8, "hit" to 8),
         "hayato" to mapOf("walk" to 8, "idle" to 6, "turn" to 6),

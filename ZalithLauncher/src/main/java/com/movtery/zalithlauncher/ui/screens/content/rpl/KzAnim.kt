@@ -129,6 +129,7 @@ class KzWander(private val id: String, startX: Float) {
                 dir = if (targetX >= x) 1f else -1f
             }
             "turn" -> dir = -dir
+            "trick" -> dir = if (x < 0.5f) 1f else -1f // vira para o lado com mais espaço
         }
     }
 
@@ -162,7 +163,14 @@ class KzWander(private val id: String, startX: Float) {
             } else if (holding && elapsedMs >= KzAnim.HOLD_MS) {
                 choose()
             }
-            "idle", "stun", "magic", "shoot", "hit", "trick" -> if (elapsedMs >= KzAnim.IDLE_MS) choose()
+            "trick" -> {
+                // Manobra de skate: anda pra frente; na hora do mortal (flip) recua um pouco
+                val inFlip = elapsedMs in 500f..1000f
+                val v = if (inFlip) -0.06f else 0.10f // fração da tela por segundo
+                x = (x + dir * v * dt / 1000f).coerceIn(0.02f, 0.98f)
+                if (elapsedMs >= KzAnim.IDLE_MS) choose()
+            }
+            "idle", "stun", "magic", "shoot", "hit" -> if (elapsedMs >= KzAnim.IDLE_MS) choose()
         }
     }
 
@@ -183,6 +191,9 @@ class KzWander(private val id: String, startX: Float) {
  * Desenha a ação atual do personagem a partir das folhas de quadros (strip horizontal).
  * [pick] devolve a ação e o quadro atuais, lidos na hora de desenhar para não recompor a tela.
  */
+/** Altura do quadro de referência (Natsumi); os outros personagens são desenhados na mesma escala. */
+private const val KZ_REF_CANVAS_H = 418f
+
 @Composable
 fun KzStripSprite(id: String, pick: () -> Pair<String, Int>, modifier: Modifier) {
     val context = LocalContext.current
@@ -205,16 +216,16 @@ fun KzStripSprite(id: String, pick: () -> Pair<String, Int>, modifier: Modifier)
         val fw = bmp.width / count
         val fh = bmp.height
         // Escala única do personagem, medida pela caminhada: ação com célula mais larga (tiro, magia) não encolhe
-        val refBmp = sheets["walk"] ?: bmp
-        val refFw = refBmp.width / KzAnim.framesOf(id, if (sheets.containsKey("walk")) "walk" else action)
-        val scale = minOf(size.width / refFw, size.height / refBmp.height)
+        // Escala fixa: o corpo tem o mesmo tamanho em todos os personagens (a altura de referência é a do Natsumi).
+        // Os pés ficam alinhados na parte de baixo do quadro.
+        val scale = size.height / KZ_REF_CANVAS_H
         val dw = (fw * scale).roundToInt()
         val dh = (fh * scale).roundToInt()
         drawImage(
             image = bmp,
             srcOffset = IntOffset(frame * fw, 0),
             srcSize = IntSize(fw, fh),
-            dstOffset = IntOffset(((size.width - dw) / 2f).roundToInt(), ((size.height - dh) / 2f).roundToInt()),
+            dstOffset = IntOffset(((size.width - dw) / 2f).roundToInt(), (size.height - dh)),
             dstSize = IntSize(dw, dh),
             filterQuality = FilterQuality.None
         )

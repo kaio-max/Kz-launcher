@@ -420,14 +420,14 @@
     <string name="kz_local_ai_button">IA no celular</string>
     <string name="kz_local_ai_on">IA no celular</string>
     <string name="kz_local_ai_confirm_title">Ativar IA no celular?</string>
-    <string name="kz_local_ai_warning">Essa IA pode deixar o jogo lagado e o celular pesado e quente. Ela baixa cerca de 330 MB (use Wi-Fi) e é um modelo pequeno: pode errar mais que a IA online. As conversas ficam no seu aparelho.</string>
+    <string name="kz_local_ai_warning">Esta IA roda no seu celular com o modelo Gemma 4 E2B. Baixa cerca de 2,6 GB (use Wi-Fi), deixa o celular pesado e quente, e pode ser lenta. As conversas ficam no seu aparelho.</string>
     <string name="kz_local_ai_enable">Ativar mesmo assim</string>
     <string name="kz_local_ai_disable">Desativar</string>
     <string name="kz_local_ai_delete">Apagar modelo</string>
     <string name="kz_local_ai_downloading">Baixando IA… %1$d%%</string>
     <string name="kz_local_ai_download_failed">O download falhou. Toque em Ativar para continuar de onde parou.</string>
     <string name="kz_local_ai_unsupported">Este celular não aguenta a IA local: ela precisa de Android 64 bits e pelo menos 4 GB de RAM.</string>
-    <string name="kz_local_ai_failed">A IA do celular não respondeu agora. Resposta sem IA:</string>
+    <string name="kz_local_ai_failed">A IA do celular não respondeu. Tente de novo daqui a pouco.</string>
     <string name="rpl_ai_needs_key">Esta conversa precisa de chave e internet. Toque em &quot;Chave de IA&quot; para colar a sua.</string>
     <string name="rpl_ai_recommended">recomendado</string>
 </resources>

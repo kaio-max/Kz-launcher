@@ -63,6 +63,8 @@ object LauncherSettings : SettingsRegistry() {
     val rplBackgroundPreset = stringSetting("rplBackgroundPreset", "")
     /** Chave gratuita da API do Google AI Studio para a conversa com os assistentes (usada com o Gemma); vazia = conversa desligada */
     val rplGeminiKey = stringSetting("rplGeminiKey", "")
+    /** IA rodando no próprio celular (Gemma 4 E2B); começa desligada */
+    val kzLocalAi = boolSetting("kzLocalAi", false)
     /** Modelo Gemma escolhido no diálogo da chave; vazio = o recomendado pela memória do aparelho */
     val kzGemmaModel = stringSetting("kzGemmaModel", "")
     /** Kz Launcher: IA rodando no próprio celular; começa desativada */

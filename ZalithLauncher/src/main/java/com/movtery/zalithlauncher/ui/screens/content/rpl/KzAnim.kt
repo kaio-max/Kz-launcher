@@ -50,11 +50,14 @@ object KzAnim {
     private val frames: Map<String, Map<String, Int>> = mapOf(
         "natsumi" to mapOf("walk" to 8, "run" to 8, "jump" to 6, "turn" to 8),
         "hikari" to mapOf("walk" to 8, "run" to 8),
+        "ryota" to mapOf("walk" to 8),
+        "kaori" to mapOf("walk" to 8, "magic" to 8),
+        "kiyoshi" to mapOf("walk" to 8, "run" to 8, "hit" to 8),
         "hayato" to mapOf("walk" to 8, "idle" to 6, "turn" to 6),
         "reina" to mapOf("walk" to 8, "idle" to 6, "jump" to 6),
         "ayame" to mapOf("walk" to 8, "idle" to 6),
         "hoshi" to mapOf("walk" to 6, "idle" to 6),
-        "kohaku" to mapOf("walk" to 8, "stun" to 3),
+        "kohaku" to mapOf("walk" to 8, "stun" to 3, "shoot" to 8),
         "koharu" to mapOf("walk" to 8, "idle" to 6),
         "shiori" to mapOf("walk" to 8, "idle" to 6),
     )
@@ -80,6 +83,9 @@ object KzAnim {
         "turn" -> 6f
         "idle" -> 4f
         "stun" -> 3f
+        "magic" -> 6f
+        "shoot" -> 8f
+        "hit" -> 6f
         else -> 5f
     }
 
@@ -109,7 +115,7 @@ class KzWander(private val id: String, startX: Float) {
 
     private fun choose() {
         val options = listOf(
-            "walk" to 35, "run" to 25, "jump" to 20, "turn" to 20, "idle" to 20, "stun" to 12
+            "walk" to 35, "run" to 25, "jump" to 20, "turn" to 20, "idle" to 20, "stun" to 12, "magic" to 14, "shoot" to 14, "hit" to 14
         ).filter { it.first in available }
         val total = options.sumOf { it.second }.coerceAtLeast(1)
         var r = rnd.nextInt(total)
@@ -155,7 +161,7 @@ class KzWander(private val id: String, startX: Float) {
             } else if (holding && elapsedMs >= KzAnim.HOLD_MS) {
                 choose()
             }
-            "idle", "stun" -> if (elapsedMs >= KzAnim.IDLE_MS) choose()
+            "idle", "stun", "magic", "shoot", "hit" -> if (elapsedMs >= KzAnim.IDLE_MS) choose()
         }
     }
 

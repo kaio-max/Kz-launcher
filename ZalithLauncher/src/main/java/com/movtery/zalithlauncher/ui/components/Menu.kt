@@ -326,21 +326,37 @@ fun MenuTextButton(
     color: Color = itemColor(influencedByBackground),
     contentColor: Color = onItemColor(),
     appendLayout: (@Composable () -> Unit)? = null,
+    //Kz Launcher: ícone à esquerda do texto (usado no menu do jogo)
+    icon: androidx.compose.ui.graphics.painter.Painter? = null,
     onClick: () -> Unit = {}
 ) {
+    val inGame = LocalKzInGameMenu.current
     MenuButtonLayout(
         modifier = modifier,
-        shape = if (LocalKzInGameMenu.current) RoundedCornerShape(50) else shape,
+        shape = if (inGame) RoundedCornerShape(50) else shape,
         color = color,
         contentColor = contentColor,
         enabled = enabled,
         onClick = onClick,
-        horizontalArrangement = Arrangement.Center,
+        horizontalArrangement = if (inGame) Arrangement.Start else Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
     ) {
+        if (icon != null) {
+            Icon(
+                modifier = Modifier
+                    .padding(start = 18.dp)
+                    .size(20.dp)
+                    .alpha(if (enabled) 1f else DisabledAlpha),
+                painter = icon,
+                contentDescription = null
+            )
+        }
         MarqueeText(
             modifier = Modifier
-                .padding(all = 16.dp)
+                .padding(
+                    start = if (inGame && icon != null) 12.dp else 16.dp,
+                    top = 16.dp, end = 16.dp, bottom = 16.dp
+                )
                 .alpha(if (enabled) 1f else DisabledAlpha)
                 .weight(1f),
             text = text,

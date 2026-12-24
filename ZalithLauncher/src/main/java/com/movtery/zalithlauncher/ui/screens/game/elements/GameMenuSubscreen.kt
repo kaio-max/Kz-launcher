@@ -251,6 +251,7 @@ private fun GameActionContent(
             MenuTextButton(
                 modifier = Modifier.fillMaxWidth(),
                 text = stringResource(R.string.game_button_force_close),
+                icon = painterResource(R.drawable.ic_close),
                 onClick = onForceClose,
                 color = color,
                 contentColor = contentColor,
@@ -261,6 +262,7 @@ private fun GameActionContent(
             MenuTextButton(
                 modifier = Modifier.fillMaxWidth(),
                 text = stringResource(R.string.game_menu_option_switch_log),
+                icon = painterResource(R.drawable.ic_description_outlined),
                 onClick = onSwitchLog,
                 color = color,
                 contentColor = contentColor,
@@ -272,6 +274,7 @@ private fun GameActionContent(
             MenuTextButton(
                 modifier = Modifier.fillMaxWidth(),
                 text = if (isRecording) "Parar gravação" else "Gravar tela",
+                icon = painterResource(R.drawable.ic_fullscreen_exit),
                 onClick = onToggleRecord,
                 color = color,
                 contentColor = contentColor,
@@ -284,6 +287,7 @@ private fun GameActionContent(
             MenuTextButton(
                 modifier = Modifier.fillMaxWidth(),
                 text = if (showTextures) "Fechar texturas" else "Texturas",
+                icon = painterResource(R.drawable.ic_photo_library_outlined),
                 onClick = { showTextures = !showTextures },
                 color = color,
                 contentColor = contentColor,
@@ -321,6 +325,7 @@ private fun GameActionContent(
             MenuTextButton(
                 modifier = Modifier.fillMaxWidth(),
                 text = "NoteWeaver",
+                icon = painterResource(R.drawable.ic_edit_outlined),
                 onClick = onOpenNoteWeaver,
                 color = color,
                 contentColor = contentColor,

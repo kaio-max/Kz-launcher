@@ -17,7 +17,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: release apk (arm64)
-          run-id: 51678843909
+          run-id: 51681341384
           github-token: ${{ github.token }}
           path: apk
 
@@ -53,7 +53,7 @@ jobs:
             for A in $(gh api "repos/$GITHUB_REPOSITORY/releases/$REL/assets" -q '.[] | select(.name=="KzLauncher-arm64.apk") | .id'); do
               gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$A"
             done
-            gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$REL" -f body="Versão 166 (versionCode 200168). Configurações com 6 abas: Geral, Vídeo, Jogabilidade, Interface, Áudio e Avançado. Interface tem tema, modo escuro, festas, opacidade e animação; Áudio tem volume do vídeo de fundo. Avançado tem Jogo, Gamepad, Java, Controles e Sobre. Configurações: card Menu do jogo com menu flutuante, opacidade e contador de FPS na aba Jogabilidade. Menu flutuante: a opção fica nas Configurações (quem tinha desligado precisa ligar de novo). Textos das opções do menu quebram linha em vez de cortar. Menu flutuante sempre ativo (sem precisar ligar nas opções). Remodelagem do menu do jogo: Teclado e HUD com visão geral, abas extras em Mais opções. Menu do jogo no estilo do mockup roxo: cabeçalhos com ícone e linha roxa, setas nas linhas e cards roxos. Categorias Geral, Vídeo e Jogabilidade. Enfeites de Natal com arte pronta (luzes e boneco de neve com lanterna), neve caindo reto. Destaque roxo nas Configurações. CurseForge sem chave agora mostra aviso em vez de 403. IA local no celular com Gemma 4 E2B (baixa no app, sem chave; baixa cerca de 2,6 GB)" >/dev/null
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$REL" -f body="Versão 167 (versionCode 200169). Fundo padrão agora é a imagem de referência ao Windows XP, na tela inicial e na tela de carregamento (sem precisar trocar).  Configurações com 6 abas: Geral, Vídeo, Jogabilidade, Interface, Áudio e Avançado. Interface tem tema, modo escuro, festas, opacidade e animação; Áudio tem volume do vídeo de fundo. Avançado tem Jogo, Gamepad, Java, Controles e Sobre. Configurações: card Menu do jogo com menu flutuante, opacidade e contador de FPS na aba Jogabilidade. Menu flutuante: a opção fica nas Configurações (quem tinha desligado precisa ligar de novo). Textos das opções do menu quebram linha em vez de cortar. Menu flutuante sempre ativo (sem precisar ligar nas opções). Remodelagem do menu do jogo: Teclado e HUD com visão geral, abas extras em Mais opções. Menu do jogo no estilo do mockup roxo: cabeçalhos com ícone e linha roxa, setas nas linhas e cards roxos. Categorias Geral, Vídeo e Jogabilidade. Enfeites de Natal com arte pronta (luzes e boneco de neve com lanterna), neve caindo reto. Destaque roxo nas Configurações. CurseForge sem chave agora mostra aviso em vez de 403. IA local no celular com Gemma 4 E2B (baixa no app, sem chave; baixa cerca de 2,6 GB)" >/dev/null
             gh api "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$REL/assets?name=KzLauncher-arm64.apk" \
               -H "Content-Type: application/vnd.android.package-archive" --input KzLauncher-arm64.apk >/dev/null
             for A in $(gh api "repos/$GITHUB_REPOSITORY/releases/$REL/assets" -q '.[] | select(.name=="kzgraphics-0.2.0.jar") | .id'); do

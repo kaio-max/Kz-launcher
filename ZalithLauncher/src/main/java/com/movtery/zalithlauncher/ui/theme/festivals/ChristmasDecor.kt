@@ -10,8 +10,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -24,10 +22,10 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -38,9 +36,9 @@ import com.movtery.zalithlauncher.utils.festival.Festival
 import kotlin.math.sin
 
 /**
- * Enfeites de Natal por cima da interface, usando a arte do mockup:
- * fio de luzes no topo, boneco de neve com lanterna no canto de baixo,
- * um monte de neve no canto esquerdo e neve caindo.
+ * Enfeites de Natal por cima da interface, no estilo do mockup:
+ * fio de luzes coloridas no topo (piscando), neve caindo e um boneco de neve
+ * com lanterna no canto de baixo à direita.
  * Só aparece no Natal e respeita a opção de efeitos das festas.
  * Não usa animação infinita (isso travava no aparelho): atualiza a cada quadro.
  */
@@ -53,6 +51,15 @@ fun ChristmasEffects(
     if (!enabled || !festivals.contains(Festival.CHRISTMAS)) return
     ChristmasDecor(modifier)
 }
+
+private val BulbColors = listOf(
+    Color(0xFFFF3B5C), // vermelho
+    Color(0xFF3B82FF), // azul
+    Color(0xFF34E06B), // verde
+    Color(0xFFFFD43B), // amarelo
+    Color(0xFFFF4FD8), // rosa
+    Color(0xFFFFF4D6), // branco quente
+)
 
 @Composable
 private fun ChristmasDecor(modifier: Modifier) {
@@ -74,26 +81,10 @@ private fun ChristmasDecor(modifier: Modifier) {
             drawSnowfall(time) { v -> v * density }
         }
 
-        // Monte de neve no canto de baixo à esquerda
-        Canvas(
-            Modifier
-                .align(Alignment.BottomStart)
-                .fillMaxWidth(0.6f)
-                .height(20.dp)
-        ) {
-            drawSnowDrift()
+        // Fio de luzes piscando no topo
+        Canvas(Modifier.fillMaxSize()) {
+            drawFairyLights(time) { v -> v * density }
         }
-
-        // Fio de luzes no topo; o brilho oscila suavemente
-        Image(
-            painter = painterResource(R.drawable.kz_xmas_lights),
-            contentDescription = null,
-            contentScale = ContentScale.FillWidth,
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .fillMaxWidth()
-                .graphicsLayer { alpha = 0.8f + 0.2f * sin(time * 2.2f) }
-        )
 
         // Boneco de neve com lanterna, canto de baixo à direita
         Image(
@@ -108,17 +99,40 @@ private fun ChristmasDecor(modifier: Modifier) {
     }
 }
 
-private fun DrawScope.drawSnowDrift() {
+/** Fio com três vãos caindo, e uma lâmpada por ponto, cada uma piscando em tempo próprio. */
+private fun DrawScope.drawFairyLights(t: Float, dp: (Float) -> Float) {
     val w = size.width
-    val h = size.height
-    // (centro em fração da largura, raio em fração da largura)
-    val mounds = listOf(0.12f to 0.22f, 0.32f to 0.16f, 0.5f to 0.14f)
-    for ((cx, r) in mounds) {
-        drawOval(
-            color = Color.White.copy(alpha = 0.85f),
-            topLeft = Offset(cx * w - r * w, h * 0.35f),
-            size = Size(2 * r * w, h * 1.3f)
-        )
+    val spans = 3
+    val bulbsPerSpan = 7
+    val top = dp(3f)
+    val sag = dp(11f)
+    val wire = Path()
+    for (s in 0 until spans) {
+        val x0 = w * s / spans
+        val x1 = w * (s + 1) / spans
+        for (k in 0..24) {
+            val u = k / 24f
+            val x = x0 + (x1 - x0) * u
+            val y = top + sag * 4f * u * (1f - u)
+            if (s == 0 && k == 0) wire.moveTo(x, y) else wire.lineTo(x, y)
+        }
+    }
+    drawPath(wire, Color(0x66FFFFFF), style = Stroke(width = dp(1f)))
+
+    var idx = 0
+    for (s in 0 until spans) {
+        val x0 = w * s / spans
+        val x1 = w * (s + 1) / spans
+        for (k in 0 until bulbsPerSpan) {
+            val u = (k + 0.5f) / bulbsPerSpan
+            val x = x0 + (x1 - x0) * u
+            val y = top + sag * 4f * u * (1f - u)
+            val color = BulbColors[idx % BulbColors.size]
+            val blink = 0.55f + 0.45f * sin(t * 2.4f + idx * 1.7f)
+            drawCircle(color.copy(alpha = 0.25f * blink), dp(6f), Offset(x, y + dp(4f)))
+            drawCircle(color.copy(alpha = 0.95f * blink), dp(2.6f), Offset(x, y + dp(4f)))
+            idx++
+        }
     }
 }
 

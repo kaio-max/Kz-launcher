@@ -146,30 +146,6 @@ fun GameMenuSubscreen(
 
             Column {
                 KzPanelHeader(icon = R.drawable.ic_videogame_asset_outlined, title = "Teclado e HUD")
-                //顶贴标签栏
-                SecondaryScrollableTabRow(
-                    selectedTabIndex = controlMenuTabIndex,
-                    edgePadding = 0.dp,
-                    minTabWidth = 58.dp,
-                    containerColor = cardTitleColor(),
-                ) {
-                    controlTabs.forEachIndexed { index, iconTab ->
-                        Tab(
-                            selected = index == controlMenuTabIndex,
-                            onClick = {
-                                onControlMenuTabChange(index)
-                            },
-                            icon = {
-                                Icon(
-                                    modifier = Modifier.size(iconTab.iconSize),
-                                    painter = painterResource(iconTab.iconRes),
-                                    contentDescription = null
-                                )
-                            }
-                        )
-                    }
-                }
-
                 HorizontalPager(
                     state = pagerState,
                     userScrollEnabled = false,
@@ -197,6 +173,36 @@ fun GameMenuSubscreen(
                         4 -> ControlGyroscope(modifier = Modifier.fillMaxSize())
                     }
                 }
+                //Kz Launcher: abas extras (mouse, gamepad, gesto, giroscópio) embaixo, como 'Mais opções'
+                Text(
+                    modifier = Modifier.padding(start = 14.dp, top = 8.dp),
+                    text = "Mais opções",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = Color(0xFFA78BFA)
+                )
+                SecondaryScrollableTabRow(
+                    selectedTabIndex = controlMenuTabIndex,
+                    edgePadding = 0.dp,
+                    minTabWidth = 58.dp,
+                    containerColor = cardTitleColor(),
+                ) {
+                    controlTabs.forEachIndexed { index, iconTab ->
+                        Tab(
+                            selected = index == controlMenuTabIndex,
+                            onClick = {
+                                onControlMenuTabChange(index)
+                            },
+                            icon = {
+                                Icon(
+                                    modifier = Modifier.size(iconTab.iconSize),
+                                    painter = painterResource(iconTab.iconRes),
+                                    contentDescription = null
+                                )
+                            }
+                        )
+                    }
+                }
+
             }
         },
         rightMenuTitle = {

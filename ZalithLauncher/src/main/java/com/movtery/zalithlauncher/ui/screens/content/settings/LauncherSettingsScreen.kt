@@ -132,18 +132,23 @@ private sealed interface CustomColorOperation {
     data object Dialog: CustomColorOperation
 }
 
+/** KZ: seções da tela de launcher, usadas pelas abas Geral, Interface e Áudio */
+enum class LauncherSection { General, Interface, Audio }
+
 @Composable
 fun LauncherSettingsScreen(
     key: NestedNavKey.Settings,
     settingsScreenKey: TitledNavKey?,
     mainScreenKey: TitledNavKey?,
     submitError: (ErrorViewModel.ThrowableMessage) -> Unit,
+    section: LauncherSection = LauncherSection.General,
+    navKey: TitledNavKey = NormalNavKey.Settings.Launcher,
 ) {
     val context = LocalContext.current
 
     BaseScreen(
         Triple(key, mainScreenKey, false),
-        Triple(NormalNavKey.Settings.Launcher, settingsScreenKey, false)
+        Triple(navKey, settingsScreenKey, false)
     ) { isVisible ->
         AnimatedColumn(
             modifier = Modifier
@@ -152,6 +157,7 @@ fun LauncherSettingsScreen(
                 .padding(all = 12.dp),
             isVisible = isVisible
         ) {
+            if (section == LauncherSection.Interface) {
             AnimatedItem { ctx ->
                 SettingsCardColumn(
                     modifier = Modifier
@@ -242,7 +248,8 @@ fun LauncherSettingsScreen(
                     )
                 }
             }
-
+            }
+            if (section == LauncherSection.Interface) {
             //启动器背景设置板块
             LocalBackgroundViewModel.current?.let { backgroundViewModel ->
                 AnimatedItem { ctx ->
@@ -274,6 +281,19 @@ fun LauncherSettingsScreen(
                             fineTuningControl = true
                         )
 
+
+                                            }
+                }
+            }
+            }
+            if (section == LauncherSection.Audio) {
+                LocalBackgroundViewModel.current?.let { backgroundViewModel ->
+                    AnimatedItem { ctx ->
+                        SettingsCardColumn(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .animated(ctx)
+                        ) {
                         IntSliderSettingsCard(
                             modifier = Modifier.fillMaxWidth(),
                             position = CardPosition.Middle,
@@ -285,11 +305,11 @@ fun LauncherSettingsScreen(
                             enabled = backgroundViewModel.isValid && backgroundViewModel.isVideo,
                             fineTuningControl = true
                         )
-
-                                            }
+                        }
+                    }
                 }
             }
-
+            if (section == LauncherSection.Interface) {
             //动画设置板块
             AnimatedItem { ctx ->
                 SettingsCardColumn(
@@ -317,7 +337,8 @@ fun LauncherSettingsScreen(
                     )
                 }
             }
-
+            }
+            if (section == LauncherSection.General) {
             AnimatedItem { ctx ->
                 SettingsCardColumn(
                     modifier = Modifier
@@ -397,6 +418,7 @@ fun LauncherSettingsScreen(
                         }
                     )
                 }
+            }
             }
         }
     }

@@ -75,6 +75,7 @@ import com.movtery.zalithlauncher.ui.screens.content.settings.ControlSettingsScr
 import com.movtery.zalithlauncher.ui.screens.content.settings.GameSettingsScreen
 import com.movtery.zalithlauncher.ui.screens.content.settings.GamepadSettingsScreen
 import com.movtery.zalithlauncher.ui.screens.content.settings.JavaManageScreen
+import com.movtery.zalithlauncher.ui.screens.content.settings.LauncherSection
 import com.movtery.zalithlauncher.ui.screens.content.settings.LauncherSettingsScreen
 import com.movtery.zalithlauncher.ui.screens.content.settings.RendererSettingsScreen
 import com.movtery.zalithlauncher.ui.screens.navigateOnce
@@ -150,12 +151,14 @@ fun SettingsScreen(
 private val KzSettingsPurple = Color(0xFF8B5CF6)
 
 private val settingItems = listOf(
-    CategoryItem(NormalNavKey.Settings.Renderer, { CategoryIcon(R.drawable.ic_video_settings, R.string.kz_tab_video) }, R.string.kz_tab_video),
-    CategoryItem(NormalNavKey.Settings.Game, { CategoryIcon(R.drawable.ic_rocket_launch_filled, R.string.settings_tab_game) }, R.string.settings_tab_game),
-    CategoryItem(NormalNavKey.Settings.Control, { CategoryIcon(R.drawable.ic_videogame_asset_outlined, R.string.kz_tab_gameplay) }, R.string.kz_tab_gameplay),
-    CategoryItem(NormalNavKey.Settings.Gamepad, { CategoryIcon(R.drawable.ic_sports_esports_outlined, R.string.settings_tab_gamepad) }, R.string.settings_tab_gamepad),
     CategoryItem(NormalNavKey.Settings.Launcher, { CategoryIcon(R.drawable.ic_setting_launcher, R.string.kz_tab_general) }, R.string.kz_tab_general),
-    CategoryItem(NormalNavKey.Settings.JavaManager, { CategoryIcon(R.drawable.ic_java, R.string.settings_tab_java_manage) }, R.string.settings_tab_java_manage, division = true),
+    CategoryItem(NormalNavKey.Settings.Renderer, { CategoryIcon(R.drawable.ic_video_settings, R.string.kz_tab_video) }, R.string.kz_tab_video),
+    CategoryItem(NormalNavKey.Settings.Control, { CategoryIcon(R.drawable.ic_videogame_asset_outlined, R.string.kz_tab_gameplay) }, R.string.kz_tab_gameplay),
+    CategoryItem(NormalNavKey.Settings.Interface, { CategoryIcon(R.drawable.ic_settings_filled, R.string.kz_tab_interface) }, R.string.kz_tab_interface),
+    CategoryItem(NormalNavKey.Settings.Audio, { CategoryIcon(R.drawable.ic_music_note, R.string.kz_tab_audio) }, R.string.kz_tab_audio),
+    CategoryItem(NormalNavKey.Settings.Game, { CategoryIcon(R.drawable.ic_build_filled, R.string.kz_tab_advanced) }, R.string.kz_tab_advanced),
+    CategoryItem(NormalNavKey.Settings.Gamepad, { CategoryIcon(R.drawable.ic_sports_esports_outlined, R.string.settings_tab_gamepad) }, R.string.settings_tab_gamepad, division = true),
+    CategoryItem(NormalNavKey.Settings.JavaManager, { CategoryIcon(R.drawable.ic_java, R.string.settings_tab_java_manage) }, R.string.settings_tab_java_manage),
     CategoryItem(NormalNavKey.Settings.ControlManager, { CategoryIcon(R.drawable.ic_videogame_asset_outlined, R.string.settings_tab_control_manage) }, R.string.settings_tab_control_manage),
     CategoryItem(NormalNavKey.Settings.AboutInfo, { CategoryIcon(R.drawable.ic_info_outlined, R.string.settings_tab_info_about) }, R.string.settings_tab_info_about, division = true)
 )
@@ -249,12 +252,33 @@ private fun NavigationUI(
                 entry<NormalNavKey.Settings.Gamepad> {
                     GamepadSettingsScreen(key, settingsScreenKey, mainScreenKey, eventViewModel)
                 }
+                entry<NormalNavKey.Settings.Interface> {
+                    LauncherSettingsScreen(
+                        key = key,
+                        settingsScreenKey = settingsScreenKey,
+                        mainScreenKey = mainScreenKey,
+                        submitError = submitError,
+                        section = LauncherSection.Interface,
+                        navKey = NormalNavKey.Settings.Interface,
+                    )
+                }
+                entry<NormalNavKey.Settings.Audio> {
+                    LauncherSettingsScreen(
+                        key = key,
+                        settingsScreenKey = settingsScreenKey,
+                        mainScreenKey = mainScreenKey,
+                        submitError = submitError,
+                        section = LauncherSection.Audio,
+                        navKey = NormalNavKey.Settings.Audio,
+                    )
+                }
                 entry<NormalNavKey.Settings.Launcher> {
                     LauncherSettingsScreen(
                         key = key,
                         settingsScreenKey = settingsScreenKey,
                         mainScreenKey = mainScreenKey,
                         submitError = submitError,
+                        section = LauncherSection.General,
                     )
                 }
                 entry<NormalNavKey.Settings.JavaManager> {

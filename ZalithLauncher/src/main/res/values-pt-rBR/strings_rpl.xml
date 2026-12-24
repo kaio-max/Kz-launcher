@@ -439,4 +439,7 @@
     <string name="kz_menu_ball_title">Ativar menu flutuante</string>
     <string name="kz_menu_ball_opacity_title">Opacidade do menu flutuante</string>
     <string name="kz_menu_fps_title">Contador de FPS</string>
+    <string name="kz_tab_interface">Interface</string>
+    <string name="kz_tab_audio">Áudio</string>
+    <string name="kz_tab_advanced">Avançado</string>
 </resources>

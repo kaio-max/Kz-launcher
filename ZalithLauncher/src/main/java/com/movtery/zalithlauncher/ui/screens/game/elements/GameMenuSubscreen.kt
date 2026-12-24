@@ -341,25 +341,6 @@ private fun GameActionContent(
             Spacer(modifier = Modifier.height(8.dp))
         }
 
-        //开启菜单悬浮窗
-        item {
-            MenuSwitchButton(
-                modifier = Modifier.fillMaxWidth(),
-                text = stringResource(R.string.game_menu_option_show_menu),
-                switch = GameUiSettings.showMenuBall.state,
-                onSwitch = { value ->
-                    GameUiSettings.showMenuBall.save(value)
-                    if (!value) {
-                        onShowToast(
-                            androidText(R.string.game_menu_option_show_menu_hided),
-                            Toast.LENGTH_LONG
-                        )
-                    }
-                },
-                color = color,
-                contentColor = contentColor,
-            )
-        }
         //菜单悬浮窗不透明度
         item {
             MenuSliderLayout(

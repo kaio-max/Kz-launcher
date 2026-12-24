@@ -491,6 +491,8 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        //KZ: o botão flutuante do menu fica sempre ativo, sem precisar ligar nas opções
+        GameUiSettings.showMenuBall.save(true)
         noteWeaverViewModel.attach(this)
 
         //初始化物理鼠标连接检查器

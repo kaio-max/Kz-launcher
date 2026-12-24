@@ -161,7 +161,8 @@ fun GameMenuSubscreen(
                                 onInputMethod = onInputMethod,
                                 onSendKeycode = onSendKeycode,
                                 onReplacementControl = onReplacementControl,
-                                onEditLayout = onEditLayout
+                                onEditLayout = onEditLayout,
+                                onOpenControlTab = onControlMenuTabChange
                             )
                         }
                         1 -> ControlMouse(modifier = Modifier.fillMaxSize())
@@ -173,42 +174,34 @@ fun GameMenuSubscreen(
                         4 -> ControlGyroscope(modifier = Modifier.fillMaxSize())
                     }
                 }
-                //Kz Launcher: abas extras (mouse, gamepad, gesto, giroscópio) embaixo, como 'Mais opções'
-                Text(
-                    modifier = Modifier.padding(start = 14.dp, top = 8.dp),
-                    text = "Mais opções",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = Color(0xFFA78BFA)
-                )
-                SecondaryScrollableTabRow(
-                    selectedTabIndex = controlMenuTabIndex,
-                    edgePadding = 0.dp,
-                    minTabWidth = 58.dp,
-                    containerColor = cardTitleColor(),
-                ) {
-                    controlTabs.forEachIndexed { index, iconTab ->
-                        Tab(
-                            selected = index == controlMenuTabIndex,
-                            onClick = {
-                                onControlMenuTabChange(index)
-                            },
-                            icon = {
-                                Icon(
-                                    modifier = Modifier.size(iconTab.iconSize),
-                                    painter = painterResource(iconTab.iconRes),
-                                    contentDescription = null
-                                )
-                            }
-                        )
-                    }
-                }
-
             }
         },
         rightMenuTitle = {
             KzPanelHeader(icon = R.drawable.ic_videogame_asset_outlined, title = stringResource(R.string.game_menu_title))
         },
         rightMenuContent = {
+            //Kz Launcher: controles do menu flutuante, como no mockup
+            MenuSwitchButton(
+                modifier = Modifier.fillMaxWidth(),
+                text = "Ativar menu flutuante",
+                switch = GameUiSettings.showMenuBall.state,
+                onSwitch = { GameUiSettings.showMenuBall.save(it) }
+            )
+            MenuSliderLayout(
+                modifier = Modifier.fillMaxWidth(),
+                title = "Opacidade do menu flutuante",
+                value = GameUiSettings.menuBallOpacity.state,
+                valueRange = GameUiSettings.menuBallOpacity.floatRange,
+                onValueChange = { GameUiSettings.menuBallOpacity.updateState(it) },
+                onValueChangeFinished = { GameUiSettings.menuBallOpacity.save(it) },
+                suffix = "%"
+            )
+            MenuSwitchButton(
+                modifier = Modifier.fillMaxWidth(),
+                text = "Contador de FPS",
+                switch = GameUiSettings.showFPS.state,
+                onSwitch = { GameUiSettings.showFPS.save(it) }
+            )
             GameActionContent(
                 modifier = Modifier.weight(1f),
                 onForceClose = onForceClose,
@@ -557,7 +550,8 @@ private fun ControlOverview(
     onInputMethod: () -> Unit,
     onSendKeycode: () -> Unit,
     onReplacementControl: () -> Unit,
-    onEditLayout: () -> Unit
+    onEditLayout: () -> Unit,
+    onOpenControlTab: (Int) -> Unit = {}
 ) {
     val listState = rememberLazyListState()
     val sdlEnabled by SdlBridge.enabled.collectAsState()
@@ -665,6 +659,19 @@ private fun ControlOverview(
                 color = color,
                 contentColor = contentColor,
             )
+        }
+        //Kz Launcher: abas extras viram linhas com seta, como no mockup
+        item {
+            MenuTextButton(modifier = Modifier.fillMaxWidth(), text = "Mouse", trailingIcon = painterResource(R.drawable.ic_keyboard_arrow_right), onClick = { onOpenControlTab(1) }, color = color, contentColor = contentColor)
+        }
+        item {
+            MenuTextButton(modifier = Modifier.fillMaxWidth(), text = "Gamepad", trailingIcon = painterResource(R.drawable.ic_keyboard_arrow_right), onClick = { onOpenControlTab(2) }, color = color, contentColor = contentColor)
+        }
+        item {
+            MenuTextButton(modifier = Modifier.fillMaxWidth(), text = "Gestos", trailingIcon = painterResource(R.drawable.ic_keyboard_arrow_right), onClick = { onOpenControlTab(3) }, color = color, contentColor = contentColor)
+        }
+        item {
+            MenuTextButton(modifier = Modifier.fillMaxWidth(), text = "Giroscópio", trailingIcon = painterResource(R.drawable.ic_keyboard_arrow_right), onClick = { onOpenControlTab(4) }, color = color, contentColor = contentColor)
         }
     }
 }

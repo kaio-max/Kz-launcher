@@ -431,4 +431,8 @@
     <string name="kz_local_ai_failed">A IA do celular não respondeu. Tente de novo daqui a pouco.</string>
     <string name="rpl_ai_needs_key">Esta conversa precisa de chave e internet. Toque em &quot;Chave de IA&quot; para colar a sua.</string>
     <string name="rpl_ai_recommended">recomendado</string>
+    <!-- Kz Launcher: nomes das categorias das Configurações -->
+    <string name="kz_tab_general">Geral</string>
+    <string name="kz_tab_video">Vídeo</string>
+    <string name="kz_tab_gameplay">Jogabilidade</string>
 </resources>

@@ -431,4 +431,8 @@
     <string name="kz_local_ai_failed">The on-device AI did not answer. Try again in a moment.</string>
     <string name="rpl_ai_needs_key">This chat needs a key and internet. Tap &quot;AI key&quot; to paste yours.</string>
     <string name="rpl_ai_recommended">recommended</string>
+    <!-- Kz Launcher: nomes das categorias das Configurações -->
+    <string name="kz_tab_general">General</string>
+    <string name="kz_tab_video">Video</string>
+    <string name="kz_tab_gameplay">Gameplay</string>
 </resources>

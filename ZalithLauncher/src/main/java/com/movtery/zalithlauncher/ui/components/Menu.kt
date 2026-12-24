@@ -18,6 +18,11 @@
 
 package com.movtery.zalithlauncher.ui.components
 
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import com.movtery.zalithlauncher.ui.theme.LocalKzInGameMenu
 import com.movtery.zalithlauncher.ui.screens.content.rpl.KzIntroBackdrop
 import androidx.compose.animation.AnimatedVisibility
@@ -226,7 +231,7 @@ fun DualMenuSubscreen(
                 .align(Alignment.CenterStart)
                 .fillMaxWidth(fraction = 1f / 3f)
                 .fillMaxHeight()
-                .padding(top = 12.dp, start = 12.dp, bottom = 12.dp)
+                .windowInsetsPadding(WindowInsets.statusBars.only(WindowInsetsSides.Top)).padding(top = 12.dp, start = 12.dp, bottom = 12.dp)
         ) {
             AnimatedVisibility(
                 visible = visible,
@@ -263,7 +268,7 @@ fun DualMenuSubscreen(
                 .align(Alignment.CenterEnd)
                 .fillMaxWidth(fraction = 1f / 3f)
                 .fillMaxHeight()
-                .padding(top = 12.dp, end = 12.dp, bottom = 12.dp)
+                .windowInsetsPadding(WindowInsets.statusBars.only(WindowInsetsSides.Top)).padding(top = 12.dp, end = 12.dp, bottom = 12.dp)
         ) {
             AnimatedVisibility(
                 visible = visible,

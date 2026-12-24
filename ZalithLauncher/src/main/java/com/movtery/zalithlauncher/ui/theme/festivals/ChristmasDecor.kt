@@ -22,6 +22,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -139,15 +140,24 @@ private fun DrawScope.drawFairyLights(t: Float, dp: (Float) -> Float) {
 private fun DrawScope.drawSnowfall(t: Float, dp: (Float) -> Float) {
     val w = size.width
     val h = size.height
-    for (i in 0 until 70) {
+    // Flocos suaves (núcleo claro que some nas bordas), caindo devagar e balançando
+    for (i in 0 until 46) {
         val a = (i * 0.618034f) % 1f
         val b = (i * 0.381966f + 0.37f) % 1f
-        val speed = 0.05f + b * 0.07f
+        val speed = 0.03f + b * 0.04f
         val fall = (b * 3f + t * speed) % 1f
-        val sway = sin(t * (0.6f + a) + i) * dp(14f)
+        val sway = sin(t * (0.4f + a * 0.5f) + i) * dp(10f)
         val x = (((a * w + sway) % w) + w) % w
         val y = fall * h
-        val r = dp(1.2f + b * 2.2f)
-        drawCircle(Color.White.copy(alpha = 0.5f + 0.4f * a), r, Offset(x, y))
+        val r = dp(1.5f + b * 2.5f) * 2.2f
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(Color.White.copy(alpha = 0.85f), Color.White.copy(alpha = 0f)),
+                center = Offset(x, y),
+                radius = r
+            ),
+            radius = r,
+            center = Offset(x, y)
+        )
     }
 }

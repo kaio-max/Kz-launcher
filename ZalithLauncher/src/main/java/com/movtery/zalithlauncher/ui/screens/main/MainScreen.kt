@@ -136,6 +136,7 @@ import com.movtery.zalithlauncher.ui.theme.onBackgroundColor
 import com.movtery.zalithlauncher.ui.theme.onCardColor
 import com.movtery.zalithlauncher.utils.animation.getAnimateTween
 import com.movtery.zalithlauncher.utils.festival.LocalFestivals
+import com.movtery.zalithlauncher.ui.theme.festivals.ChristmasEffects
 import com.movtery.zalithlauncher.utils.file.formatFileSize
 import com.movtery.zalithlauncher.viewmodel.ErrorViewModel
 import com.movtery.zalithlauncher.viewmodel.EventViewModel
@@ -209,6 +210,11 @@ fun MainScreen(
     } else if (rplHome) {
         //Kz Launcher: default wallpaper until the player picks one
         RplDefaultWallpaper(modifier = Modifier.fillMaxSize())
+    }
+
+    //Kz Launcher: enfeites de Natal ficam na camada do fundo, atrás dos botões e textos
+    if (rplHome) {
+        ChristmasEffects(festivals = LocalFestivals.current, modifier = Modifier.fillMaxSize())
     }
 
     //Kz Launcher: background picker, reachable from the top bar on every screen

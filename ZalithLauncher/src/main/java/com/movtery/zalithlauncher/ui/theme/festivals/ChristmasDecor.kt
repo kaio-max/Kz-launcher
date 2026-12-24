@@ -19,11 +19,13 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import com.movtery.zalithlauncher.R
@@ -49,7 +51,10 @@ fun ChristmasEffects(
 
 @Composable
 private fun ChristmasDecor(modifier: Modifier) {
-    val scene = imageResource(R.drawable.kz_xmas_scene)
+    val context = LocalContext.current
+    val scene = remember {
+        android.graphics.BitmapFactory.decodeResource(context.resources, R.drawable.kz_xmas_scene).asImageBitmap()
+    }
     var time by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(Unit) {
         var start = -1L
@@ -79,7 +84,7 @@ private fun ChristmasDecor(modifier: Modifier) {
  * Desenha a faixa do topo (luzes) e a faixa de baixo (boneco e neve),
  * escaladas pela largura da tela. Modo Tela faz o fundo preto desaparecer.
  */
-private fun DrawScope.drawScene(scene: androidx.compose.ui.graphics.ImageBitmap, t: Float) {
+private fun DrawScope.drawScene(scene: ImageBitmap, t: Float) {
     val bw = scene.width
     val bh = scene.height
     val scale = size.width / bw

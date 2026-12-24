@@ -40,6 +40,15 @@ object KzAiClient {
     }
 
     private fun endpoint(model: String) = "https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent"
+
+    /**
+     * URL do Worker do Cloudflare que guarda a chave da IA no servidor (a chave nunca vai para o app).
+     * Deixe vazio até publicar o Worker (veja cloudflare/kz-ai/README.md).
+     */
+    const val WORKER_URL = ""
+
+    /** Tem como responder pela nuvem: chave colada pela pessoa, ou o Worker configurado. */
+    fun cloudAvailable(apiKey: String): Boolean = apiKey.isNotBlank() || WORKER_URL.isNotBlank()
     private val handoffTag = Regex("^\\[\\[encaminhar:([a-z]+)]]\\s*")
 
     private val personality = mapOf(
@@ -109,6 +118,8 @@ Funções que AINDA NÃO existem: recomendação automática, benchmark, sincron
         previousSpeaker: String? = null
     ): KzAiReply? = withContext(Dispatchers.IO) {
         lastError = null
+        //sem chave no app: usa o Worker do Cloudflare, que tem a chave guardada no servidor
+        val viaWorker = apiKey.isBlank() && WORKER_URL.isNotBlank()
         try {
             val contents = JSONArray()
             var started = false
@@ -127,6 +138,7 @@ Funções que AINDA NÃO existem: recomendação automática, benchmark, sincron
             val body = JSONObject()
                 .put("contents", contents)
                 .put("generationConfig", JSONObject().put("maxOutputTokens", 400).put("temperature", 0.6))
+            if (viaWorker) body.put("model", model) //o Worker lê o modelo e tira este campo antes de enviar ao Gemini
 
             //o Gemini aceita instrução de sistema separada; para o Gemma o texto vai junto da primeira mensagem
             if (model.startsWith("gemini")) {
@@ -136,13 +148,13 @@ Funções que AINDA NÃO existem: recomendação automática, benchmark, sincron
                 first.put("text", system + "\n\nMensagem da pessoa:\n" + first.getString("text"))
             }
 
-            val conn = (URL(endpoint(model)).openConnection() as HttpURLConnection).apply {
+            val conn = (URL(if (viaWorker) WORKER_URL else endpoint(model)).openConnection() as HttpURLConnection).apply {
                 requestMethod = "POST"
                 connectTimeout = 15000
                 readTimeout = 30000
                 doOutput = true
                 setRequestProperty("Content-Type", "application/json")
-                setRequestProperty("x-goog-api-key", apiKey)
+                if (!viaWorker) setRequestProperty("x-goog-api-key", apiKey)
             }
             try {
                 conn.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }

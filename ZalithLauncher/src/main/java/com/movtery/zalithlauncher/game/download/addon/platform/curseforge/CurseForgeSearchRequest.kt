@@ -83,9 +83,10 @@ data class CurseForgeSearchRequest(
         gameVersion?.let {
             append("gameVersion", it)
         }
-        modLoader?.let {
-            //modLoaderType 必须搭配 gameVersion，使用列表参数后可独立筛选加载器
-            append("modLoaderTypes", "[\"${it.apiName}\"]")
+        modLoader?.takeIf { it.code != 0 }?.let {
+            //CurseForge 要的是código numérico do loader (ex.: Fabric = 4), não o nome em texto,
+            //senão a API responde 400. ANY (0) não filtra nada, então não é enviado.
+            append("modLoaderTypes", "[${it.code}]")
         }
         append("sortField", sortField.curseforge)
         append("sortOrder", sortOrder)

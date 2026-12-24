@@ -274,6 +274,7 @@ fun RplHomeScreen(
                     onAccounts = openAccounts,
                     onSettings = openSettings,
                     onWeb = { onOpenLink(BuildKeys.URL_HOME) },
+                    onDiscord = { onOpenLink("https://discord.gg/yFHnb9Tkj") },
                     onCharacters = openCharacters,
                     onGraphics = openGraphics,
                     onHardware = openHardware,
@@ -302,6 +303,7 @@ private fun Sidebar(
     onAccounts: () -> Unit,
     onSettings: () -> Unit,
     onWeb: () -> Unit,
+    onDiscord: () -> Unit,
     onCharacters: () -> Unit,
     onGraphics: () -> Unit,
     onHardware: () -> Unit,
@@ -331,6 +333,7 @@ private fun Sidebar(
         SidebarItem(R.drawable.ic_music_note, R.string.rpl_web_title, onStudio)
         SidebarItem(R.drawable.ic_photo_library_outlined, R.string.rpl_wallpaper_square, onWallpaper)
         SidebarItem(R.drawable.ic_public, R.string.rpl_web, onWeb)
+        SidebarItem(R.drawable.ic_public, R.string.rpl_discord, onDiscord)
     }
 }
 

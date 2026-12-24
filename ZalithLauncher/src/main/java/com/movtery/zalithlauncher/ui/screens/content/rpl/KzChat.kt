@@ -195,14 +195,14 @@ fun KzChatScreen(characterId: String, logPath: String? = null, modifier: Modifie
                 val local = if (useLocal) KzLocalAi.ask(context, character, messages.toList()) else null
                 val first = when {
                     local != null -> KzAiReply(local, null)
-                    !useLocal && key.isNotBlank() -> KzAiClient.ask(key, model, character, messages.toList())
+                    !useLocal && KzAiClient.cloudAvailable(key) -> KzAiClient.ask(key, model, character, messages.toList())
                     else -> null
                 }
                 val now = System.currentTimeMillis()
                 if (first == null) {
                     val notice = when {
                         useLocal -> R.string.kz_local_ai_failed
-                        key.isBlank() -> R.string.rpl_ai_needs_key
+                        !KzAiClient.cloudAvailable(key) -> R.string.rpl_ai_needs_key
                         else -> R.string.rpl_ai_unavailable
                     }
                     messages.add(KzChatMessage(true, context.getString(notice, KzAiClient.lastError ?: "sem detalhe"), now, animate = false, note = true))
@@ -241,7 +241,7 @@ fun KzChatScreen(characterId: String, logPath: String? = null, modifier: Modifie
                 Text(
                     text = when {
                         localOn && localReady -> stringResource(R.string.kz_local_ai_on)
-                        keySaved.isNotBlank() -> stringResource(R.string.rpl_ai_on)
+                        KzAiClient.cloudAvailable(keySaved) -> stringResource(R.string.rpl_ai_on)
                         else -> stringResource(R.string.rpl_ai_off)
                     },
                     style = MaterialTheme.typography.labelSmall,

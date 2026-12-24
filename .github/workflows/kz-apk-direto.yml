@@ -17,7 +17,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: release apk (arm64)
-          run-id: 51576285973
+          run-id: 51580101668
           github-token: ${{ github.token }}
           path: apk
 
@@ -53,7 +53,7 @@ jobs:
             for A in $(gh api "repos/$GITHUB_REPOSITORY/releases/$REL/assets" -q '.[] | select(.name=="KzLauncher-arm64.apk") | .id'); do
               gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$A"
             done
-            gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$REL" -f body="Versão 155 (versionCode 200157). Cabeçalho Configurações. Botão de wallpaper some ao abrir o jogo. Enfeites de Natal com arte pronta (luzes e boneco de neve com lanterna), neve caindo reto. Destaque roxo nas Configurações. CurseForge sem chave agora mostra aviso em vez de 403. IA local no celular com Gemma 4 E2B (baixa no app, sem chave; baixa cerca de 2,6 GB)" >/dev/null
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$REL" -f body="Versão 156 (versionCode 200158). Tela de carregamento ao abrir o jogo com o fundo escolhido e botão para trocar. Enfeites de Natal com arte pronta (luzes e boneco de neve com lanterna), neve caindo reto. Destaque roxo nas Configurações. CurseForge sem chave agora mostra aviso em vez de 403. IA local no celular com Gemma 4 E2B (baixa no app, sem chave; baixa cerca de 2,6 GB)" >/dev/null
             gh api "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$REL/assets?name=KzLauncher-arm64.apk" \
               -H "Content-Type: application/vnd.android.package-archive" --input KzLauncher-arm64.apk >/dev/null
             for A in $(gh api "repos/$GITHUB_REPOSITORY/releases/$REL/assets" -q '.[] | select(.name=="kzgraphics-0.2.0.jar") | .id'); do

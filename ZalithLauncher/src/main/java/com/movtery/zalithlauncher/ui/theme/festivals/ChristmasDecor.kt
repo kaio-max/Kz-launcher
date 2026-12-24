@@ -7,11 +7,8 @@
 package com.movtery.zalithlauncher.ui.theme.festivals
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -19,29 +16,26 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.setting.LauncherSettings
 import com.movtery.zalithlauncher.utils.festival.Festival
+import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /**
- * Enfeites de Natal por cima da interface, no estilo do mockup:
- * fio de luzes coloridas no topo (piscando), neve caindo e um boneco de neve
- * com lanterna no canto de baixo à direita.
- * Só aparece no Natal e respeita a opção de efeitos das festas.
- * Não usa animação infinita (isso travava no aparelho): atualiza a cada quadro.
+ * Enfeites de Natal: a arte pronta (luzes no topo, boneco de neve com lanterna
+ * e monte de neve embaixo) com fundo preto, aplicada em modo "Tela" para o preto sumir.
+ * Só aparece no Natal, na tela inicial com fundo padrão, e respeita a opção de efeitos.
  */
 @Composable
 fun ChristmasEffects(
@@ -53,17 +47,9 @@ fun ChristmasEffects(
     ChristmasDecor(modifier)
 }
 
-private val BulbColors = listOf(
-    Color(0xFFFF3B5C), // vermelho
-    Color(0xFF3B82FF), // azul
-    Color(0xFF34E06B), // verde
-    Color(0xFFFFD43B), // amarelo
-    Color(0xFFFF4FD8), // rosa
-    Color(0xFFFFF4D6), // branco quente
-)
-
 @Composable
 private fun ChristmasDecor(modifier: Modifier) {
+    val scene = imageResource(R.drawable.kz_xmas_scene)
     var time by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(Unit) {
         var start = -1L
@@ -77,76 +63,63 @@ private fun ChristmasDecor(modifier: Modifier) {
     val density = LocalDensity.current.density
 
     Box(modifier) {
-        // Neve caindo por toda a tela
+        // Neve caindo reta, por trás do conteúdo
         Canvas(Modifier.fillMaxSize()) {
             drawSnowfall(time) { v -> v * density }
         }
 
-        // Fio de luzes piscando no topo
+        // Arte pronta: faixa de luzes no topo e cena de neve embaixo
         Canvas(Modifier.fillMaxSize()) {
-            drawFairyLights(time) { v -> v * density }
+            drawScene(scene, time)
         }
-
-        // Boneco de neve com lanterna, canto de baixo à direita
-        Image(
-            painter = painterResource(R.drawable.kz_xmas_snowman),
-            contentDescription = null,
-            contentScale = ContentScale.Fit,
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(end = 4.dp)
-                .size(96.dp)
-        )
     }
 }
 
-/** Fio com três vãos caindo, e uma lâmpada por ponto, cada uma piscando em tempo próprio. */
-private fun DrawScope.drawFairyLights(t: Float, dp: (Float) -> Float) {
-    val w = size.width
-    val spans = 3
-    val bulbsPerSpan = 7
-    val top = dp(3f)
-    val sag = dp(11f)
-    val wire = Path()
-    for (s in 0 until spans) {
-        val x0 = w * s / spans
-        val x1 = w * (s + 1) / spans
-        for (k in 0..24) {
-            val u = k / 24f
-            val x = x0 + (x1 - x0) * u
-            val y = top + sag * 4f * u * (1f - u)
-            if (s == 0 && k == 0) wire.moveTo(x, y) else wire.lineTo(x, y)
-        }
-    }
-    drawPath(wire, Color(0x66FFFFFF), style = Stroke(width = dp(1f)))
+/**
+ * Desenha a faixa do topo (luzes) e a faixa de baixo (boneco e neve),
+ * escaladas pela largura da tela. Modo Tela faz o fundo preto desaparecer.
+ */
+private fun DrawScope.drawScene(scene: androidx.compose.ui.graphics.ImageBitmap, t: Float) {
+    val bw = scene.width
+    val bh = scene.height
+    val scale = size.width / bw
+    val glow = 0.85f + 0.15f * sin(t * 2.2f)
 
-    var idx = 0
-    for (s in 0 until spans) {
-        val x0 = w * s / spans
-        val x1 = w * (s + 1) / spans
-        for (k in 0 until bulbsPerSpan) {
-            val u = (k + 0.5f) / bulbsPerSpan
-            val x = x0 + (x1 - x0) * u
-            val y = top + sag * 4f * u * (1f - u)
-            val color = BulbColors[idx % BulbColors.size]
-            val blink = 0.55f + 0.45f * sin(t * 2.4f + idx * 1.7f)
-            drawCircle(color.copy(alpha = 0.25f * blink), dp(6f), Offset(x, y + dp(4f)))
-            drawCircle(color.copy(alpha = 0.95f * blink), dp(2.6f), Offset(x, y + dp(4f)))
-            idx++
-        }
-    }
+    // Luzes: 0% a 15% da imagem
+    val topH = (bh * 0.15f).roundToInt()
+    drawImage(
+        image = scene,
+        srcOffset = IntOffset(0, 0),
+        srcSize = IntSize(bw, topH),
+        dstOffset = IntOffset(0, 0),
+        dstSize = IntSize(size.width.roundToInt(), (topH * scale).roundToInt()),
+        alpha = glow,
+        blendMode = BlendMode.Screen
+    )
+
+    // Boneco e neve: 49% a 100% da imagem, colada no fundo da tela
+    val botStart = (bh * 0.49f).roundToInt()
+    val botH = bh - botStart
+    val dstH = (botH * scale).roundToInt()
+    drawImage(
+        image = scene,
+        srcOffset = IntOffset(0, botStart),
+        srcSize = IntSize(bw, botH),
+        dstOffset = IntOffset(0, size.height.roundToInt() - dstH),
+        dstSize = IntSize(size.width.roundToInt(), dstH),
+        blendMode = BlendMode.Screen
+    )
 }
 
 private fun DrawScope.drawSnowfall(t: Float, dp: (Float) -> Float) {
     val w = size.width
     val h = size.height
-    // Flocos suaves (núcleo claro que some nas bordas), caindo reto e devagar
+    // Flocos suaves, caindo reto e devagar
     for (i in 0 until 46) {
         val a = (i * 0.618034f) % 1f
         val b = (i * 0.381966f + 0.37f) % 1f
         val speed = 0.03f + b * 0.04f
         val fall = (b * 3f + t * speed) % 1f
-        // Cai reto, sem balançar para os lados
         val x = a * w
         val y = fall * h
         val r = dp(1.5f + b * 2.5f) * 2.2f

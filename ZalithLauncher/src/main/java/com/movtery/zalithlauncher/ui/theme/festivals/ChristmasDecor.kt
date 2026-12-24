@@ -140,14 +140,14 @@ private fun DrawScope.drawFairyLights(t: Float, dp: (Float) -> Float) {
 private fun DrawScope.drawSnowfall(t: Float, dp: (Float) -> Float) {
     val w = size.width
     val h = size.height
-    // Flocos suaves (núcleo claro que some nas bordas), caindo devagar e balançando
+    // Flocos suaves (núcleo claro que some nas bordas), caindo reto e devagar
     for (i in 0 until 46) {
         val a = (i * 0.618034f) % 1f
         val b = (i * 0.381966f + 0.37f) % 1f
         val speed = 0.03f + b * 0.04f
         val fall = (b * 3f + t * speed) % 1f
-        val sway = sin(t * (0.4f + a * 0.5f) + i) * dp(10f)
-        val x = (((a * w + sway) % w) + w) % w
+        // Cai reto, sem balançar para os lados
+        val x = a * w
         val y = fall * h
         val r = dp(1.5f + b * 2.5f) * 2.2f
         drawCircle(

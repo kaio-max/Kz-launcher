@@ -65,6 +65,7 @@ import androidx.compose.material3.SliderColors
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -454,13 +455,16 @@ fun MenuSwitchButton(
             horizontalArrangement = Arrangement.Start,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            MarqueeText(
+            //KZ: texto quebra em até 2 linhas em vez de ficar cortado
+            Text(
                 modifier = Modifier
                     .padding(horizontal = 4.dp)
                     .weight(1f)
                     .alpha(if (enabled) 1f else DisabledAlpha),
                 text = text,
-                style = MaterialTheme.typography.titleSmall
+                style = MaterialTheme.typography.titleSmall,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
             )
             DefaultSwitch(
                 checked = switch,

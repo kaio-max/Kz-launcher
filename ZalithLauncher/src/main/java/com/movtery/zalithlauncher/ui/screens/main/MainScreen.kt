@@ -212,11 +212,6 @@ fun MainScreen(
         RplDefaultWallpaper(modifier = Modifier.fillMaxSize())
     }
 
-    //Kz Launcher: enfeites de Natal ficam na camada do fundo, atrás dos botões e textos
-    if (rplHome) {
-        ChristmasEffects(festivals = LocalFestivals.current, modifier = Modifier.fillMaxSize())
-    }
-
     //Kz Launcher: background picker, reachable from the top bar on every screen
     var showBackgroundPicker by remember { mutableStateOf(false) }
     if (showBackgroundPicker) {
@@ -234,6 +229,11 @@ fun MainScreen(
         color = if (rplHome) Color.Transparent else backgroundColor,
         contentColor = contentColor
     ) {
+        //Kz Launcher: enfeites de Natal na tela inicial, atrás dos botões e textos, com qualquer wallpaper
+        if (inLauncherScreen) {
+            ChristmasEffects(festivals = LocalFestivals.current, modifier = Modifier.fillMaxSize())
+        }
+
         Column(
             modifier = Modifier
                 .fillMaxSize()

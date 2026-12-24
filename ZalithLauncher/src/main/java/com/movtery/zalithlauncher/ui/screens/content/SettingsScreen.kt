@@ -128,6 +128,9 @@ fun SettingsScreen(
     }
 }
 
+// Kz Launcher: purple accent used by the settings tabs (matches the Configurações mockup)
+private val KzSettingsPurple = Color(0xFF8B5CF6)
+
 private val settingItems = listOf(
     CategoryItem(NormalNavKey.Settings.Renderer, { CategoryIcon(R.drawable.ic_video_settings, R.string.settings_tab_renderer) }, R.string.settings_tab_renderer),
     CategoryItem(NormalNavKey.Settings.Game, { CategoryIcon(R.drawable.ic_rocket_launch_filled, R.string.settings_tab_game) }, R.string.settings_tab_game),
@@ -161,11 +164,11 @@ private fun TabStrip(
     ) {
         settingItems.forEachIndexed { index, item ->
             val selected = settingsScreenKey == item.key
-            val contentColor = if (selected) Color.Black else Color.White
+            val contentColor = Color.White
             Row(
                 modifier = Modifier
                     .clip(shape)
-                    .background(if (selected) Color.White.copy(alpha = 0.92f) else Color.Transparent)
+                    .background(if (selected) KzSettingsPurple else Color.Transparent)
                     .clickable { navigateTo(item.key) }
                     .padding(horizontal = 14.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,

@@ -86,6 +86,7 @@ import com.movtery.zalithlauncher.ui.screens.main.crashlogs.LogShareMenuOperatio
 import com.movtery.zalithlauncher.ui.screens.main.crashlogs.ShareLinkOperation
 import com.movtery.zalithlauncher.ui.theme.ZalithLauncherTheme
 import com.movtery.zalithlauncher.ui.theme.festivals.FestivalEffects
+import com.movtery.zalithlauncher.ui.theme.festivals.ChristmasEffects
 import com.movtery.zalithlauncher.ui.theme.festivals.FestivalTapObserver
 import com.movtery.zalithlauncher.ui.theme.showThemed
 import com.movtery.zalithlauncher.ui.toAndroidString
@@ -365,6 +366,12 @@ class MainActivity : BaseAppCompatActivity() {
                     FestivalEffects(
                         modifier = Modifier.fillMaxSize(),
                         festivals = festivals
+                    )
+
+                    //enfeites de Natal (luzinhas, névoa e boneco de neve)
+                    ChristmasEffects(
+                        festivals = festivals,
+                        modifier = Modifier.fillMaxSize()
                     )
 
                     //启动游戏操作流程

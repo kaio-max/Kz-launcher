@@ -18,6 +18,8 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.rpl
 
+import com.movtery.zalithlauncher.R
+import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -99,42 +101,12 @@ fun RplFramedWallpaper(bitmap: ImageBitmap, modifier: Modifier = Modifier) {
  */
 @Composable
 fun RplDefaultWallpaper(modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier.drawBehind {
-            val w = size.width
-            val h = size.height
-            drawRect(
-                Brush.verticalGradient(
-                    colors = listOf(Color(0xFF2B5FC8), Color(0xFF5E9FE6), Color(0xFFCBE6FA)),
-                    startY = 0f,
-                    endY = h * 0.66f
-                )
-            )
-            //clouds: soft white blobs
-            listOf(
-                Triple(0.16f, 0.20f, 0.20f),
-                Triple(0.50f, 0.12f, 0.28f),
-                Triple(0.84f, 0.26f, 0.22f),
-                Triple(0.36f, 0.36f, 0.14f),
-                Triple(0.70f, 0.42f, 0.12f)
-            ).forEach { (x, y, r) ->
-                val center = Offset(w * x, h * y)
-                val radius = w * r
-                drawCircle(
-                    brush = Brush.radialGradient(
-                        colors = listOf(Color.White.copy(alpha = 0.95f), Color.White.copy(alpha = 0f)),
-                        center = center,
-                        radius = radius
-                    ),
-                    radius = radius,
-                    center = center
-                )
-            }
-            //far hill
-            drawHill(w, h, base = 0.60f, lift = 0.10f, top = Color(0xFF8ED45C), bottom = Color(0xFF4C9A2A))
-            //near hill, darker and lower on the left
-            drawHill(w, h, base = 0.76f, lift = 0.14f, top = Color(0xFF5AAE36), bottom = Color(0xFF2E7A1C))
-        }
+    //KZ: wallpaper padrão, referência ao Windows XP (Bliss)
+    Image(
+        painter = painterResource(R.drawable.kz_default_xp_wallpaper),
+        contentDescription = null,
+        modifier = modifier,
+        contentScale = ContentScale.Crop
     )
 }
 

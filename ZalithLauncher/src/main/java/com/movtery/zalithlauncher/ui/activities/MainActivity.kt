@@ -59,6 +59,7 @@ import com.movtery.zalithlauncher.game.version.installed.Version
 import com.movtery.zalithlauncher.game.version.installed.VersionsManager
 import com.movtery.zalithlauncher.notification.NotificationManager
 import com.movtery.zalithlauncher.path.PathManager
+import com.movtery.zalithlauncher.ui.screens.content.rpl.KzLaunchLoadingScreen
 import com.movtery.zalithlauncher.ui.screens.content.rpl.RplBackgrounds
 import com.movtery.zalithlauncher.ui.screens.content.rpl.RplMusic
 import com.movtery.zalithlauncher.setting.LauncherSettings
@@ -409,12 +410,14 @@ class MainActivity : BaseAppCompatActivity() {
                     val flow = launchFlow
                     if (flow != null) {
                         val launchTasks by flow.tasksFlow.collectAsStateWithLifecycle()
-                        TitleTaskFlowDialog(
+                        //Kz Launcher: tela de carregamento com o fundo escolhido e botão para trocar
+                        KzLaunchLoadingScreen(
                             title = stringResource(R.string.main_launch_game),
                             tasks = launchTasks,
                             onCancel = {
                                 launchGameViewModel.cancel()
-                            }
+                            },
+                            submitError = { errorViewModel.showError(it) }
                         )
                     }
                 }

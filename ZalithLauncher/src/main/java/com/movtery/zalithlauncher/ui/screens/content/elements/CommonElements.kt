@@ -435,7 +435,7 @@ fun TitleTaskFlowDialog(
 }
 
 @Composable
-private fun TaskFlowListColumn(
+internal fun TaskFlowListColumn(
     title: String,
     tasks: List<TitledTask>,
     modifier: Modifier = Modifier

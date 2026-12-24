@@ -42,9 +42,20 @@ fun DefaultSwitch(
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    colors: SwitchColors = SwitchDefaults.colors(),
+    colors: SwitchColors? = null,
     interactionSource: MutableInteractionSource? = null
 ) {
+    //KZ: no menu do jogo, os interruptores ficam roxos como no mockup
+    val switchColors: SwitchColors = colors ?: if (com.movtery.zalithlauncher.ui.theme.LocalKzInGameMenu.current) {
+        SwitchDefaults.colors(
+            checkedThumbColor = Color.White,
+            checkedTrackColor = Color(0xFF8B5CF6),
+            checkedBorderColor = Color(0xFFA78BFA),
+            uncheckedThumbColor = Color(0xFFB8A9E0),
+            uncheckedTrackColor = Color(0xFF2A2046),
+            uncheckedBorderColor = Color(0xFF6D5BA8)
+        )
+    } else SwitchDefaults.colors()
     Switch(
         checked = checked,
         onCheckedChange = onCheckedChange,
@@ -64,11 +75,11 @@ fun DefaultSwitch(
                         if (it) R.drawable.ic_check else R.drawable.ic_close
                     ),
                     contentDescription = null,
-                    tint = colors.trackColor(enabled, checked)
+                    tint = switchColors.trackColor(enabled, checked)
                 )
             }
         },
-        colors = colors,
+        colors = switchColors,
         interactionSource = interactionSource
     )
 }

@@ -17,7 +17,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: release apk (arm64)
-          run-id: 51511785508
+          run-id: 51520532733
           github-token: ${{ github.token }}
           path: apk
 
@@ -53,7 +53,7 @@ jobs:
             for A in $(gh api "repos/$GITHUB_REPOSITORY/releases/$REL/assets" -q '.[] | select(.name=="KzLauncher-arm64.apk") | .id'); do
               gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$A"
             done
-            gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$REL" -f body="Versão 145 (versionCode 200147). Enfeites de Natal (luzinhas, névoa e boneco de neve). CurseForge: erro 400 corrigido, ainda pode dar 403 (chave). IA local no celular com Gemma 4 E2B (baixa no app, sem chave; baixa cerca de 2,6 GB)" >/dev/null
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$REL" -f body="Versão 146 (versionCode 200148). Neve caindo no Natal. CurseForge sem chave agora mostra aviso em vez de 403. IA local no celular com Gemma 4 E2B (baixa no app, sem chave; baixa cerca de 2,6 GB)" >/dev/null
             gh api "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$REL/assets?name=KzLauncher-arm64.apk" \
               -H "Content-Type: application/vnd.android.package-archive" --input KzLauncher-arm64.apk >/dev/null
             for A in $(gh api "repos/$GITHUB_REPOSITORY/releases/$REL/assets" -q '.[] | select(.name=="kzgraphics-0.2.0.jar") | .id'); do

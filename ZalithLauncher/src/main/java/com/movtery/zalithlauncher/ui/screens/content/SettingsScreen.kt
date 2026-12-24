@@ -37,6 +37,7 @@ import androidx.compose.material3.NavigationRailItem
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -98,11 +99,13 @@ fun SettingsScreen(
 
         //Kz Launcher: numbered glass tabs on top, glass cards below
         CompositionLocalProvider(LocalKzGlassCards provides true) {
-            Column(modifier = Modifier.fillMaxSize()) {
+            Row(modifier = Modifier.fillMaxSize()) {
+                //Kz Launcher: menu lateral vertical, como no mockup
                 TabStrip(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                        .width(210.dp)
+                        .fillMaxHeight()
+                        .padding(12.dp),
                     isVisible = isVisible,
                     settingsScreenKey = backStackViewModel.settingsScreen.currentKey,
                     navigateTo = { settingKey ->
@@ -120,8 +123,8 @@ fun SettingsScreen(
                     eventViewModel = eventViewModel,
                     submitError = submitError,
                     modifier = Modifier
-                        .fillMaxWidth()
                         .weight(1f)
+                        .fillMaxHeight()
                 )
             }
         }
@@ -153,34 +156,29 @@ private fun TabStrip(
     val scrollState = rememberScrollState()
     val shape = CircleShape
 
-    Row(
+    Column(
         modifier = modifier
             .animated(ctx, from = AnimatedDirection.Top)
             .rplGlass(shape)
-            .horizontalScroll(scrollState)
-            .padding(4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp)
+            .verticalScroll(scrollState)
+            .padding(6.dp),
+        horizontalAlignment = Alignment.Start,
+        verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         settingItems.forEachIndexed { index, item ->
             val selected = settingsScreenKey == item.key
             val contentColor = Color.White
             Row(
                 modifier = Modifier
+                    .fillMaxWidth()
                     .clip(shape)
                     .background(if (selected) KzSettingsPurple else Color.Transparent)
                     .clickable { navigateTo(item.key) }
-                    .padding(horizontal = 14.dp, vertical = 6.dp),
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 CompositionLocalProvider(LocalContentColor provides contentColor) {
-                    Text(
-                        modifier = Modifier.alpha(0.65f),
-                        text = "%02d".format(index + 1),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = contentColor
-                    )
                     Box(modifier = Modifier.size(20.dp)) {
                         item.icon()
                     }

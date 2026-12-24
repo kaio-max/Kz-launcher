@@ -27,6 +27,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.ui.Alignment
+import com.movtery.zalithlauncher.ui.components.KzPanelHeader
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -144,6 +145,7 @@ fun GameMenuSubscreen(
             }
 
             Column {
+                KzPanelHeader(icon = R.drawable.ic_videogame_asset_outlined, title = "Teclado e HUD")
                 //顶贴标签栏
                 SecondaryScrollableTabRow(
                     selectedTabIndex = controlMenuTabIndex,
@@ -198,22 +200,7 @@ fun GameMenuSubscreen(
             }
         },
         rightMenuTitle = {
-            //Kz Launcher: ícone antes do título, como no mockup
-            Row(
-                modifier = Modifier.padding(all = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Icon(
-                    modifier = Modifier.size(20.dp),
-                    painter = painterResource(R.drawable.ic_videogame_asset_outlined),
-                    contentDescription = null
-                )
-                Text(
-                    text = stringResource(R.string.game_menu_title),
-                    style = MaterialTheme.typography.titleMedium
-                )
-            }
+            KzPanelHeader(icon = R.drawable.ic_videogame_asset_outlined, title = stringResource(R.string.game_menu_title))
         },
         rightMenuContent = {
             GameActionContent(
@@ -599,6 +586,7 @@ private fun ControlOverview(
             MenuTextButton(
                 modifier = Modifier.fillMaxWidth(),
                 text = stringResource(R.string.game_menu_option_input_method),
+                trailingIcon = painterResource(R.drawable.ic_keyboard_arrow_right),
                 onClick = {
                     onInputMethod()
                     closeScreen()
@@ -640,6 +628,7 @@ private fun ControlOverview(
             MenuTextButton(
                 modifier = Modifier.fillMaxWidth(),
                 text = stringResource(R.string.game_menu_option_send_keycode),
+                trailingIcon = painterResource(R.drawable.ic_keyboard_arrow_right),
                 onClick = {
                     onSendKeycode()
                     closeScreen()
@@ -653,6 +642,7 @@ private fun ControlOverview(
             MenuTextButton(
                 modifier = Modifier.fillMaxWidth(),
                 text = stringResource(R.string.game_menu_option_replacement_control),
+                trailingIcon = painterResource(R.drawable.ic_keyboard_arrow_right),
                 onClick = {
                     onReplacementControl()
                     closeScreen()
@@ -666,6 +656,7 @@ private fun ControlOverview(
             MenuTextButton(
                 modifier = Modifier.fillMaxWidth(),
                 text = stringResource(R.string.control_manage_info_edit),
+                trailingIcon = painterResource(R.drawable.ic_keyboard_arrow_right),
                 onClick = {
                     onEditLayout()
                     closeScreen()

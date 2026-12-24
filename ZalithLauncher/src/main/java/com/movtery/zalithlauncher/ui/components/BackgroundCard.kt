@@ -51,7 +51,7 @@ val LocalKzGlassCards = compositionLocalOf { false }
 private fun kzGlassColors(colors: CardColors): CardColors {
     //Kz Launcher: menu do jogo com cards pretos
     if (LocalKzInGameMenu.current) {
-        val black = Color.Black.copy(alpha = 0.88f)
+        val black = Color(0xFF1B1238).copy(alpha = 0.82f)
         return colors.copy(containerColor = black, disabledContainerColor = black)
     }
     if (!LocalKzGlassCards.current) return colors
@@ -63,7 +63,7 @@ private fun kzGlassColors(colors: CardColors): CardColors {
 @Composable
 private fun kzGlassBorder(colors: CardColors, border: BorderStroke?): BorderStroke? {
     //Kz Launcher: borda branca neon no menu do jogo
-    if (LocalKzInGameMenu.current) return border ?: BorderStroke(1.5.dp, Color.White.copy(alpha = 0.9f))
+    if (LocalKzInGameMenu.current) return border ?: BorderStroke(1.5.dp, Color(0xFF8B5CF6).copy(alpha = 0.85f))
     if (!LocalKzGlassCards.current) return border
     //Kz Launcher: borda branca neon
     return border ?: BorderStroke(1.5.dp, Color.White.copy(alpha = 0.9f))

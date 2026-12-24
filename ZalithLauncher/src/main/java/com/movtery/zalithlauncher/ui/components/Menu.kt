@@ -47,6 +47,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -328,6 +329,8 @@ fun MenuTextButton(
     appendLayout: (@Composable () -> Unit)? = null,
     //Kz Launcher: ícone à esquerda do texto (usado no menu do jogo)
     icon: androidx.compose.ui.graphics.painter.Painter? = null,
+    //Kz Launcher: seta à direita nos botões que abrem outra tela
+    trailingIcon: androidx.compose.ui.graphics.painter.Painter? = null,
     onClick: () -> Unit = {}
 ) {
     val inGame = LocalKzInGameMenu.current
@@ -363,7 +366,59 @@ fun MenuTextButton(
             style = MaterialTheme.typography.titleSmall
         )
 
+        if (trailingIcon != null) {
+            Icon(
+                modifier = Modifier
+                    .padding(end = 16.dp)
+                    .size(20.dp)
+                    .alpha(if (enabled) 1f else DisabledAlpha),
+                painter = trailingIcon,
+                contentDescription = null
+            )
+        }
+
         appendLayout?.invoke()
+    }
+}
+
+/**
+ * Kz Launcher: cabeçalho de painel no estilo do mockup roxo
+ * (ícone, título, estrela e linha de destaque roxa embaixo).
+ */
+@Composable
+fun KzPanelHeader(
+    icon: Int,
+    title: String,
+    modifier: Modifier = Modifier
+) {
+    val accent = Color(0xFFA78BFA)
+    Column(
+        modifier = modifier.padding(start = 14.dp, top = 12.dp, end = 14.dp, bottom = 6.dp)
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Icon(
+                modifier = Modifier.size(22.dp),
+                painter = painterResource(icon),
+                contentDescription = null,
+                tint = accent
+            )
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                color = Color.White
+            )
+            Text(text = "✦", color = accent, style = MaterialTheme.typography.labelSmall)
+        }
+        Box(
+            modifier = Modifier
+                .padding(top = 8.dp)
+                .width(72.dp)
+                .height(2.dp)
+                .background(accent)
+        )
     }
 }
 

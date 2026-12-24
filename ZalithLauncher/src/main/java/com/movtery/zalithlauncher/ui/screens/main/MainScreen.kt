@@ -149,6 +149,7 @@ import com.movtery.zalithlauncher.viewmodel.sendToast
 
 @Composable
 fun MainScreen(
+    launchingGame: Boolean = false,
     screenBackStackModel: ScreenBackStackViewModel,
     eventViewModel: EventViewModel,
     modpackImportViewModel: ModpackImportViewModel,
@@ -239,6 +240,7 @@ fun MainScreen(
                 .fillMaxSize()
         ) {
             TopBar(
+                launchingGame = launchingGame,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(40.dp),
@@ -328,6 +330,7 @@ private fun <E: TitledNavKey> TopBar(
     toDownloadScreen: () -> Unit,
     toMultiplayerScreen: () -> Unit,
     openFileManager: () -> Unit,
+    launchingGame: Boolean = false,
     onChangeBackground: () -> Unit,
     changeExpandedState: () -> Unit,
 ) {
@@ -502,12 +505,14 @@ private fun <E: TitledNavKey> TopBar(
                     },
                 )
 
-                KzTopChip(
-                    selected = false,
-                    painter = painterResource(R.drawable.ic_photo_library_outlined),
-                    text = stringResource(R.string.rpl_wallpaper_chip),
-                    onClick = onChangeBackground,
-                )
+                if (!launchingGame) {
+                    KzTopChip(
+                        selected = false,
+                        painter = painterResource(R.drawable.ic_photo_library_outlined),
+                        text = stringResource(R.string.rpl_wallpaper_chip),
+                        onClick = onChangeBackground,
+                    )
+                }
 
                 KzTopChip(
                     selected = inSettingsScreen,

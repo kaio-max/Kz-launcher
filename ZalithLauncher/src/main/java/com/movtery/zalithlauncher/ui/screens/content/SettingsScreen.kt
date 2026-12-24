@@ -99,7 +99,21 @@ fun SettingsScreen(
 
         //Kz Launcher: numbered glass tabs on top, glass cards below
         CompositionLocalProvider(LocalKzGlassCards provides true) {
-            Row(modifier = Modifier.fillMaxSize()) {
+            Column(modifier = Modifier.fillMaxSize()) {
+                //Kz Launcher: cabeçalho como no mockup
+                Column(modifier = Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 8.dp)) {
+                    Text(
+                        text = "Configurações",
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = Color.White
+                    )
+                    Text(
+                        text = "Personalize sua experiência no KZ Launcher",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = KzSettingsPurple
+                    )
+                }
+                Row(modifier = Modifier.weight(1f).fillMaxWidth()) {
                 //Kz Launcher: menu lateral vertical, como no mockup
                 TabStrip(
                     modifier = Modifier
@@ -126,6 +140,7 @@ fun SettingsScreen(
                         .weight(1f)
                         .fillMaxHeight()
                 )
+                }
             }
         }
     }

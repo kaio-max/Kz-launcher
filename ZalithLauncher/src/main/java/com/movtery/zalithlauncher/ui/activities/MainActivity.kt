@@ -351,7 +351,10 @@ class MainActivity : BaseAppCompatActivity() {
                         viewModel = backgroundViewModel
                     )
 
+                    //Kz Launcher: o botão de wallpaper some enquanto o jogo está abrindo
+                    val launchingGameNow by launchGameViewModel.launchFlow.collectAsStateWithLifecycle()
                     MainScreen(
+                        launchingGame = launchingGameNow != null,
                         screenBackStackModel = screenBackStackModel,
                         eventViewModel = eventViewModel,
                         modpackImportViewModel = modpackImportViewModel,

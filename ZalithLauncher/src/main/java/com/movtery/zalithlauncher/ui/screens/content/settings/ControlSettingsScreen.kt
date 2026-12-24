@@ -120,6 +120,37 @@ fun ControlSettingsScreen(
                 .padding(all = 12.dp),
             isVisible = isVisible
         ) {
+            //KZ: controles do menu do jogo, como no mockup de Configurações
+            AnimatedItem { ctx ->
+                SettingsCardColumn(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .animated(ctx)
+                ) {
+                    SwitchSettingsCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        position = CardPosition.Top,
+                        unit = com.movtery.zalithlauncher.setting.GameUiSettings.showMenuBall,
+                        title = stringResource(R.string.kz_menu_ball_title)
+                    )
+                    IntSliderSettingsCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        position = CardPosition.Middle,
+                        unit = com.movtery.zalithlauncher.setting.GameUiSettings.menuBallOpacity,
+                        title = stringResource(R.string.kz_menu_ball_opacity_title),
+                        valueRange = com.movtery.zalithlauncher.setting.GameUiSettings.menuBallOpacity.floatRange,
+                        suffix = "%",
+                        enabled = com.movtery.zalithlauncher.setting.GameUiSettings.showMenuBall.state
+                    )
+                    SwitchSettingsCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        position = CardPosition.Bottom,
+                        unit = com.movtery.zalithlauncher.setting.GameUiSettings.showFPS,
+                        title = stringResource(R.string.kz_menu_fps_title)
+                    )
+                }
+            }
+
             AnimatedItem { ctx ->
                 SettingsCardColumn(
                     modifier = Modifier

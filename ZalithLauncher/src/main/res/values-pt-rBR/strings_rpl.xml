@@ -435,4 +435,8 @@
     <string name="kz_tab_general">Geral</string>
     <string name="kz_tab_video">Vídeo</string>
     <string name="kz_tab_gameplay">Jogabilidade</string>
+    <string name="kz_menu_card_title">Menu do jogo</string>
+    <string name="kz_menu_ball_title">Ativar menu flutuante</string>
+    <string name="kz_menu_ball_opacity_title">Opacidade do menu flutuante</string>
+    <string name="kz_menu_fps_title">Contador de FPS</string>
 </resources>

@@ -62,6 +62,7 @@ private fun ChristmasDecor(modifier: Modifier) {
         val dp = { v: Float -> v * density }
         drawFog(t)
         drawFairyLights(t, dp)
+        drawSnowfall(t, dp)
         drawSnowman(dp)
     }
 }
@@ -163,4 +164,21 @@ private fun DrawScope.drawSnowman(dp: (Float) -> Float) {
     //cartola
     drawRect(outline, Offset(cx - r3 * 0.75f, y3 - r3 - dp(12f)), Size(r3 * 1.5f, dp(12f)))
     drawRect(outline, Offset(cx - r3 * 1.2f, y3 - r3 - dp(2f)), Size(r3 * 2.4f, dp(3f)))
+}
+
+/** Neve caindo: cada floco é calculado pelo tempo, sem alocar nada a cada quadro. */
+private fun DrawScope.drawSnowfall(t: Float, dp: (Float) -> Float) {
+    val w = size.width
+    val h = size.height
+    for (i in 0 until 70) {
+        val a = (i * 0.618034f) % 1f
+        val b = (i * 0.381966f + 0.37f) % 1f
+        val speed = 0.05f + b * 0.07f
+        val fall = (b * 3f + t * speed) % 1f
+        val sway = sin(t * (0.6f + a) + i) * dp(14f)
+        val x = (((a * w + sway) % w) + w) % w
+        val y = fall * h
+        val r = dp(1.2f + b * 2.2f)
+        drawCircle(Color.White.copy(alpha = 0.5f + 0.4f * a), r, Offset(x, y))
+    }
 }

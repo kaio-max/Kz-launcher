@@ -56,6 +56,10 @@ class CurseForgeSearcher(
         searchFilter: PlatformSearchFilter,
         platformClasses: PlatformClasses
     ): CurseForgeSearchResult {
+        //sem chave no build, a API oficial responde 403: avisa direto, sem tentar a rede
+        if (api == CURSEFORGE_API && com.movtery.zalithlauncher.BuildKeys.CURSEFORGE_API.isBlank()) {
+            throw IllegalStateException("CurseForge API key is not configured in this build.")
+        }
         return httpGetJson(
             url = "$api/mods/search",
             parameters = searchFilter.toCurseForgeRequest(
